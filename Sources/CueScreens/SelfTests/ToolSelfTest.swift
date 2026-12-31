@@ -634,6 +634,12 @@ enum ToolSelfTest {
         if let p = store.presentations.first(where: { $0.name.hasPrefix("Sample Song") }) {
             await capture(SlideGrid(presentationID: p.id), CGSize(width: 1000, height: 520), "slide-grid")
         }
+        if let p = store.presentations.first(where: { $0.kind == .scripture }) {
+            await capture(SlideGrid(presentationID: p.id), CGSize(width: 1300, height: 700), "scripture-grid")
+        }
+        await capture(BibleSheet(reference: "詩 23; 太 3:5-6"), CGSize(width: 640, height: 620), "bible-sheet")
+        await capture(BibleSheet(), CGSize(width: 640, height: 620), "bible-sheet-empty")
+        await capture(NumberGrid(value: 5, range: 1...17, whole: {}) { _ in }, CGSize(width: 404, height: 140), "bible-verses")
         await capture(ScrollView { MacrosTool().padding(12) }, CGSize(width: 380, height: 900), "commands")
         if let p = store.presentations.first(where: { $0.name == "Countdown" }) {
             await capture(SlideGrid(presentationID: p.id), CGSize(width: 700, height: 300), "countdown-grid")

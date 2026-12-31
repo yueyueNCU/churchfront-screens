@@ -192,6 +192,7 @@
 "3 · Encode" = "3 · 編碼";
 "4 · Out" = "4 · 輸出";
 "; not found: %@" = "；找不到：%@";
+"A Bible text file you have (TSV or JSON). It is kept in your library." = "你已有的聖經文字檔（TSV 或 JSON）。會存放在你的資料庫裡。";
 "A MIDI note, a RossTalk GPI or custom control, a text line or an OSC address that runs an action. Learn listens for the next MIDI message." = "用 MIDI 音符、RossTalk GPI 或自訂控制、一行文字或 OSC 位址來執行動作。「學習」會等待下一個 MIDI 訊息。";
 "A ProPresenter 5 or older file (%@)" = "ProPresenter 5 或更早版本的檔案（%@）";
 "A ProPresenter 6 file (%@)" = "ProPresenter 6 檔案（%@）";
@@ -375,6 +376,7 @@
 "Author" = "作者";
 "Automatic" = "自動";
 "Automation and Control" = "自動化與控制";
+"Book" = "書卷";
 "BY THE CLOCK" = "依時間執行";
 "Back to the box's own look" = "恢復文字框原本的樣式";
 "Back to the simple editor" = "回到簡易編輯器";
@@ -445,6 +447,8 @@
 "CANVAS" = "畫布";
 "CC" = "CC";
 "CCLI song number" = "CCLI 歌曲編號";
+"Chapter" = "章";
+"Choose a Bible text file (TSV or JSON)" = "選擇聖經文字檔（TSV 或 JSON）";
 "CHURCHFRONT LIGHTS" = "CHURCHFRONT LIGHTS";
 "Camera or capture input" = "攝影機或擷取輸入";
 "Cameras and capture cards" = "攝影機與擷取卡";
@@ -622,6 +626,7 @@
 "Couldn't ask OpenAI for its image models just now. The one shown is what Churchfront Screens uses." = "剛才無法向 OpenAI 查詢圖像模型。目前顯示的是 Churchfront Screens 使用的模型。";
 "Couldn't copy the library: %@" = "無法拷貝資料庫：%@";
 "Couldn't find ProPresenter's network port. Turn on Network in ProPresenter's settings." = "找不到 ProPresenter 的網路埠。請在 ProPresenter 的設定中開啟 Network。";
+"Couldn't import %@: %@" = "無法匯入「%1$@」：%2$@";
 "Couldn't move it: %@" = "無法移動：%@";
 "Couldn't open the guide's audio input (%@)" = "無法開啟導引音軌的音訊輸入（%@）";
 "Couldn't reach OpenAI. Check the internet connection." = "無法連線到 OpenAI。請檢查網路連線。";
@@ -893,6 +898,7 @@
 "From the media bin" = "從媒體庫";
 "From the middle" = "從中間";
 "From the side" = "距側邊";
+"From verse" = "起始節";
 "Full" = "全畫面";
 "Full picture" = "完整畫面";
 "Full screen" = "全螢幕";
@@ -910,7 +916,7 @@
 "Get a key at console.anthropic.com: add credit under Billing, then create a key under API keys." = "請在 console.anthropic.com 取得金鑰：在 Billing 加值，再到 API keys 建立金鑰。";
 "Getting ready to listen" = "準備聆聽";
 "Getting speech recognition ready" = "正在準備語音辨識";
-"Give a reference, like John 3:16." = "請輸入經文章節，例如 John 3:16。";
+"Give a reference, like %@." = "請輸入經文章節，例如「%@」。";
 "Give the RTMP address for a custom destination." = "請填寫自訂目的地的 RTMP 位址。";
 "Give the RTMP address for the custom destination." = "請填寫自訂目的地的 RTMP 位址。";
 "Give the whole %@ a build…" = "為整份%@設定動畫…";
@@ -989,7 +995,7 @@
 "How the change looks: Cut is instant, the others blend or move" = "切換的樣子：「直切」立即切換，其他則混合或移動";
 "How these words arrive when the slide goes live" = "投影片播出時這些文字的出現方式";
 "How thick the outline around the words is" = "文字外框的粗細";
-"I couldn't read \"%@\" as a reference. Try \"John 3:16\" or \"Psalm 23\"." = "無法把「%@」辨識為經文章節。請試試「John 3:16」或「Psalm 23」。";
+"I couldn't read \"%@\" as a reference. Try \"%@\" or \"%@\"." = "無法把「%1$@」辨識為經文章節。請試試「%2$@」或「%3$@」。";
 "IMAGE" = "影像";
 "Icon" = "圖示";
 "Identify" = "辨識";
@@ -1003,7 +1009,9 @@
 "Import" = "匯入";
 "Import ProPresenter, text, ChordPro or OpenLyrics files, pictures, PDFs and exported playlists" = "匯入 ProPresenter、文字、ChordPro 或 OpenLyrics 檔案、圖片、PDF，以及匯出的播放清單";
 "Import a ProPresenter library" = "匯入 ProPresenter 資料庫";
+"Import translation..." = "匯入譯本⋯";
 "Import..." = "匯入⋯";
+"Imported %@." = "已匯入「%@」。";
 "Importing" = "匯入中";
 "In" = "輸入";
 "In %@, %@. %@" = "在%@中，%@。%@";
@@ -1027,7 +1035,9 @@
 "Intro: blank" = "前奏：空白";
 "Intro: words" = "前奏：歌詞";
 "It comes out of %@ everywhere that group is used. There is no undo." = "所有使用這個群組的地方都會從 %@ 移除它。此動作無法還原。";
+"It doesn't have all 66 books." = "檔案沒有完整的 66 卷書。";
 "It goes out the way it came in, as the words leave or the next slide comes." = "文字離開或下一張投影片出現時，以進場的方式反向離場。";
+"It isn't a Bible in this app's format." = "這不是本 App 格式的聖經檔案。";
 "It moves to the Trash and comes out of %@: %@." = "它會移到垃圾桶，並從%@移除：%@。";
 "It moves to the Trash." = "它會移到垃圾桶。";
 "It opens with its last show, in the background: no window, no Dock icon." = "它會在背景開啟上次的節目：沒有視窗，也沒有 Dock 圖像。";
@@ -1040,6 +1050,7 @@
 "Italic" = "斜體";
 "Item" = "項目";
 "Items" = "項目";
+"Its first line has to name the columns book_number, book_name, chapter, verse and text." = "第一行必須有 book_number、book_name、chapter、verse 和 text 這些欄位名稱。";
 "Its Show mode button" = "現場模式中的按鈕";
 "Its media comes in with" = "媒體進場方式";
 "Its music and sounds show in the browser where they are. Nothing is copied." = "其中的音樂和音效會從原位置顯示在瀏覽器中，不會拷貝任何檔案。";
@@ -1051,7 +1062,6 @@
 "Its port goes black straight away. You can patch it again here." = "它的埠會立即變黑。你可以在這裡重新配接。";
 "Its show.json" = "它的 show.json";
 "Its songs and slides stay in the Library." = "其中的歌曲和投影片會留在資料庫。";
-"John 3:16, Psalm 23, 1 Cor 13:4-7; Matthew 11:28-30" = "John 3:16, Psalm 23, 1 Cor 13:4-7; Matthew 11:28-30";
 "Jump to %@" = "跳到 %@";
 "Keep counting past zero" = "過零後繼續計時";
 "Keep it open beside the main window: switch between them, drag a theme onto a look's screen, and drag a stage layout onto a slide." = "讓它開在主視窗旁：可在外觀間切換、把主題拖到外觀的螢幕上，也可以把舞台版面拖到投影片上。";
@@ -1070,6 +1080,8 @@
 "Kind" = "種類";
 "LAST COMMAND" = "上一個指令";
 "LAYOUT" = "版面";
+"Line %@ can't be read." = "無法讀取第 %@ 行。";
+"Line %@ is out of order." = "第 %@ 行的卷、章、節順序不對。";
 "LISTENS TO" = "監聽";
 "LIVE" = "播出中";
 "LIVE " = "直播中 ";
@@ -1294,6 +1306,7 @@
 "NDI · %@" = "NDI · %@";
 "NDI: %@" = "NDI：%@";
 "NDI® at ndi.video" = "NDI®，請見 ndi.video";
+"New Testament" = "新約";
 "NOT ON A SHOW MODE PAGE" = "不在任何現場模式頁面";
 "NOT PATCHED" = "未配接";
 "NOTHING" = "無";
@@ -1464,6 +1477,7 @@
 "Now: the main media layer" = "目前：主媒體圖層";
 "Number" = "編號";
 "OK" = "好";
+"Old Testament" = "舊約";
 "ON AIR" = "直播中";
 "OSC" = "OSC";
 "OSC %@" = "OSC %@";
@@ -2131,6 +2145,7 @@
 "The %@ theme has no build, so these words appear with the slide. Choose Its own to give them one." = "「%@」主題沒有動畫，因此這些文字隨投影片一起出現。選擇「自訂」可為它們加上動畫。";
 "The %@ theme's build. %@" = "「%@」主題的動畫。%@";
 "The Claude app isn't installed. Get it at claude.com/download, then try again." = "尚未安裝 Claude App。請到 claude.com/download 取得，再試一次。";
+"The KJV is already built in." = "KJV 已經內建。";
 "The Lightkey page and cue names as Lightkey shows them. Lightkey listens for OSC on port 21600." = "Lightkey 中顯示的頁面和提示名稱。Lightkey 在埠 21600 監聽 OSC。";
 "The MIDI ports this app listens on and sends to, and what each note does." = "這個 App 監聽和傳送的 MIDI 埠，以及每個音符的作用。";
 "The Mac can swap identical displays when it starts. Click Identify to see which is which. If %@ and %@ are the wrong way round, click Swap." = "Mac 啟動時可能會把相同型號的顯示器對調。按「辨識」查看各是哪一台。如果 %@ 和 %@ 相反了，請按「對調」。";
@@ -2212,6 +2227,7 @@
 "They're" = "它們";
 "Thickness" = "粗細";
 "Thin" = "極細";
+"This library is open without saving." = "這個資料庫目前以不儲存的方式開啟。";
 "This Mac" = "這台 Mac";
 "This Mac encodes the live stream" = "由這台 Mac 編碼直播";
 "This Mac is the encoder: an input comes in, the stream screen's look puts graphics over it, and it goes out by RTMP." = "這台 Mac 就是編碼器：輸入畫面進來，由直播螢幕的外觀疊上圖文，再以 RTMP 送出。";
@@ -2257,6 +2273,7 @@
 "To logo" = "顯示標誌";
 "To the slide" = "對齊投影片";
 "To time" = "到指定時間";
+"To verse" = "結束節";
 "Toggle Show mode" = "切換現場模式";
 "Toggle overlay" = "切換疊加";
 "Toggle prop" = "切換疊加";
@@ -2267,6 +2284,7 @@
 "Tops" = "靠上對齊";
 "Transitions" = "轉場";
 "Transitions by screen" = "各螢幕的轉場";
+"Translation" = "譯本";
 "Transparent" = "透明";
 "Triangle" = "三角形";
 "Trigger" = "觸發";
@@ -2288,7 +2306,7 @@
 "Two identical displays: check they haven't swapped. Click for Screen setup." = "有兩台相同的顯示器：請確認它們沒有對調。按一下開啟螢幕設定。";
 "Two minutes" = "剩兩分鐘";
 "Type" = "類型";
-"Type a reference. Book names can be short (jn, ps, 1 cor), and several passages go together with a semicolon." = "請輸入經文章節（英文書卷名）。書卷名可以縮寫（jn、ps、1 cor），多段經文用分號隔開。";
+"Type a reference. Book names can be short (%@), and several passages go together with a comma or semicolon." = "請輸入經文章節，或用上方選單挑選。書卷名可以縮寫（%@），多段經文用逗號或分號隔開。";
 "Type, theme and arrangement" = "類型、主題與編排";
 "Types on" = "逐字打出";
 "Typewriter" = "打字機";
@@ -2386,6 +2404,7 @@
 "White" = "白色";
 "Whole %@" = "整份%@";
 "Whole box" = "整個文字框";
+"Whole chapter" = "整章";
 "Whole song" = "整首歌";
 "Width" = "寬度";
 "Window" = "視窗";

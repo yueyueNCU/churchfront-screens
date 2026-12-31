@@ -4,27 +4,39 @@ import SwiftUI
 /// slides, with no setup.
 struct BibleSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var reference = ""
+    @State private var reference: String
     @State private var verseNumbers = false
     @State private var maxChars = 220.0
     @State private var note: String?
+    @State private var bible = BibleLibrary.current
     @FocusState private var focused: Bool
     var store = Store.shared
 
+    init(reference: String = "") { _reference = State(initialValue: reference) }
+
     private var lookup: Result<[Bible.Passage], Error> {
-        Result { try Bible.kjv.passages(reference) }
+        Result { try bible.passages(reference) }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Bible").font(Signal.heading)
-                Text(Bible.kjv.translation).font(Signal.bodySm).foregroundStyle(Signal.inkMuted)
+                Text(bible.translation).font(Signal.bodySm).foregroundStyle(Signal.inkMuted)
                 Spacer()
+                if BibleLibrary.all.count > 1 {
+                    Picker("Translation", selection: Binding(get: { bible.abbreviation }, set: { pick($0) })) {
+                        ForEach(BibleLibrary.all, id: \.abbreviation) { Text(verbatim: $0.abbreviation).tag($0.abbreviation) }
+                    }
+                    .labelsHidden().fixedSize()
+                }
+                Button("Import translation...") { importTranslation() }.disabled(Store.openedWithoutSaving)
+                    .help("A Bible text file you have (TSV or JSON). It is kept in your library.")
             }
-            TextField("John 3:16, Psalm 23, 1 Cor 13:4-7; Matthew 11:28-30", text: $reference)
+            TextField(text: $reference, prompt: Text(verbatim: bible.examples.long)) { Text("Bible") }
                 .textFieldStyle(.roundedBorder).font(Signal.sans(16)).focused($focused)
                 .onSubmit { make(addToService: false, show: false) }
+            ReferencePicker(bible: bible, reference: $reference)
             HStack(spacing: 16) {
                 Toggle("Verse numbers", isOn: $verseNumbers).toggleStyle(.checkbox)
                 HStack(spacing: 6) {
@@ -55,7 +67,7 @@ struct BibleSheet: View {
 
     @ViewBuilder private var preview: some View {
         if reference.trimmingCharacters(in: .whitespaces).isEmpty {
-            Text("Type a reference. Book names can be short (jn, ps, 1 cor), and several passages go together with a semicolon.")
+            Text("Type a reference. Book names can be short (\(bible.examples.short)), and several passages go together with a comma or semicolon.")
                 .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
@@ -67,7 +79,7 @@ struct BibleSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array(passages.enumerated()), id: \.offset) { _, p in
-                            let slides = Bible.kjv.slides(for: p, maxChars: Int(maxChars), verseNumbers: verseNumbers)
+                            let slides = bible.slides(for: p, maxChars: Int(maxChars), verseNumbers: verseNumbers)
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
                                     LabelText(p.reference, size: 11).foregroundStyle(Signal.accent)
@@ -91,9 +103,28 @@ struct BibleSheet: View {
         }
     }
 
+    private func pick(_ abbreviation: String) {
+        BibleLibrary.pick(abbreviation)
+        bible = BibleLibrary.current
+    }
+
+    private func importTranslation() {
+        let panel = NSOpenPanel()
+        panel.message = tr("Choose a Bible text file (TSV or JSON)")
+        panel.allowedContentTypes = [.tabSeparatedText, .json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let b = try BibleLibrary.importFile(url)
+            pick(b.abbreviation)
+            note = tr("Imported \(b.translation).")
+        } catch {
+            note = tr("Couldn't import \(url.lastPathComponent): \(error.localizedDescription)")
+        }
+    }
+
     private func make(addToService: Bool, show: Bool) {
         guard case .success(let passages) = lookup else { return }
-        let p = Bible.kjv.presentation(passages, maxChars: Int(maxChars), verseNumbers: verseNumbers)
+        let p = bible.presentation(passages, maxChars: Int(maxChars), verseNumbers: verseNumbers)
         let saved = BibleTools.save(p, addToService: addToService)
         if show { Live.shared.perform(.triggerSlide(presentation: saved.id, index: 0)) }
         UIState.shared.presentationID = saved.id
@@ -128,11 +159,12 @@ enum BibleTools {
             The King James Version is built in (public domain in most countries). lookup returns the verses for a reference \
             ("John 3:16", "Psalm 23", "1 Cor 13:4-7; Matthew 11:28-30"). slides makes a scripture presentation \
             (a slide per screenful, the reference on each), optionally added to the upcoming service or shown now. \
-            For other translations the church provides the text.
+            translation picks another one the church has imported, by its abbreviation; without it, the one picked in the app is used.
             """,
         "input_schema": ["type": "object", "properties": [
             "action": ["type": "string", "enum": ["lookup", "slides"]],
             "reference": ["type": "string"],
+            "translation": ["type": "string", "description": "Abbreviation, such as KJV; defaults to the one picked in the app"],
             "name": ["type": "string", "description": "Presentation name; defaults to the reference"],
             "verse_numbers": ["type": "boolean"],
             "max_chars": ["type": "integer", "description": "About how many characters a slide holds; 220 by default"],
@@ -143,16 +175,23 @@ enum BibleTools {
 
     static func run(_ input: [String: Any]) throws -> Outcome {
         let ref = input["reference"] as? String ?? ""
-        let passages = try Bible.kjv.passages(ref)
+        var bible = BibleLibrary.current
+        if let t = input["translation"] as? String, !t.isEmpty {
+            guard let b = BibleLibrary.named(t) else {
+                throw Bible.Problem(message: "There's no translation called \(t). There are: \(BibleLibrary.all.map(\.abbreviation).joined(separator: ", ")).")
+            }
+            bible = b
+        }
+        let passages = try bible.passages(ref)
         if input["action"] as? String == "slides" {
-            let p = Bible.kjv.presentation(passages, name: input["name"] as? String, maxChars: input["max_chars"] as? Int ?? 220,
+            let p = bible.presentation(passages, name: input["name"] as? String, maxChars: input["max_chars"] as? Int ?? 220,
                                            verseNumbers: input["verse_numbers"] as? Bool ?? false)
             let saved = save(p, addToService: input["add_to_service"] as? Bool ?? false)
             if input["show"] as? Bool ?? false { Live.shared.perform(.triggerSlide(presentation: saved.id, index: 0), source: "assistant") }
             let n = saved.groups.reduce(0) { $0 + $1.slides.count }
             return Outcome(text: "Made \(saved.name), \(n) slides.", summary: "Scripture: \(passages.map(\.reference).joined(separator: "; "))")
         }
-        let text = passages.map { p in p.reference + " (KJV)\n" + p.verses.map { "\($0.verse) \($0.text)" }.joined(separator: " ") }
+        let text = passages.map { p in p.reference + " (\(bible.abbreviation))\n" + p.verses.map { "\($0.verse) \($0.text)" }.joined(separator: " ") }
         return Outcome(text: text.joined(separator: "\n\n"))
     }
 }

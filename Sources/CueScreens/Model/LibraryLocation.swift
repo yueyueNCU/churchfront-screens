@@ -83,13 +83,13 @@ enum LibraryLocation {
 
     enum Change { case move(to: URL), open(URL), useDefault }
 
-    /// Copies the library's own files (slides, settings, backups, its Media folder) to `dest`.
+    /// Copies the library's own files (slides, settings, backups, imported Bibles, its Media folder) to `dest`.
     /// The library where it was is left as it is.
     static func copyLibrary(from src: URL, to dest: URL) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: dest, withIntermediateDirectories: true)
         // The marker of an upgrade that couldn't be undone goes along, with the backup it names, so the copy is put right too.
-        for name in ["show.json", "Presentations", "Backups", "Media", LibraryUpgrade.markerName] {
+        for name in ["show.json", "Presentations", "Backups", "Media", "Bibles", LibraryUpgrade.markerName] {
             let s = src.appendingPathComponent(name), d = dest.appendingPathComponent(name)
             guard fm.fileExists(atPath: s.path), !fm.fileExists(atPath: d.path) else { continue }
             try fm.copyItem(at: s, to: d)

@@ -27,6 +27,7 @@ enum BugfixSelfTest {
             replaceByName(check)
             storeFailures(check)
             UpgradeSelfTest.run(check)
+            BibleSelfTest.run(check)
             await usageTest1018(check)
             slideMoves(check)
             namedFiles(check)
