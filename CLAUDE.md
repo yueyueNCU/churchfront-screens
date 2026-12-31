@@ -35,3 +35,43 @@ Another company's app is supported only through what it publishes for that purpo
 - The MIDI note map's default numbers follow the layout ProPresenter documents in its MIDI settings (`Control/MIDIMapRunner.swift`).
 
 Never read another app's private data or databases (inside its app bundle or sandbox container), and never use undocumented protocols. Any new integration of this kind is off in a new library, reachable from another computer only through NetAccess, and never switched on by Claude (`ObjectTools.operatorOnlyControlKeys`). Ask the maintainers before adding one.
+
+## 教會客製版（這個 fork）
+
+以上是官方的規則，照樣適用。這一節是我們自己加的，放在檔案最後，合併官方更新時才不容易衝突。
+
+### 目的
+
+- 這是從 `Churchfront/churchfront-screens` fork 出來的版本，為我們教會客製。
+- 保留 Churchfront 當基礎，因為他們有教會現場製作的領域知識。
+- 官方出新版時，可以全部合併，也可以只挑一部分。所以客製的改動要容易跟官方更新並存。
+
+### 分支與 PR
+
+- PR 開到自己的 fork（`origin`）的 `main`，不送官方，除非特別要求。
+- 一項功能一個分支，一個 PR 只做一件事。開始寫之前先確認目前在哪個分支。
+- 某項功能依賴另一項還沒合併的功能時，讓它的 PR 以那個分支為 base，頁面就只顯示自己的改動。先合併底層的 PR。
+- commit、push、開 PR 都要使用者說了才做。
+
+### 客製時的原則
+
+- 盡量少改官方也常改的檔案。能放在新檔案的，就放新檔案。
+- 只改被要求的部分。例如「預設改成英文」只改預設值，不要順便拿掉其他選項。
+- 完成後把 App 打開給使用者看，不要只回報測試結果。
+
+### 目前的客製功能
+
+| 功能 | 分支 | 重點 |
+|---|---|---|
+| 資料庫格式版本與升級備份 | `library-upgrades` | `show.json` 多了 `schemaVersion`。官方若做了類似設計，編號可能對不上，合併前要比對。 |
+| 繁體中文（台灣）介面 | `traditional-chinese`（疊在 `library-upgrades` 上） | 預設英文，在「設定 > 一般」切換。約 100 個檔案的顯示文字包了 `tr(...)`，合併官方更新時最容易在這裡衝突。 |
+
+### 已知限制
+
+- 切換語言要重新啟動，因為 macOS 在 App 開啟時才決定語言。
+- 歌曲名稱、段落名稱（Verse、Chorus）、活動記錄、Claude 工具說明和投影畫面上的內容不翻譯。
+
+### 相關 skill
+
+- `translate-ui`：新增或修改介面文字、檢查中文畫面。
+- `merge-upstream`：合併官方更新，全部或部分。
