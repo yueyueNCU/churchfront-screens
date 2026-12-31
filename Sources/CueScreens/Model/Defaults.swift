@@ -7,7 +7,10 @@ import Foundation
 ///                          starts a group
 ///     (blank line)         starts a new slide in the same group
 ///
+/// Chinese section names (副歌, 第一節) work as the English ones do, and either can be in 【】.
 /// `linesPerSlide` splits long stanzas (0 keeps each stanza whole).
+/// `numberedVerses` makes a line that starts with "1." start Verse 1. It is for lyrics coming in; words already on
+/// slides may have numbered points.
 enum LyricParser {
     static let sectionWords = ["verse", "chorus", "pre-chorus", "prechorus", "pre chorus", "bridge", "tag",
                                "intro", "outro", "ending", "interlude", "instrumental", "vamp", "refrain",
@@ -16,7 +19,9 @@ enum LyricParser {
     static func sectionName(_ line: String) -> String? {
         var t = line.trimmingCharacters(in: .whitespaces)
         if t.hasPrefix("[") && t.hasSuffix("]") { return String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces) }
-        if t.hasSuffix(":") { t.removeLast() }
+        if t.hasPrefix("【") && t.hasSuffix("】") { t = String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces) }
+        if t.hasSuffix(":") || t.hasSuffix("：") { t.removeLast() }
+        if ChineseLyrics.kind(t) != nil { return t.trimmingCharacters(in: .whitespaces) }
         let lower = t.lowercased()
         for w in sectionWords where lower == w || lower.hasPrefix(w + " ") {
             let rest = lower.dropFirst(w.count).trimmingCharacters(in: .whitespaces)
@@ -27,7 +32,7 @@ enum LyricParser {
         return nil
     }
 
-    static func parse(_ text: String, linesPerSlide: Int = 0) -> [SlideGroup] {
+    static func parse(_ text: String, linesPerSlide: Int = 0, numberedVerses: Bool = false) -> [SlideGroup] {
         var groups: [SlideGroup] = []
         var current: SlideGroup? = nil
         var stanza: [String] = []
@@ -61,6 +66,10 @@ enum LyricParser {
                 flushGroup()
                 seen[name, default: 0] += 1
                 current = SlideGroup(name: name, color: SlideGroup.defaultColor(for: name))
+            } else if numberedVerses, let verse = ChineseLyrics.numbered(line) {
+                flushGroup()
+                current = SlideGroup(name: "Verse \(verse.number)", color: SlideGroup.defaultColor(for: "Verse"))
+                if !verse.words.isEmpty { stanza.append(verse.words) }
             } else if line.isEmpty {
                 flushStanza()
             } else {

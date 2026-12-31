@@ -28,6 +28,7 @@ enum BugfixSelfTest {
             storeFailures(check)
             UpgradeSelfTest.run(check)
             BibleSelfTest.run(check)
+            LyricsSelfTest.run(check)
             await usageTest1018(check)
             slideMoves(check)
             namedFiles(check)
