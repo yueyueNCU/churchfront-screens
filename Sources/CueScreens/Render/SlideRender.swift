@@ -516,7 +516,7 @@ struct SlideCanvas: View {
                 if let m = theme.media { MediaLayerView(media: m, usesLivePlayer: false) }
             }
             if let bg = slide.background { bg.color }    // this slide's own color
-            ForEach(slide.elements) { e in ElementView(element: e, theme: theme, live: live) }
+            ForEach(Store.shared.laidOut(slide, in: theme).elements) { e in ElementView(element: e, theme: theme, live: live) }
         }
         .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
     }

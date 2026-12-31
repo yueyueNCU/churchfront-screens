@@ -146,27 +146,27 @@ struct EditorView: View {
     private func buildTarget(_ s: Slide) -> UUID? {
         let texts = s.elements.filter { $0.kind == .text }
         if let sel = texts.first(where: { selection.contains($0.id) }) { return sel.id }
-        let theme = store.theme(for: p.wrappedValue).text
-        return (texts.first { $0.textStyle(theme).animation != nil } ?? texts.first)?.id
+        let theme = store.theme(for: p.wrappedValue)
+        return (texts.first { $0.textStyle(theme.facing($0).text).animation != nil } ?? texts.first)?.id
     }
 
     private func buildButtonLabel(_ s: Slide) -> String? {
         guard let id = buildTarget(s), let e = s.elements.first(where: { $0.id == id }) else { return nil }
-        guard let a = e.textStyle(store.theme(for: p.wrappedValue).text).animation else { return tr("Build: none") }
+        guard let a = e.textStyle(store.theme(for: p.wrappedValue).facing(e).text).animation else { return tr("Build: none") }
         return tr("Build: \(a.short)")
     }
 
     /// On a slide with one built text box, that box starts picked, so its Build card is in view.
     private func soleBuiltBox() -> Set<UUID> {
         guard let s = slideBinding?.wrappedValue else { return [] }
-        let theme = store.theme(for: p.wrappedValue).text
-        let built = s.elements.filter { $0.kind == .text && $0.textStyle(theme).animation != nil }
+        let theme = store.theme(for: p.wrappedValue)
+        let built = s.elements.filter { $0.kind == .text && $0.textStyle(theme.facing($0).text).animation != nil }
         return built.count == 1 ? [built[0].id] : []
     }
 
     private func hasBuild(_ s: Slide) -> Bool {
         let theme = store.theme(for: p.wrappedValue)
-        return s.elements.contains { $0.kind == .text && $0.textStyle(theme.text).animation != nil }
+        return s.elements.contains { $0.kind == .text && $0.textStyle(theme.facing($0).text).animation != nil }
     }
 
     // MARK: Header
@@ -297,6 +297,11 @@ struct EditorView: View {
     private var addMenu: some View {
         Menu {
             Button { insert(SlideElement(text: "Text", box: Box(x: 460, y: 390, w: 1000, h: 300))) } label: { Label("Text box", systemImage: "textformat") }
+            if let s = slideBinding?.wrappedValue {
+                ForEach(store.theme(for: p.wrappedValue).missingTexts(on: s), id: \.name) { e in
+                    Button { insert(e) } label: { Label("\(e.name), in the theme's box", systemImage: "textformat") }
+                }
+            }
             Menu {
                 ForEach(ShapeKind.allCases, id: \.self) { k in Button { insertShape(k) } label: { Label(k.title, systemImage: k.icon) } }
                 Button { insertShape(.rectangle, pill: true) } label: { Label("Pill", systemImage: "capsule") }
@@ -571,7 +576,10 @@ struct EditorView: View {
                     .background(Brand.panel)
                     Divider().overlay(Brand.line)
                     HStack(spacing: pad) {
-                        LayersPanel(slide: s, selection: $selection)
+                        VStack(alignment: .leading, spacing: 0) {
+                            LayersPanel(slide: s, selection: $selection)
+                            HiddenTextNotice(slide: s.wrappedValue, presentation: p.wrappedValue).padding(.horizontal, 12).padding(.bottom, 8)
+                        }
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                             .background(RoundedRectangle(cornerRadius: 6).fill(Brand.panel))
                         noteBox(tr("Notes · stage display"), text: s.notes, mono: false)
@@ -613,7 +621,7 @@ struct EditorView: View {
             ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    CanvasToolbar(slide: s, selection: $selection, snapping: $snapping, guides: $guides,
+                    CanvasToolbar(slide: s, theme: store.theme(for: p.wrappedValue), selection: $selection, snapping: $snapping, guides: $guides,
                                   canUndo: !undoStack.isEmpty, canRedo: !redoStack.isEmpty,
                                   undo: undo, redo: redo,
                                   previewBuild: hasBuild(s.wrappedValue) ? { previewStart = Date() } : nil,
@@ -627,12 +635,13 @@ struct EditorView: View {
                         .frame(maxWidth: 900)
                     Text("Click to select, Shift-click or drag across to select more. Drag to move, handles to size (Shift keeps the shape), arrows to nudge (Shift for 10), double-click words to type on the slide. Hold Command to move without snapping.")
                         .font(Signal.sans(11)).foregroundStyle(Signal.inkSubtle).frame(maxWidth: 900, alignment: .leading)
+                    HiddenTextNotice(slide: s.wrappedValue, presentation: p.wrappedValue)
                     ObjectList(slide: s, selection: $selection, themeText: store.theme(for: p.wrappedValue).text,
                                onBuild: { id in selection = [id]; buildScroll += 1 })
                         .frame(maxWidth: 900, alignment: .leading)
                     if selection.count == 1, let i = s.wrappedValue.elements.firstIndex(where: { selection.contains($0.id) }) {
                         let id = s.wrappedValue.elements[i].id
-                        ObjectInspector(element: s.elements[i], theme: store.theme(for: p.wrappedValue),
+                        ObjectInspector(element: s.elements[i], theme: store.theme(for: p.wrappedValue).facing(s.wrappedValue.elements[i]), named: true,
                                         onDelete: { s.wrappedValue.elements.removeAll { $0.id == id }; selection = [] },
                                         onEditMedia: { editingMedia = .element(id) },
                                         previewBuild: { previewStart = Date() },

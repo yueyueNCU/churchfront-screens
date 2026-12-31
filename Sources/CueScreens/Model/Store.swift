@@ -233,8 +233,12 @@ final class Store {
         var t = t
         switch p.build {
         case nil, .theme?: break
-        case .off?: t.text.animation = nil
-        case .own(let a)?: t.text.animation = a
+        case .off?:
+            t.text.animation = nil
+            for i in t.boxes.indices { t.boxes[i].text.animation = nil }
+        case .own(let a)?:
+            t.text.animation = a
+            for i in t.boxes.indices { t.boxes[i].text.animation = a }
         }
         return t
     }

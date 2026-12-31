@@ -124,7 +124,7 @@ final class Live {
 
     /// How many Next presses a slide's On Each Next builds take: the most any of its text boxes needs.
     static func clickSteps(_ s: Slide, theme: Theme) -> Int {
-        s.elements.filter { $0.kind == .text }.map { e -> Int in
+        Store.shared.laidOut(s, in: theme).elements.filter { $0.kind == .text }.map { e -> Int in
             let st = e.textStyle(theme.text)
             guard let a = st.animation, a.start == .onClick else { return 0 }
             return a.steps(e.text)

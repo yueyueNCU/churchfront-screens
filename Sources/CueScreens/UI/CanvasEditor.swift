@@ -118,6 +118,7 @@ struct SlideCanvasEditor: View {
     var snapping = true
     /// A grid every 120 points, the middle and the 5% safe area.
     var guides = false
+    var store = Store.shared
 
     @State private var dragStart: [UUID: Box] = [:]
     /// The box was already the only one picked when this press began, so a plain click types into it.
@@ -133,8 +134,17 @@ struct SlideCanvasEditor: View {
     @State private var keys = KeyRelay()
     @FocusState private var textFocused: Bool
 
-    /// Where an object is drawn: text that follows the theme sits in the theme's box.
-    private func box(_ e: SlideElement) -> Box { (e.kind == .text && e.box == .safe) ? theme.textBox : e.box }
+    /// Where an object is drawn: text that follows the theme sits in one of the theme's boxes. What isn't drawn, or
+    /// is drawn as part of another text, answers in the box it is named for.
+    private func box(_ e: SlideElement) -> Box {
+        guard e.kind == .text, e.box == .safe else { return e.box }
+        let drawn = store.laidOut(slide, in: theme).elements.first { $0.id == e.id }
+        return drawn.flatMap { $0.box == .safe ? nil : $0.box } ?? theme.facing(e).textBox
+    }
+    /// The style an object is drawn with.
+    private func style(_ e: SlideElement) -> TextStyle {
+        (store.laidOut(slide, in: theme).elements.first { $0.id == e.id } ?? e).textStyle(theme.text)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -198,7 +208,7 @@ struct SlideCanvasEditor: View {
                 }
 
                 // A build mark on every box that builds, so builds can be found without opening anything.
-                ForEach(slide.elements.filter { $0.kind == .text && $0.textStyle(theme.text).animation != nil }) { e in
+                ForEach(slide.elements.filter { $0.kind == .text && style($0).animation != nil }) { e in
                     let b = box(e)
                     Label("Build", systemImage: "sparkles").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
                         .padding(.horizontal, 6).padding(.vertical, 3).background(Capsule().fill(Signal.accent))
@@ -233,7 +243,7 @@ struct SlideCanvasEditor: View {
 
                 // Typing on the slide.
                 if let id = editingText, let i = slide.elements.firstIndex(where: { $0.id == id }) {
-                    let e = slide.elements[i], b = box(e), st = e.textStyle(theme.text)
+                    let e = slide.elements[i], b = box(e), st = style(e)
                     RichTextEditor(text: $slide.elements[i].text, spans: $slide.elements[i].spans, selection: $inlineSelection,
                                    fontName: st.font, fontSize: max(8, st.size * s), textColor: NSColor(st.color.color),
                                    centered: st.hAlign == .center,

@@ -21,6 +21,10 @@ final class DesignWindow {
     var sample: PresentationKind = .song
     /// When Preview was pressed: the theme preview plays its build from then.
     var previewStart: Date? = nil
+    /// The theme's text box being changed; nil is the main one.
+    var box: UUID? = nil
+    /// The theme preview has only the main language, as on slides without a second one.
+    var oneLanguage = false
     @ObservationIgnored var opener: OpenWindowAction?
 
     static func open(_ pick: Pick? = nil) {
@@ -344,7 +348,7 @@ struct ThemeEditor: View {
                     .pickerStyle(.segmented).fixedSize()
                     .help("What the preview shows")
                 }
-                ThemeCanvas(theme: $theme, sample: design.sample, previewStart: design.previewStart)
+                ThemeCanvas(theme: $theme, sample: design.sample, previewStart: design.previewStart, picked: $design.box, oneLanguage: design.oneLanguage)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .frame(maxWidth: .infinity)
                 usedBy
@@ -355,10 +359,12 @@ struct ThemeEditor: View {
             Hairline(vertical: true)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    ThemeTextInspector(style: $theme.text)
-                    TextEffectsInspector(style: $theme.text)
-                    TextBuildInspector(animation: Binding(get: { theme.text.animation }, set: { theme.text.animation = $0 })) { design.previewStart = Date() }
+                    ThemeBoxesInspector(theme: $theme)
+                    ThemeTextInspector(style: style)
+                    TextEffectsInspector(style: style)
+                    TextBuildInspector(animation: Binding(get: { style.wrappedValue.animation }, set: { style.wrappedValue.animation = $0 })) { design.previewStart = Date() }
                     boxInspector
+                    ThemeMatchInspector(theme: $theme)
                     backgroundInspector
                 }
                 .padding(16)
@@ -366,6 +372,18 @@ struct ThemeEditor: View {
             .frame(width: 310)
             .background(Brand.panel)
         }
+    }
+
+    /// The style of the picked text box. A box that has just been removed takes no more changes.
+    private var style: Binding<TextStyle> {
+        let id = theme.boxes.first { $0.id == design.box }?.id
+        return Binding(get: { theme.boxes.first { $0.id == id }?.text ?? theme.text },
+                       set: { v in
+                           if let i = theme.boxes.firstIndex(where: { $0.id == id }) { theme.boxes[i].text = v } else if id == nil { theme.text = v }
+                       })
+    }
+    private var place: Binding<Box> {
+        $theme.place(theme.boxes.first { $0.id == design.box }?.id, oneLanguage: design.oneLanguage)
     }
 
     /// Which types this theme is the default for, as switches, and who picked it on their own.
@@ -401,12 +419,12 @@ struct ThemeEditor: View {
             Caps(tr("Text box"))
             HStack(spacing: 6) {
                 ForEach([(tr("Full"), Box.safe), (tr("Lower third"), Box.lowerThird), (tr("Top"), Box(x: 120, y: 60, w: 1680, h: 300))], id: \.0) { name, b in
-                    PillButton(title: name) { theme.textBox = b }
+                    PillButton(title: name) { place.wrappedValue = b }
                 }
             }
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
-                GridRow { number("X", $theme.textBox.x); number("Y", $theme.textBox.y) }
-                GridRow { number(tr("Width"), $theme.textBox.w); number(tr("Height"), $theme.textBox.h) }
+                GridRow { number("X", place.x); number("Y", place.y) }
+                GridRow { number(tr("Width"), place.w); number(tr("Height"), place.h) }
             }
             Text("Or drag the box on the preview. Its corner sizes it.").font(Signal.bodySm).foregroundStyle(Signal.inkSubtle)
         }
@@ -443,6 +461,9 @@ struct ThemeCanvas: View {
     @Binding var theme: Theme
     var sample: PresentationKind
     var previewStart: Date? = nil
+    /// The box being changed, nil for the main one, and whether the sample has only one language.
+    @Binding var picked: UUID?
+    var oneLanguage = false
     @State private var start: Box?
 
     static func slide(_ kind: PresentationKind) -> Slide {
@@ -455,41 +476,68 @@ struct ThemeCanvas: View {
         }
     }
 
+    /// The sample with something in each of a theme's text boxes.
+    static func slide(_ kind: PresentationKind, in theme: Theme, oneLanguage: Bool = false) -> Slide {
+        var s = slide(kind)
+        s.elements[0].name = theme.boxName
+        for b in theme.boxes where !(oneLanguage && b.isLanguage) {
+            var e = SlideElement(text: b.isLanguage ? tr("Words in \(b.name)") : b.name)
+            e.name = b.name
+            s.elements.append(e)
+        }
+        return s
+    }
+
+    /// The boxes the sample fills: the main one, then the named ones.
+    private var shown: [UUID?] { [nil] + theme.boxes.filter { !(oneLanguage && $0.isLanguage) }.map(\.id) }
+
     var body: some View {
         GeometryReader { geo in
             let s = min(geo.size.width / canvasSize.width, geo.size.height / canvasSize.height)
-            let b = theme.textBox
+            let current = shown.contains(picked) ? picked : nil
             ZStack(alignment: .topLeading) {
-                CanvasFit(transparent: true) { SlideCanvas(slide: Self.slide(sample), theme: theme).environment(\.buildStart, previewStart) }
-                Rectangle()
-                    .strokeBorder(Signal.accent, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                    .background(Color.white.opacity(0.001))
-                    .frame(width: b.w * s, height: b.h * s)
-                    .offset(x: b.x * s, y: b.y * s)
-                    .gesture(DragGesture(minimumDistance: 1)
-                        .onChanged { v in
-                            let o = start ?? b; if start == nil { start = b }
-                            theme.textBox.x = clamp((o.x + v.translation.width / s).rounded(), 0, canvasSize.width - o.w)
-                            theme.textBox.y = clamp((o.y + v.translation.height / s).rounded(), 0, canvasSize.height - o.h)
-                        }
-                        .onEnded { _ in start = nil })
-                    .onHover { h in if h { NSCursor.openHand.push() } else { NSCursor.pop() } }
-                Circle().fill(Signal.accent).frame(width: 12, height: 12)
-                    .offset(x: (b.x + b.w) * s - 6, y: (b.y + b.h) * s - 6)
-                    .gesture(DragGesture(minimumDistance: 1)
-                        .onChanged { v in
-                            let o = start ?? b; if start == nil { start = b }
-                            theme.textBox.w = clamp((o.w + v.translation.width / s).rounded(), 100, canvasSize.width - o.x)
-                            theme.textBox.h = clamp((o.h + v.translation.height / s).rounded(), 60, canvasSize.height - o.y)
-                        }
-                        .onEnded { _ in start = nil })
-                    .onHover { h in if h { NSCursor.crosshair.push() } else { NSCursor.pop() } }
+                CanvasFit(transparent: true) {
+                    SlideCanvas(slide: Self.slide(sample, in: theme, oneLanguage: oneLanguage), theme: theme).environment(\.buildStart, previewStart)
+                }
+                // The picked box last, so it can be dragged where two overlap.
+                ForEach(shown.filter { $0 != current } + [current], id: \.self) { id in outline(id, on: id == current, scale: s) }
             }
             .frame(width: canvasSize.width * s, height: canvasSize.height * s)
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .overlay(RoundedRectangle(cornerRadius: 4).stroke(Signal.line))
+    }
+
+    @ViewBuilder private func outline(_ id: UUID?, on: Bool, scale s: CGFloat) -> some View {
+        let place = $theme.place(id, oneLanguage: oneLanguage)
+        let b = place.wrappedValue
+                Rectangle()
+                    .strokeBorder(on ? Signal.accent : Signal.inkSubtle, style: StrokeStyle(lineWidth: on ? 1.5 : 1, dash: [6, 4]))
+                    .background(Color.white.opacity(0.001))
+                    .frame(width: b.w * s, height: b.h * s)
+                    .offset(x: b.x * s, y: b.y * s)
+                    .gesture(DragGesture(minimumDistance: 1)
+                        .onChanged { v in
+                            let o = start ?? b; if start == nil { start = b; picked = id }
+                            place.wrappedValue.x = clamp((o.x + v.translation.width / s).rounded(), 0, canvasSize.width - o.w)
+                            place.wrappedValue.y = clamp((o.y + v.translation.height / s).rounded(), 0, canvasSize.height - o.h)
+                        }
+                        .onEnded { _ in start = nil })
+                    .simultaneousGesture(TapGesture().onEnded { picked = id })
+                    .onHover { h in if h { NSCursor.openHand.push() } else { NSCursor.pop() } }
+                if on {
+                Circle().fill(Signal.accent).frame(width: 12, height: 12)
+                    .offset(x: (b.x + b.w) * s - 6, y: (b.y + b.h) * s - 6)
+                    .gesture(DragGesture(minimumDistance: 1)
+                        .onChanged { v in
+                            let o = start ?? b; if start == nil { start = b }
+                            place.wrappedValue.w = clamp((o.w + v.translation.width / s).rounded(), 100, canvasSize.width - o.x)
+                            place.wrappedValue.h = clamp((o.h + v.translation.height / s).rounded(), 60, canvasSize.height - o.y)
+                        }
+                        .onEnded { _ in start = nil })
+                    .onHover { h in if h { NSCursor.crosshair.push() } else { NSCursor.pop() } }
+                }
     }
 
     private func clamp(_ v: Double, _ lo: Double, _ hi: Double) -> Double { min(max(v, lo), max(lo, hi)) }
@@ -609,7 +657,10 @@ struct LookEditor: View {
                     if let lt = store.show.lowerThirds.first(where: { $0.id == sl.wrappedValue.lowerThirdID }) {
                         LowerThirdView(design: lt, words: "Amazing grace how sweet the sound\nThat saved a wretch like me")
                     } else {
-                        SlideCanvas(slide: ThemeCanvas.slide(.song), theme: store.theme(sl.wrappedValue.themeID) ?? store.typeTheme(.song) ?? store.defaultTheme)
+                        // A song in its own theme, as this screen would show it.
+                        let song = store.typeTheme(.song) ?? store.defaultTheme
+                        let shown = store.shown(ThemeCanvas.slide(.song, in: song), of: Presentation(name: "", kind: .song), look: sl.wrappedValue)
+                        if let shown { SlideCanvas(slide: shown.slide, theme: shown.theme) }
                     }
                 }
             }

@@ -29,6 +29,7 @@ enum BugfixSelfTest {
             UpgradeSelfTest.run(check)
             BibleSelfTest.run(check)
             LyricsSelfTest.run(check)
+            ThemeBoxesSelfTest.run(check)
             await usageTest1018(check)
             slideMoves(check)
             namedFiles(check)

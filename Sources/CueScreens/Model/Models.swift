@@ -561,6 +561,13 @@ struct Theme: Codable, Hashable, Identifiable {
     var textBox: Box = .safe
     var background: RGBA = .black
     var media: MediaRef? = nil           // theme background image or loop
+    // Named text boxes (ThemeBoxes.swift). `text` and `textBox` above are the main one.
+    var boxName: String = ""             // the main box's name
+    var boxIsLanguage: Bool = true       // the main box holds one language of several
+    var boxes: [ThemeBox] = []           // the others
+    var soloBox: Box? = nil              // where the main box sits when no second language is shown; nil is the same place
+    var languageOrder: [String] = []     // which language the main box takes first when its own is missing
+    var hidesUnmatched: Bool = false     // leaves out titles and references it has no box for, instead of adding them to the main text
 
     init(id: UUID = UUID(), name: String, text: TextStyle = TextStyle(), textBox: Box = .safe, background: RGBA = .black, media: MediaRef? = nil) {
         self.id = id; self.name = name; self.text = text; self.textBox = textBox; self.background = background; self.media = media
@@ -574,6 +581,12 @@ struct Theme: Codable, Hashable, Identifiable {
         textBox = (try? c.decode(Box.self, forKey: .textBox)) ?? .safe
         background = (try? c.decode(RGBA.self, forKey: .background)) ?? .black
         media = try? c.decode(MediaRef.self, forKey: .media)
+        boxName = (try? c.decode(String.self, forKey: .boxName)) ?? ""
+        boxIsLanguage = (try? c.decode(Bool.self, forKey: .boxIsLanguage)) ?? true
+        boxes = c.decodeLossy([ThemeBox].self, forKey: .boxes) ?? []
+        soloBox = try? c.decode(Box.self, forKey: .soloBox)
+        languageOrder = c.decodeLossy([String].self, forKey: .languageOrder) ?? []
+        hidesUnmatched = (try? c.decode(Bool.self, forKey: .hidesUnmatched)) ?? false
     }
 }
 
