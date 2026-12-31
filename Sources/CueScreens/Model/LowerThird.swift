@@ -42,6 +42,8 @@ struct LowerThird: Codable, Hashable, Identifiable {
     var accentSize: Double = 10
     var logoPath: String? = nil           // a picture at the bar's leading end
     // The words
+    var textBox: String? = nil            // which of a slide's texts: nil all of them, "" the main one, or a text box's name
+    var secondBox: String? = nil          // the text box for the second line, instead of splitting the first one's words
     var split: Split = .firstLine
     var line1: TextStyle = LowerThird.defaultLine1
     var line2: TextStyle = LowerThird.defaultLine2
@@ -83,6 +85,8 @@ struct LowerThird: Codable, Hashable, Identifiable {
         accentSide = (try? c.decode(AccentSide.self, forKey: .accentSide)) ?? d.accentSide
         accentSize = (try? c.decode(Double.self, forKey: .accentSize)) ?? d.accentSize
         logoPath = try? c.decode(String.self, forKey: .logoPath)
+        textBox = try? c.decode(String.self, forKey: .textBox)
+        secondBox = try? c.decode(String.self, forKey: .secondBox)
         split = (try? c.decode(Split.self, forKey: .split)) ?? d.split
         line1 = (try? c.decode(TextStyle.self, forKey: .line1)) ?? d.line1
         line2 = (try? c.decode(TextStyle.self, forKey: .line2)) ?? d.line2

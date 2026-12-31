@@ -6,7 +6,9 @@ import SwiftUI
 /// (`buildStart`, `buildNow`, `buildEnd`), so every screen and output agrees; still and finished without a start.
 struct LowerThirdView: View {
     var design: LowerThird
-    var words: String
+    var words: String = ""
+    /// The first and second line, when they are already worked out from a slide; nil splits `words`.
+    var lines: [String]? = nil
     @Environment(\.buildStart) private var buildStart
     @Environment(\.buildNow) private var buildNow
     @Environment(\.buildEnd) private var buildEnd
@@ -48,7 +50,7 @@ struct LowerThirdView: View {
     }
 
     private func frame(start: Date?, now: Date?) -> some View {
-        let (l1, l2) = design.lines(words)
+        let (l1, l2) = lines.map { ($0[0], $0[1]) } ?? design.lines(words)
         let p = progress(start: start, now: now)
         let w = barWidth(l1, l2), h = design.height
         let along: Alignment = design.position == .left ? .bottomLeading : design.position == .right ? .bottomTrailing : .bottom

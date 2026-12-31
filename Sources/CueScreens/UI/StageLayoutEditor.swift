@@ -70,11 +70,11 @@ struct StageLayoutEditor: View {
         let selected = selection == it.id
         return ZStack(alignment: .bottomTrailing) {
             CanvasFit(canvas: CGSize(width: it.box.w, height: it.box.h), background: .clear) {
-                StageItemView(item: it)
+                StageItemView(item: it, items: layout.items)
             }
             .frame(width: it.box.w * s, height: it.box.h * s)
             .overlay(alignment: .topLeading) {
-                LabelText(it.kind.title, size: 9)
+                LabelText(it.label, size: 9)
                     .foregroundStyle(selected ? Signal.accent : Signal.inkSubtle)
                     .padding(.horizontal, 4).padding(.vertical, 2)
                     .background(Signal.surfaceSunken.opacity(0.85))
@@ -208,6 +208,7 @@ struct StageLayoutEditor: View {
                         .font(Signal.bodySm).foregroundStyle(Signal.inkMuted)
                 }
                 if item.wrappedValue.kind == .currentText || item.wrappedValue.kind == .nextText {
+                    TextBoxPicker(pick: item.textBox)
                     Toggle("Chords above the words", isOn: item.showChords).toggleStyle(.checkbox)
                     Toggle("Nashville numbers", isOn: item.numbers).toggleStyle(.checkbox)
                 }
@@ -241,7 +242,7 @@ struct StageLayoutEditor: View {
                 Caps(tr("Items"))
                 ForEach(layout.items) { it in
                     Button { selection = it.id } label: {
-                        HStack { Text(it.kind.title); Spacer() }.contentShape(Rectangle())
+                        HStack { Text(verbatim: it.label); Spacer() }.contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).font(Signal.bodySm)
                 }

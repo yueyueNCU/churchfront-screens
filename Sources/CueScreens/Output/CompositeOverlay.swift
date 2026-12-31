@@ -38,9 +38,9 @@ struct CompositeOverlay: View {
                     OverlayMediaView(media: logo)
                 }
             }
-            if look.layers.contains(.slide), let ps = live.currentSlide, let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }),
-               !ps.slide.flattened.elements.isEmpty {
-                LowerThirdView(design: lt, words: ps.slide.flattened.plainText)
+            if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
+               let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }), !ps.slide.flattened.elements.isEmpty {
+                LowerThirdView(design: lt, lines: store.shown(ps.slide, of: p, in: lt, start: nil).lines)
             } else if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
                let shown = store.shown(ps.slide, of: p, look: look) {
                 OverlaySlideCanvas(slide: shown.slide, theme: shown.theme, videosBehind: !includeMedia)
@@ -146,7 +146,7 @@ struct OverlaySnapshot: Equatable {
         s.themeBackground = !(look.layers.contains(.media) && shownMedia != nil)
         if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
            let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }), !ps.slide.flattened.elements.isEmpty {
-            s.slide = ShownSlide(slide: ps.slide.flattened, theme: store.theme(for: p), start: live.slideShownAt, lowerThird: lt)
+            s.slide = store.shown(ps.slide, of: p, in: lt, start: live.slideShownAt)
         } else if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
            look.lowerThirdID == nil, let shown = store.shown(ps.slide, of: p, look: look) {
             s.slide = ShownSlide(slide: shown.slide, theme: shown.theme, start: live.slideShownAt, clicks: live.slideClicks)
@@ -154,7 +154,8 @@ struct OverlaySnapshot: Equatable {
         if look.layers.contains(.slide), look.themeID == nil, let cue = live.leftSlide, let ps = live.playSlide(cue), let p = live.presentation(for: cue) {
             let lt = store.show.lowerThirds.first { $0.id == look.lowerThirdID }
             let own = store.theme(for: p)
-            let gone = ShownSlide(slide: lt != nil ? ps.slide.flattened : store.laidOut(ps.slide, in: own), theme: own, start: live.leftSlideShownAt, lowerThird: lt)
+            let gone = lt.map { store.shown(ps.slide, of: p, in: $0, start: live.leftSlideShownAt) }
+                ?? ShownSlide(slide: store.laidOut(ps.slide, in: own), theme: own, start: live.leftSlideShownAt)
             if gone.outLength > 0, Date().timeIntervalSince(live.slideLeftAt) < gone.outLength, gone.slide.id != s.slide?.slide.id {
                 s.leaving = gone; s.leftAt = live.slideLeftAt
             }
@@ -181,13 +182,13 @@ struct SnapshotOverlay: View {
             Color.clear
             if let s = snapshot.leaving {
                 Group {
-                    if let lt = s.lowerThird { LowerThirdView(design: lt, words: s.slide.plainText) }
+                    if let lt = s.lowerThird { LowerThirdView(design: lt, lines: s.lines) }
                     else { OverlaySlideCanvas(slide: s.slide, theme: s.theme, videosBehind: true, themeBackground: false) }
                 }
                 .environment(\.buildStart, s.start).environment(\.buildEnd, snapshot.leftAt)
             }
             if let s = snapshot.slide, let lt = s.lowerThird {
-                LowerThirdView(design: lt, words: s.slide.plainText).environment(\.buildStart, s.start)
+                LowerThirdView(design: lt, lines: s.lines).environment(\.buildStart, s.start)
             } else if let s = snapshot.slide { OverlaySlideCanvas(slide: s.slide, theme: s.theme, videosBehind: true, themeBackground: snapshot.themeBackground).environment(\.buildStart, s.start).environment(\.buildClicks, s.clicks) }
             if let s = snapshot.announcement { OverlaySlideCanvas(slide: s.slide, theme: s.theme, videosBehind: true, themeBackground: snapshot.themeBackground).environment(\.buildStart, s.start) }
             ForEach(snapshot.props) { prop in
@@ -305,7 +306,7 @@ struct OverlayStage: View {
         ZStack(alignment: .topLeading) {
             layout.background.color
             ForEach(layout.items) { item in
-                OverlayStageItem(item: item)
+                OverlayStageItem(item: item, items: layout.items)
                     .frame(width: item.box.w, height: item.box.h)
                     .position(x: item.box.x + item.box.w / 2, y: item.box.y + item.box.h / 2)
             }
@@ -319,6 +320,7 @@ struct OverlayStage: View {
 /// the ordinary `StageItemView`.
 struct OverlayStageItem: View {
     var item: StageItem
+    var items: [StageItem] = []
     @State private var live = Live.shared
     @State private var store = Store.shared
 
@@ -326,7 +328,7 @@ struct OverlayStageItem: View {
         switch item.kind {
         case .currentSlide: picture(live.currentSlide)
         case .nextSlide: picture(live.nextSlide)
-        default: StageItemView(item: item)
+        default: StageItemView(item: item, items: items)
         }
     }
 

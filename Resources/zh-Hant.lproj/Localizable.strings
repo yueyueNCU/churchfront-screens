@@ -94,6 +94,7 @@
 "%@ of %@" = "%@ / %@";
 "%@ off" = "%@ 個關閉";
 "%@ on" = "%@ 個開啟";
+"%@ on the second line" = "第二行顯示「%@」";
 "%@ output" = "%@輸出";
 "%@ picked: drag to move, handles to size" = "已選取%@：拖曳移動，用控點調整大小";
 "%@ playlists" = "%@ 個播放清單";
@@ -319,6 +320,7 @@
 "All caps is on" = "已開啟全部大寫";
 "All channels" = "所有聲道";
 "All go live together" = "全部同時開播";
+"All of it" = "全部";
 "All off" = "全部關閉";
 "All screen settings" = "所有螢幕設定";
 "All screen settings…" = "所有螢幕設定…";
@@ -1132,7 +1134,7 @@
 "Line" = "線條";
 "Line spacing" = "行距";
 "Line spacing (%lld)" = "行距（%lld）";
-"Lines" = "行數";
+"Lines" = "各行大小";
 "Lines per slide" = "每張投影片行數";
 "Lines rise" = "逐行上升";
 "Lines rise, then grow" = "逐行上升後放大";
@@ -1504,6 +1506,7 @@
 "Off: Stream stays out of the mode switch. A church with its own encoder sends the Alpha Key to its switcher instead." = "關閉：模式切換中不會出現「直播」。使用專用編碼器的教會，可改將 Alpha Key 送到切換器。";
 "Off: each screen on this canvas shows its own media, as if it weren't on a canvas. Live command: span <canvas> on|off|toggle." = "關閉：這個畫布上的每個螢幕顯示自己的媒體，就像不在畫布上一樣。即時指令：span <canvas> on|off|toggle。";
 "On" = "開啟";
+"On a slide with two languages, which one to show. A slide without that language shows the one it has. Main text is the presentation's main language, with any title or reference." = "投影片有兩種語言時要顯示哪一種。投影片沒有該語言時，會顯示現有的語言。「主要文字」是簡報的主要語言，並包含標題或出處。";
 "On air" = "直播中";
 "On air · %@" = "直播中 · %@";
 "On stage" = "在舞台上";
@@ -2154,6 +2157,7 @@
 "Text boxes" = "文字框";
 "Text colour" = "文字顏色";
 "Text line" = "文字行";
+"Text shown" = "顯示的文字";
 "Text size" = "文字大小";
 "Text without a box here" = "沒有對應文字框的文字";
 "Text, with {fields} filled in when shown" = "文字，顯示時會填入 {欄位}";
@@ -2231,7 +2235,7 @@
 "The stream stopped" = "串流已停止";
 "The stream's input" = "直播的輸入";
 "The stream: %@ with %@'s look over it (%@)." = "直播畫面：%1$@，上方疊加 %2$@ 的外觀（%3$@）。";
-"The theme that screen uses has no box for it" = "該螢幕使用的主題沒有對應的文字框";
+"The theme or lower third that screen uses has no place for it" = "該螢幕使用的主題或下方字幕沒有放它的位置";
 "The type: announcements play on the Announcements layer, everything else on the Slide layer" = "類型：公告在「公告」圖層播放，其他都在「投影片」圖層";
 "The upgrade from version %@ to %@ failed: %@" = "從版本 %@ 升級到 %@ 失敗：%@";
 "The upgrade from version %@ to %@ gave something that can't be stored." = "從版本 %@ 升級到 %@ 產生了無法儲存的內容。";

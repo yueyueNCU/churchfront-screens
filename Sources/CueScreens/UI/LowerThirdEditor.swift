@@ -78,7 +78,8 @@ struct LowerThirdEditor: View {
                             Circle().fill(Color(white: 0.4)).frame(width: 300).offset(y: -120)
                             RoundedRectangle(cornerRadius: 120).fill(Color(white: 0.36)).frame(width: 620, height: 520).offset(y: 330)
                         }
-                        LowerThirdView(design: design, words: sample.words)
+                        LowerThirdView(design: design, words: sample.words,
+                                       lines: design.textBox == nil ? nil : design.secondBox.map { [sample.words, tr("Words in \($0)")] })
                             .environment(\.buildStart, playStart)
                             .environment(\.buildEnd, playEnd)
                     }
@@ -160,7 +161,7 @@ struct LowerThirdEditor: View {
     private var linesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Caps(tr("Words"))
-            Picker("Lines", selection: $design.split) { ForEach(LowerThird.Split.allCases, id: \.self) { Text($0.title).tag($0) } }
+            LowerThirdWordsPicker(design: $design)
             slider(tr("Gap between"), $design.lineGap, -10...60)
             DisclosureGroup("First line") {
                 VStack(alignment: .leading, spacing: 10) {
@@ -169,7 +170,7 @@ struct LowerThirdEditor: View {
                 }
                 .padding(.top, 6)
             }
-            if design.split == .firstLine {
+            if design.split == .firstLine || (design.textBox != nil && design.secondBox != nil) {
                 DisclosureGroup("Second line") {
                     VStack(alignment: .leading, spacing: 10) {
                         ThemeTextInspector(style: $design.line2)

@@ -52,7 +52,7 @@ struct ScreenComposite: View {
                 LayerTransition(key: slideShown?.key, item: slideShown, transition: s_transition(slideShown), opaque: false,
                                 exitLength: { $0.outLength }) { s in
                     if let lt = s.lowerThird {
-                        LowerThirdView(design: lt, words: s.slide.plainText).environment(\.buildStart, s.start)
+                        LowerThirdView(design: lt, lines: s.lines).environment(\.buildStart, s.start)
                     } else {
                         SlideCanvas(slide: s.slide, theme: s.theme, drawThemeBackground: shownMedia == nil, live: true)
                             .environment(\.buildStart, s.start)
@@ -102,7 +102,7 @@ struct ScreenComposite: View {
         guard look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
               look.lowerThirdID == nil || !ps.slide.flattened.elements.isEmpty else { return nil }   // no empty lower third bar
         if let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }) {
-            return ShownSlide(slide: ps.slide.flattened, theme: store.theme(for: p), start: live.slideShownAt, lowerThird: lt)
+            return store.shown(ps.slide, of: p, in: lt, start: live.slideShownAt)
         }
         return store.shown(ps.slide, of: p, look: look).map {
             ShownSlide(slide: $0.slide, theme: $0.theme, start: live.slideShownAt, clicks: live.slideClicks)
@@ -127,6 +127,8 @@ struct ShownSlide: Equatable {
     var clicks: [Date] = []
     /// Drawn as this lower third instead of a slide.
     var lowerThird: LowerThird? = nil
+    /// The lower third's first and second line.
+    var lines: [String]? = nil
     var key: AnyHashable { AnyHashable([AnyHashable(slide.id), AnyHashable(theme.id), AnyHashable(lowerThird?.id)]) }
 
     /// Seconds its words take to build out, the longest of its text boxes; 0 when none do.
@@ -152,7 +154,7 @@ struct StageComposite: View {
             ZStack(alignment: .topLeading) {
                 layout.background.color
                 ForEach(layout.items) { item in
-                    StageItemView(item: item)
+                    StageItemView(item: item, items: layout.items)
                         .frame(width: item.box.w, height: item.box.h)
                         .position(x: item.box.x + item.box.w / 2, y: item.box.y + item.box.h / 2)
                 }
@@ -163,6 +165,8 @@ struct StageComposite: View {
 
 struct StageItemView: View {
     var item: StageItem
+    /// The layout it is in: its items share a slide's texts out.
+    var items: [StageItem] = []
     @State private var live = Live.shared
     @State private var store = Store.shared
 
@@ -303,8 +307,9 @@ struct StageItemView: View {
 
     /// Words, with chords above them when the slide has a chart and the item shows chords.
     @ViewBuilder private func lyrics(_ ps: PlaySlide?) -> some View {
-        if item.showChords, let chords = ps?.slide.chords {
-            let p = live.presentation(for: live.slide)
+        let p = live.presentation(for: live.slide)
+        let words = ps.map { ps in item.words(of: ps.slide, among: items) { store.textBoxNames(own: p.map { store.theme(for: $0) } ?? store.defaultTheme) } }
+        if item.showChords, let chords = ps?.slide.chords, words?.chords == true {
             let shown = chords.components(separatedBy: "\n").map {
                 Transpose.line($0, from: p?.chartKey, to: p?.playKey ?? p?.chartKey, numbers: item.numbers)
             }.joined(separator: "\n")
@@ -314,7 +319,7 @@ struct StageItemView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                 .padding(pad)
         } else {
-            text(ps?.slide.plainText ?? "")
+            text(words?.text ?? "")
         }
     }
 

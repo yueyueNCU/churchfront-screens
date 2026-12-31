@@ -749,6 +749,7 @@ struct StageItem: Codable, Hashable, Identifiable {
     var accentColor: RGBA? = nil         // playback's next-section line; nil is teal
     var prefix: String? = nil            // before the words, e.g. the next group's "Next: "
     var showKey: Bool? = nil             // the song's key beside the group name; nil shows it
+    var textBox: String? = nil           // current and next text: which of the slide's texts; nil all, "" the main one, or a text box's name
     var clockFormat: String? = nil       // e.g. "h:mm", "HH:mm:ss"; nil is "h:mm:ss"
 
     init(id: UUID = UUID(), kind: StageItemKind, box: Box, size: Double = 60, color: RGBA = .white,
@@ -786,6 +787,7 @@ struct StageItem: Codable, Hashable, Identifiable {
         accentColor = try? c.decode(RGBA.self, forKey: .accentColor)
         prefix = try? c.decode(String.self, forKey: .prefix)
         showKey = try? c.decode(Bool.self, forKey: .showKey)
+        textBox = try? c.decode(String.self, forKey: .textBox)
         clockFormat = try? c.decode(String.self, forKey: .clockFormat)
     }
 }

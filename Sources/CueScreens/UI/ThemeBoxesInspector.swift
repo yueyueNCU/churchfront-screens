@@ -212,9 +212,12 @@ struct HiddenTextNotice: View {
         guard !own.boxes.isEmpty || slide.elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else { return [] }
         return store.show.screens.filter { $0.enabled && $0.role == .audience }.compactMap { sc in
             let look = store.liveLook(for: sc.id)
-            guard look.layers.contains(.slide), look.lowerThirdID == nil, let r = store.shown(slide, of: presentation, look: look), !r.hidden.isEmpty else { return nil }
+            guard look.layers.contains(.slide) else { return nil }
+            let lowerThird = store.show.lowerThirds.first { $0.id == look.lowerThirdID }
+            let hidden = lowerThird.map { $0.lines(of: slide) { store.textBoxNames(own: own) }.hidden } ?? store.shown(slide, of: presentation, look: look)?.hidden ?? []
+            guard !hidden.isEmpty else { return nil }
             var seen = Set<String>()
-            return tr("\(sc.name) doesn't show \(r.hidden.map { $0.isEmpty ? tr("Main text") : $0 }.filter { seen.insert($0).inserted }.joined(separator: ", ")).")
+            return tr("\(sc.name) doesn't show \(hidden.map { $0.isEmpty ? tr("Main text") : $0 }.filter { seen.insert($0).inserted }.joined(separator: ", ")).")
         }
     }
 
@@ -222,7 +225,7 @@ struct HiddenTextNotice: View {
         let lines = lines
         if !lines.isEmpty {
             Label(lines.joined(separator: " "), systemImage: "eye.slash").font(Signal.sans(11)).foregroundStyle(Signal.inkMuted)
-                .help("The theme that screen uses has no box for it")
+                .help("The theme or lower third that screen uses has no place for it")
         }
     }
 }
