@@ -6,6 +6,10 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- A theme can have more than one text box, each with a name. A slide's text goes in the box with the same name, in
+  whichever theme a screen uses, so the room can show two languages while the stream shows one. When a slide lacks the
+  main language, another takes the main box. Titles and references without a box join the main text, or are left out if
+  the theme says so. Themes and slides made before look as they did.
 - Lyrics coming in (text files, pasted, Planning Center) can name their sections in Chinese (主歌, 副歌 2, 第一節), in 【】
   or with a full-width colon, and number their verses (1. 2.). The sections get the colors the English ones have.
 - Text files in Big5 are read. They came in as the wrong characters.

@@ -32,7 +32,9 @@ enum LibraryUpgrade {
     /// Every step, oldest first. Only ever add to the end. CONTRIBUTING.md, "Changing the stored format", says when
     /// a step is needed and what it has to look out for.
     static let steps: [Step] = [
-        Step(what: "The library starts recording its version.") { _ in }
+        Step(what: "The library starts recording its version.") { _ in },
+        // Nothing to change. An older app would drop the boxes when it saves; the new version keeps it from saving.
+        Step(what: "Themes can have more text boxes, with names.") { _ in },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }

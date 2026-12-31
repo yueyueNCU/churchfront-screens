@@ -100,25 +100,20 @@ struct ScreenComposite: View {
 
     private func slideItem(_ look: ScreenLook) -> ShownSlide? {
         guard look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
-              (look.themeID == nil && look.lowerThirdID == nil) || !ps.slide.flattened.elements.isEmpty else { return nil }   // no empty lower third bar
+              look.lowerThirdID == nil || !ps.slide.flattened.elements.isEmpty else { return nil }   // no empty lower third bar
         if let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }) {
             return ShownSlide(slide: ps.slide.flattened, theme: store.theme(for: p), start: live.slideShownAt, lowerThird: lt)
         }
-        let t = theme(for: p, look: look)
-        return ShownSlide(slide: look.themeID != nil ? ps.slide.flattened : ps.slide, theme: t, start: live.slideShownAt, clicks: live.slideClicks)
+        return store.shown(ps.slide, of: p, look: look).map {
+            ShownSlide(slide: $0.slide, theme: $0.theme, start: live.slideShownAt, clicks: live.slideClicks)
+        }
     }
 
     private func announcementItem(_ look: ScreenLook) -> ShownSlide? {
         guard look.layers.contains(.announcements), let ps = live.playSlide(live.announcement),
               let p = live.presentation(for: live.announcement) else { return nil }
-        return ShownSlide(slide: ps.slide, theme: store.theme(for: p), start: live.announceShownAt)
-    }
-
-    private func theme(for p: Presentation, look: ScreenLook) -> Theme {
-        // A screen whose look sets a theme (the stream's lower third) uses the
-        // presentation's own stream theme when it has one.
-        if look.themeID != nil, let own = store.theme(p.streamThemeID) { return own }
-        return store.theme(look.themeID).map { store.withBuild($0, of: p) } ?? store.theme(for: p)
+        let t = store.theme(for: p)
+        return ShownSlide(slide: store.laidOut(ps.slide, in: t), theme: t, start: live.announceShownAt)
     }
 }
 

@@ -3,6 +3,8 @@ import SwiftUI
 /// Above the slide canvas: add objects, align, arrange, undo, snapping, preview.
 struct CanvasToolbar: View {
     @Binding var slide: Slide
+    /// The slide's theme, to offer its named text boxes.
+    var theme: Theme? = nil
     @Binding var selection: Set<UUID>
     @Binding var snapping: Bool
     var guides: Binding<Bool>? = nil
@@ -31,7 +33,15 @@ struct CanvasToolbar: View {
     }
 
     @ViewBuilder private var addTools: some View {
-            Button { add(SlideElement(text: "Text", box: Box(x: 460, y: 390, w: 1000, h: 300))) } label: { Label("Text", systemImage: "textformat") }
+            let missing = theme?.missingTexts(on: slide) ?? []
+            if missing.isEmpty {
+                Button { add(SlideElement(text: "Text", box: Box(x: 460, y: 390, w: 1000, h: 300))) } label: { Label("Text", systemImage: "textformat") }
+            } else {
+                Menu {
+                    Button("Text box") { add(SlideElement(text: "Text", box: Box(x: 460, y: 390, w: 1000, h: 300))) }
+                    ForEach(missing, id: \.name) { e in Button("\(e.name), in the theme's box") { add(e) } }
+                } label: { Label("Text", systemImage: "textformat") }.fixedSize()
+            }
             Menu {
                 ForEach(ShapeKind.allCases, id: \.self) { k in
                     Button { addShape(k) } label: { Label(k.title, systemImage: k.icon) }
@@ -190,6 +200,8 @@ struct ObjectList: View {
 struct ObjectInspector: View {
     @Binding var element: SlideElement
     var theme: Theme
+    /// On a slide: the text's name says which of the theme's boxes it goes in.
+    var named = false
     var onDelete: () -> Void
     var onEditMedia: () -> Void
     var previewBuild: () -> Void
@@ -266,6 +278,7 @@ struct ObjectInspector: View {
             .fixedSize().font(Signal.sans(11))
             .help("Live words that keep themselves current on every screen")
         }
+        if named { boxPicker }
         RichFormatBar(text: $element.text, spans: $element.spans, selection: wordSelection)
         RichTextEditor(text: $element.text, spans: $element.spans, selection: $wordSelection)
             .frame(minHeight: 80, maxHeight: 160)
@@ -287,6 +300,32 @@ struct ObjectInspector: View {
         }
         Caps(tr("Box behind the words"))
         fillRow
+    }
+
+    /// Which of the theme's text boxes this goes in. Names only other themes have are there too: this theme then
+    /// shows it as its main text or leaves it out.
+    @ViewBuilder private var boxPicker: some View {
+        let other = store.unusedBoxNames(in: theme)
+        // A name no theme has is only a label, so its words are main text, as they are with no name.
+        let elsewhere = other.contains { TextBoxNames.key($0) == TextBoxNames.key(element.name) }
+        if !theme.boxes.isEmpty || !other.isEmpty {
+            Picker("Text box", selection: Binding(get: { theme.slot(element.name) ?? (elsewhere ? -1 : 0) }, set: { n in
+                if n >= 0 { choose(n == 0 ? theme.boxName : theme.boxes[n - 1].name) }
+            })) {
+                Text(theme.boxName.isEmpty ? tr("Main text") : theme.boxName).tag(0)
+                ForEach(Array(theme.boxes.enumerated()), id: \.element.id) { i, b in Text(verbatim: b.name).tag(i + 1) }
+                if elsewhere { Text(verbatim: element.name).tag(-1) }
+            }
+            .help("The box in the theme with this name. Screens with another theme look for the same name.")
+            if !other.isEmpty {
+                Menu("Other themes' boxes") { ForEach(other, id: \.self) { n in Button(n) { choose(n) } } }.fixedSize().font(Signal.sans(11))
+            }
+        }
+    }
+
+    private func choose(_ name: String) {
+        element.name = name
+        element.box = .safe                 // back in the theme's place
     }
 
     @ViewBuilder private var shapeSection: some View {

@@ -31,13 +31,13 @@ struct FormatBar: View {
     private var shapeTargets: [UUID] { picked.filter { $0.kind == .shape }.map(\.id) }
     /// The style shown: the first target's.
     private var style: TextStyle {
-        slide.elements.first { textTargets.contains($0.id) }?.textStyle(theme.text) ?? theme.text
+        slide.elements.first { textTargets.contains($0.id) }.map { $0.textStyle(theme.facing($0).text) } ?? theme.text
     }
 
     /// Changes the style of every target text box (taking it off the theme for that box).
     private func edit(_ change: (inout TextStyle) -> Void) {
         for i in slide.elements.indices where textTargets.contains(slide.elements[i].id) {
-            var st = slide.elements[i].style ?? theme.text
+            var st = slide.elements[i].style ?? theme.facing(slide.elements[i]).text
             change(&st)
             slide.elements[i].style = st
         }
@@ -268,7 +268,7 @@ struct FormatBar: View {
         let fill = slide.elements.first { textTargets.contains($0.id) }?.fill
         // This slide first (it may be a copy the binding holds), then the rest.
         for i in slide.elements.indices where slide.elements[i].kind == .text {
-            var s = slide.elements[i].style ?? theme.text
+            var s = slide.elements[i].style ?? theme.facing(slide.elements[i]).text
             s.outline = st.outline; s.outlineColor = st.outlineColor; s.lineBox = st.lineBox; s.shadow = st.shadow
             slide.elements[i].style = s; slide.elements[i].fill = fill
         }
@@ -277,7 +277,8 @@ struct FormatBar: View {
             for si in presentation.groups[g].slides.indices {
                 if presentation.groups[g].slides[si].id == current.id { presentation.groups[g].slides[si] = current; continue }
                 for ei in presentation.groups[g].slides[si].elements.indices where presentation.groups[g].slides[si].elements[ei].kind == .text {
-                    var s = presentation.groups[g].slides[si].elements[ei].style ?? theme.text
+                    let e = presentation.groups[g].slides[si].elements[ei]
+                    var s = e.style ?? theme.facing(e).text
                     s.outline = st.outline; s.outlineColor = st.outlineColor; s.lineBox = st.lineBox; s.shadow = st.shadow
                     presentation.groups[g].slides[si].elements[ei].style = s
                     presentation.groups[g].slides[si].elements[ei].fill = fill
@@ -292,8 +293,10 @@ struct FormatBar: View {
         let id = store.baseTheme(for: presentation).id
         store.editShow { s in
             guard let i = s.themes.firstIndex(where: { $0.id == id }) else { return }
-            s.themes[i].text.outline = st.outline; s.themes[i].text.outlineColor = st.outlineColor
-            s.themes[i].text.lineBox = st.lineBox; s.themes[i].text.shadow = st.shadow
+            // The theme's box the first of these texts sits in.
+            func keep(_ t: inout TextStyle) { t.outline = st.outline; t.outlineColor = st.outlineColor; t.lineBox = st.lineBox; t.shadow = st.shadow }
+            if let e = slide.elements.first(where: { textTargets.contains($0.id) }), let n = s.themes[i].slot(e.name), n > 0 { keep(&s.themes[i].boxes[n - 1].text) }
+            else { keep(&s.themes[i].text) }
         }
         note = tr("Saved to \(store.baseTheme(for: presentation).name)")
     }

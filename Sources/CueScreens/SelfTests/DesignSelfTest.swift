@@ -112,6 +112,23 @@ enum DesignSelfTest {
         d.pick = .stage(store.show.stageLayouts.first?.id)
         await capture(DesignView(), CGSize(width: 1320, height: 860), "6-design-stage")
 
+        // A theme with named text boxes, a slide of it in the editor, and one of its texts in the inspector.
+        let named = { (s: Slide, t: Theme) in s.elements.filter { $0.kind == .text && (t.slot($0.name) ?? 0) > 0 } }
+        if let p = store.presentations.first(where: { p in p.groups.first?.slides.first.map { !named($0, store.theme(for: p)).isEmpty } ?? false }),
+           let slide = p.groups.first?.slides.first {
+            let theme = store.theme(for: p)
+            d.pick = .themes(theme.id); d.box = theme.boxes[0].id
+            await capture(DesignView(), CGSize(width: 1320, height: 860), "7-design-theme-box")
+            d.oneLanguage = true; d.box = nil
+            await capture(DesignView(), CGSize(width: 1320, height: 860), "8-design-one-language")
+            d.oneLanguage = false
+            await capture(EditorView(presentationID: p.id), CGSize(width: 1300, height: 900), "9-editor-text-boxes")
+            if let e = named(slide, theme).first {
+                await capture(ObjectInspector(element: .constant(e), theme: theme.facing(e), named: true, onDelete: {}, onEditMedia: {}, previewBuild: {}),
+                              CGSize(width: 820, height: 820), "10-text-inspector")
+            }
+        }
+
         // Back as found: this test shares Show mode's preference with the real app.
         store.editShow { $0.showProfile = savedProfile }
         ui.customizingShow = false

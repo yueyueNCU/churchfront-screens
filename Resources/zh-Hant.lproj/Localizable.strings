@@ -63,6 +63,7 @@
 "%@ couldn't be read." = "無法讀取%@。";
 "%@ couldn't be read: %@. %@ left as %@ in the library's Presentations folder, and never saved over." = "%1$@無法讀取：%2$@。檔案會原樣留在資料庫的 Presentations 檔案夾，絕不會被覆寫。";
 "%@ credits" = "%@ 點額度";
+"%@ doesn't show %@." = "「%@」不會顯示%@。";
 "%@ fade time in seconds" = "%@的淡化時間（秒）";
 "%@ found" = "找到 %@ 個";
 "%@ goes back to the main media" = "%@ 回到主媒體";
@@ -122,6 +123,7 @@
 "%@, %@ slide %@" = "%@，%@ 投影片 %@";
 "%@, each Next" = "%@，每按一次「下一個」";
 "%@, fill and key" = "%@，填色與去背";
+"%@, in the theme's box" = "%@（放進主題的文字框）";
 "%@, look %@" = "%@，外觀 %@";
 "%@, slide %@" = "%@，投影片 %@";
 "%@, slide %@ goes up" = "播出 %@ 的投影片 %@";
@@ -157,6 +159,7 @@
 "%lld sections, %lld slides. Drag to reorder; right-click to duplicate." = "%lld 個段落，%lld 張投影片。拖曳可重新排序；按右鍵可複製。";
 "%lld selected:" = "已選取 %lld 個：";
 "%lld service%@ no longer in Churchfront Tracks" = "有 %1$lld 場聚會已不在 Churchfront Tracks 中";
+"%lld slides and %lld other themes use this name. Text only goes in a box with the same name." = "有 %lld 張投影片和 %lld 個其他主題使用這個名稱。文字只會放進同名的文字框。";
 "%lld slides are timed by hand to this song's track." = "%lld 張投影片已依這首歌的音軌手動設定時間。";
 "%lld slides are timed from the playback app's song map. Jump anywhere in the track and the slides follow." = "%lld 張投影片依播放 App 的歌曲段落表設定時間。跳到音軌任何位置，投影片都會跟上。";
 "%lld slides have their own build." = "%lld 張投影片有自己的動畫。";
@@ -209,6 +212,7 @@
 "A custom part" = "自訂區域";
 "A grid, color bars, a gray ramp or the screen's name on a screen, over everything it shows, to line up projectors and walls" = "在螢幕上顯示格線、彩條、灰階或螢幕名稱，蓋過所有內容，用來對齊投影機和電視牆";
 "A grid, the middle and the 5% safe area on the canvas" = "在畫布上顯示格線、中線和 5% 安全區";
+"A language" = "一種語言";
 "A line each Next" = "每按「下一個」出現一行";
 "A look can change it, and so can a slide with this layout dropped on it, until the next look." = "外觀可以改變它，把這個版面拖到投影片上也可以，直到切換下一個外觀。";
 "A look decides what every screen shows at once. Switch looks between parts of the service." = "外觀一次決定每個螢幕顯示什麼。在聚會的不同環節之間切換外觀。";
@@ -230,6 +234,7 @@
 "A presentation or a single slide can have its own, in the editor." = "簡報或單張投影片可在編輯器中各自設定。";
 "A screen" = "某個螢幕";
 "A screen's own fade wins over the show's, the song's and the slide's. Stage screens always cut." = "螢幕自己的淡化設定優先於節目、歌曲和投影片的設定。舞台螢幕一律直接切換。";
+"A slide's text goes in the box with the same name, in whichever theme a screen uses" = "不論螢幕使用哪個主題，投影片的文字都會放進同名的文字框";
 "A slot to fill later. Drop a presentation here from the Library." = "留待稍後填入的空位。從資料庫把簡報拖到這裡。";
 "A switcher's GPI and custom controls" = "切換器的 GPI 與自訂控制";
 "A timer set to count down to the next service counts to the nearest of these." = "設為倒數至下一場聚會的計時器，會倒數到其中最近的一個時間。";
@@ -867,6 +872,7 @@
 "Follow" = "跟隨";
 "Follow Churchfront Cues" = "跟隨 Churchfront Cues";
 "Follow ProPresenter" = "跟隨 ProPresenter";
+"Follow each presentation's theme" = "依照各簡報自己的主題";
 "Follow the build set for the whole %@, give these words none, or give them their own" = "跟隨整份%@的動畫、讓這些文字不使用動畫，或給它們自己的動畫";
 "Follow the guide track" = "跟隨導引音軌";
 "Follow the playhead" = "跟隨播放位置";
@@ -984,6 +990,7 @@
 "Hold" = "暫停";
 "Hold pauses a countdown and its cues. Fire now runs a cue straight away. Timing is changed in Edit." = "「暫停」會停住倒數及其提示。「立即執行」會馬上執行提示。時間請在「編輯」中更改。";
 "Hold the last frame" = "停在最後一格";
+"Holds" = "內容";
 "How far ahead of the singing every timed slide comes up." = "每張已設定時間的投影片比歌聲提早多少出現。";
 "How far ahead of the singing every timed slide comes up. Raise it if words appear late, lower it if they come up too soon. Applies to every song." = "每張已設定時間的投影片比歌聲提早多少出現。歌詞太晚出現就調高，太早就調低。適用於所有歌曲。";
 "How long each slide stays up before the next one" = "每張投影片停留多久才換下一張";
@@ -1080,6 +1087,7 @@
 "Kind" = "種類";
 "LAST COMMAND" = "上一個指令";
 "LAYOUT" = "版面";
+"Leave out titles and references without a box" = "沒有對應文字框的標題和出處不顯示";
 "Line %@ can't be read." = "無法讀取第 %@ 行。";
 "Line %@ is out of order." = "第 %@ 行的卷、章、節順序不對。";
 "LISTENS TO" = "監聽";
@@ -1213,6 +1221,8 @@
 "Made %@ from its audio: %@ words heard, %@ lines, %@ groups" = "已從音訊製作 %@：聽到 %@ 個字、%@ 行、%@ 個群組";
 "Main" = "主輸出";
 "Main media layer" = "主媒體圖層";
+"Main text" = "主要文字";
+"Main {text box}" = "主要";
 "Make a Personal Access Token at api.planningcenteronline.com/oauth/applications, then paste its Application ID and Secret here. They stay in this Mac's keychain." = "請到 api.planningcenteronline.com/oauth/applications 建立 Personal Access Token，再把 Application ID 和 Secret 貼到這裡。它們只會保存在這台 Mac 的鑰匙圈。";
 "Make a Stream screen" = "建立直播螢幕";
 "Make a macro with + on the left" = "按左側的 + 建立巨集";
@@ -1306,6 +1316,7 @@
 "NDI · %@" = "NDI · %@";
 "NDI: %@" = "NDI：%@";
 "NDI® at ndi.video" = "NDI®，請見 ndi.video";
+"Names other themes use" = "其他主題使用的名稱";
 "New Testament" = "新約";
 "NOT ON A SHOW MODE PAGE" = "不在任何現場模式頁面";
 "NOT PATCHED" = "未配接";
@@ -1502,8 +1513,10 @@
 "On this Mac" = "在這台 Mac 上";
 "On: Stream is in the mode switch. Its input and destinations are under Stream, Setup." = "開啟：「直播」會出現在模式切換中。輸入和目的地在「直播」>「設定」中。";
 "Once it's in" = "進場之後";
+"One language" = "單一語言";
 "Only %@ words were heard in %@'s audio, too few to make its slides. A recording of the song, or a lead vocal stem, works best." = "在 %2$@ 的音訊中只聽到 %1$@ 個字，不足以製作投影片。使用這首歌的錄音或主唱分軌效果最好。";
 "Only apps on this Mac can control it." = "只有這台 Mac 上的 App 能控制。";
+"Only in this theme" = "只改這個主題";
 "Only its Show mode button, or a person running it here." = "只有現場模式的按鈕，或有人在這裡執行。";
 "Only the listed addresses." = "僅限列出的位址。";
 "Only when Churchfront Tracks is on a network Bonjour doesn't reach, such as another VLAN: its IP address." = "只有在 Churchfront Tracks 位於 Bonjour 到不了的網路（例如另一個 VLAN）時才需要：填入它的 IP 位址。";
@@ -1538,6 +1551,9 @@
 "Other" = "其他";
 "Other computers" = "其他電腦";
 "Other macros" = "其他巨集";
+"Other text" = "其他文字";
+"Other themes' boxes" = "其他主題的文字框";
+"Otherwise they are added to the main text" = "不勾選時，會併入主要文字";
 "Out" = "輸出";
 "Out of its folder" = "移出檔案夾";
 "Outline" = "外框";
@@ -1560,6 +1576,7 @@
 "Overlays and messages" = "疊加與訊息";
 "Own" = "自己的";
 "Own media" = "自己的媒體";
+"Own place for a language alone" = "只有一種語言時使用另一個位置";
 "Own style" = "自訂樣式";
 "PART %lld" = "第 %lld 部分";
 "PICTURE" = "圖片";
@@ -1666,6 +1683,7 @@
 "PraiseCharts isn't signed in. Sign in under Settings, General, PraiseCharts." = "尚未登入 PraiseCharts。請到「設定」>「一般」>「PraiseCharts」登入。";
 "PraiseCharts sent a PDF instead of ChordPro text for %@." = "PraiseCharts 傳來的 %@ 是 PDF，而不是 ChordPro 文字。";
 "PraiseCharts' download has no ChordPro file in it." = "PraiseCharts 的下載內容中沒有 ChordPro 檔案。";
+"Prefer %@ more" = "提高「%@」的優先順序";
 "Presentation" = "簡報";
 "Presentation API" = "簡報 API";
 "Presentation API (for apps built to drive ProPresenter's published API)" = "簡報 API（供使用 ProPresenter 公開 API 的 App 使用）";
@@ -1732,6 +1750,7 @@
 "Remote password" = "遙控密碼";
 "Remove" = "移除";
 "Remove %@" = "移除%@";
+"Remove %@ from this theme. The words stay on the slides." = "從這個主題移除「%@」。投影片上的文字會保留。";
 "Remove %lld" = "移除 %lld 個";
 "Remove %lld service%@ whose setlist was deleted in Churchfront Tracks?" = "要移除 %1$lld 場在 Churchfront Tracks 中已刪除歌單的聚會嗎？";
 "Remove all actions" = "移除所有動作";
@@ -1750,7 +1769,9 @@
 "Removed the chords from %@." = "已移除 %@ 的和弦。";
 "Rename" = "重新命名";
 "Rename %@…" = "重新命名%@…";
+"Rename \"%@\" to \"%@\"?" = "要將「%@」重新命名為「%@」嗎？";
 "Rename collection" = "重新命名收藏集";
+"Rename everywhere" = "全部重新命名";
 "Rename playlist" = "重新命名播放清單";
 "Rename…" = "重新命名…";
 "Reopen Output Windows" = "重新開啟輸出視窗";
@@ -1843,6 +1864,8 @@
 "Search the library" = "搜尋資料庫";
 "Searching" = "搜尋中";
 "Second color" = "第二個顏色";
+"Second language, below" = "第二語言（下方）";
+"Second language, beside" = "第二語言（旁邊）";
 "Second line" = "第二行";
 "Seconds after the call" = "提示後的秒數";
 "Seconds each track fades into the next" = "每首曲目淡化到下一首的秒數";
@@ -2128,9 +2151,11 @@
 "Text" = "文字";
 "Text \"%@\"" = "文字「%@」";
 "Text box" = "文字框";
+"Text boxes" = "文字框";
 "Text colour" = "文字顏色";
 "Text line" = "文字行";
 "Text size" = "文字大小";
+"Text without a box here" = "沒有對應文字框的文字";
 "Text, with {fields} filled in when shown" = "文字，顯示時會填入 {欄位}";
 "That doesn't look like an OpenAI API key. They start with sk-." = "這看起來不像 OpenAI API 金鑰。金鑰以 sk- 開頭。";
 "That key isn't allowed here. Check its project's permissions at platform.openai.com." = "這把金鑰在此沒有權限。請到 platform.openai.com 檢查它的專案權限。";
@@ -2156,6 +2181,7 @@
 "The audio bin: playlists and sound cues." = "音訊庫：播放清單與音效。";
 "The audio output isn't answering. Check System Settings, Sound, Output (a remote desktop's audio device can hold it)." = "音訊輸出沒有回應。請檢查「系統設定」>「聲音」>「輸出」（可能被遠端桌面的音訊裝置佔用）。";
 "The backup could not be made: %@" = "無法建立備份：%@";
+"The box in the theme with this name. Screens with another theme look for the same name." = "主題中這個名稱的文字框。使用其他主題的螢幕也會找同名的文字框。";
 "The build for every slide of this %@. A slide can have its own on its Build card." = "這份%@所有投影片的動畫。投影片可在自己的「動畫」卡片中另外設定。";
 "The cards on this Mac" = "這台 Mac 上的卡";
 "The clipboard is empty. Copy the key first." = "剪貼板是空的。請先拷貝金鑰。";
@@ -2187,6 +2213,7 @@
 "The presentation's" = "簡報的";
 "The recording didn't line up with the stems, so it was left out" = "錄音無法與分軌對齊，因此未採用";
 "The same build, backwards, while the next slide comes in" = "下一張投影片進場時，以相同動畫反向離場";
+"The same words in one language. A screen without this box shows another language instead." = "相同內容的其中一種語言。沒有這個文字框的螢幕會改為顯示另一種語言。";
 "The screen's own" = "螢幕自己的";
 "The screen's own (%@)" = "螢幕自己的（%@）";
 "The screens are showing %@, and they'll go dark. %@" = "螢幕正在顯示%@，結束後會變黑。%@";
@@ -2204,6 +2231,7 @@
 "The stream stopped" = "串流已停止";
 "The stream's input" = "直播的輸入";
 "The stream: %@ with %@'s look over it (%@)." = "直播畫面：%1$@，上方疊加 %2$@ 的外觀（%3$@）。";
+"The theme that screen uses has no box for it" = "該螢幕使用的主題沒有對應的文字框";
 "The type: announcements play on the Announcements layer, everything else on the Slide layer" = "類型：公告在「公告」圖層播放，其他都在「投影片」圖層";
 "The upgrade from version %@ to %@ failed: %@" = "從版本 %@ 升級到 %@ 失敗：%@";
 "The upgrade from version %@ to %@ gave something that can't be stored." = "從版本 %@ 升級到 %@ 產生了無法儲存的內容。";
@@ -2249,6 +2277,7 @@
 "This slide: %@" = "這張投影片：%@";
 "This song isn't in the library, so no slides will follow it." = "這首歌不在資料庫中，因此不會有投影片跟隨。";
 "This song was removed." = "這首歌已移除。";
+"This theme already has a box called %@." = "這個主題已經有名為「%@」的文字框。";
 "This version of the app stores the library a little differently, and it copies your library first. That copy failed: %@ Nothing was changed. Check for free space and that the library's Backups folder can be written to, then open it again. You can open it without saving; nothing you change is kept." = "這個版本的 App 儲存資料庫的方式略有不同，因此會先拷貝你的資料庫。但拷貝失敗了：%@ 沒有任何變更。請檢查可用空間，並確認資料庫的 Backups 檔案夾可以寫入，再重新開啟。你可以選擇不儲存地開啟；你做的變更都不會保留。";
 "Thumbnails" = "縮圖";
 "Time" = "時間";
@@ -2265,6 +2294,7 @@
 "Timing" = "時間";
 "Timing from audio needs macOS 26 (Tahoe) or later on this Mac." = "用音訊設定時間需要這台 Mac 安裝 macOS 26（Tahoe）或以上版本。";
 "Timing: see every slide on the track and nudge some or all earlier or later" = "時間：查看音軌上的每張投影片，並將部分或全部往前或往後微調";
+"Title" = "標題";
 "Title Case" = "每字首大寫";
 "Title Case, Sentence case or lowercase, whatever was typed" = "每字首大寫、句首大寫或全部小寫，不受原輸入影響";
 "To back" = "移到最下層";
@@ -2274,6 +2304,7 @@
 "To the slide" = "對齊投影片";
 "To time" = "到指定時間";
 "To verse" = "結束節";
+"Together" = "一起顯示";
 "Toggle Show mode" = "切換現場模式";
 "Toggle overlay" = "切換疊加";
 "Toggle prop" = "切換疊加";
@@ -2352,6 +2383,7 @@
 "VIDEO OUTPUTS" = "影像輸出";
 "Value" = "數值";
 "Verse numbers" = "節數";
+"Verse reference" = "經文出處";
 "Video" = "影片";
 "Video Outputs" = "影像輸出";
 "Video and media" = "影片與媒體";
@@ -2388,11 +2420,13 @@
 "When" = "時機";
 "When %@ slide %@ goes live" = "當 %@ 的投影片 %@ 播出時";
 "When it goes live" = "播出時";
+"When the main language isn't on a slide, the first of these that is takes its place." = "投影片沒有主要語言時，由下列順序中第一個有的語言遞補。";
 "When the section's name isn't heard but the count is, the next section of the song goes up." = "沒聽到段落名稱但聽到數拍時，會播出歌曲的下一個段落。";
 "When this slide goes live" = "這張投影片播出時";
 "Where Churchfront Screens sends its sound" = "Churchfront Screens 的聲音送到哪裡";
 "Where Churchfront Screens sends its sound: music, slide audio and video sound. Dante Virtual Soundcard's channels 1 and 2 are left and right." = "Churchfront Screens 的聲音送到哪裡：音樂、投影片音訊和影片聲音。Dante Virtual Soundcard 的聲道 1 和 2 是左和右。";
 "Where macros send notes" = "巨集傳送音符的位置";
+"Where the main box sits on slides that have only one language" = "投影片只有一種語言時，主要文字框的位置";
 "Where the sound goes" = "聲音送到哪裡";
 "Which Churchfront Cues cue list to show here. Follow Churchfront Cues shows the one open there." = "要在這裡顯示哪個 Churchfront Cues 提示列表。「跟隨 Churchfront Cues」會顯示那邊開啟的列表。";
 "Which layers each screen shows in this look, and the theme it draws slides with." = "每個螢幕在這個外觀中顯示哪些圖層，以及用哪個主題呈現投影片。";
@@ -2426,6 +2460,8 @@
 "Words come in with" = "文字進場方式";
 "Words fade" = "逐詞淡入";
 "Words from the top" = "從頭顯示歌詞";
+"Words in %@" = "「%@」的文字";
+"Words of their own, such as a title. A screen without this box adds them to its main text." = "獨立的內容，例如標題。沒有這個文字框的螢幕會把它併入主要文字。";
 "Words only" = "僅文字";
 "Words only, no media" = "僅文字，不含媒體";
 "Words rise" = "逐詞上升";
