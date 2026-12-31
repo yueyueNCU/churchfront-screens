@@ -370,7 +370,7 @@ struct SlideGroup: Codable, Hashable, Identifiable {
 
     /// Group colors, keyed by the start of the group name.
     static func defaultColor(for name: String) -> RGBA {
-        let n = name.lowercased()
+        let n = (ChineseLyrics.kind(name) ?? name).lowercased()
         // Muted, so the slides read first and the colors only sort sections.
         let table: [(String, String)] = [
             ("verse", "#7D93AB"), ("chorus", "#B68E8C"), ("pre", "#BBA67F"),

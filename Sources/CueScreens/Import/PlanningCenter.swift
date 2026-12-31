@@ -174,7 +174,7 @@ enum PlanningCenter {
             notes.append(tr("in the library"))
         } else if let lyrics = arrangement["lyrics"] as? String, !lyrics.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             p = Presentation(name: name, kind: .song)
-            p.groups = LyricParser.parse(lyrics)
+            p.groups = LyricParser.parse(lyrics, numberedVerses: true)
             p.themeID = nil   // follows its type's theme
             if let author = song["author"] as? String { p.ccli.author = author }
             if let n = song["ccli_number"] { p.ccli.songNumber = "\(n)" }

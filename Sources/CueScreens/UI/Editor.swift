@@ -877,7 +877,7 @@ struct LyricPasteSheet: View {
                 TextField("CCLI song number", text: $ccli).textFieldStyle(.roundedBorder)
                 TextField("Author", text: $author).textFieldStyle(.roundedBorder)
             }
-            Text("Paste the lyrics. Section names like [Verse 1] or Chorus on their own line start a group.")
+            Text("Paste the lyrics. Section names like [Verse 1], Chorus or 副歌 on their own line start a group, and so do verse numbers like 1.")
                 .font(Brand.font(12)).foregroundStyle(Brand.dim)
             TextEditor(text: $text).font(.custom("Figtree", size: 14)).frame(minHeight: 280)
                 .scrollContentBackground(.hidden).padding(6).background(RoundedRectangle(cornerRadius: 6).fill(Brand.raised))
@@ -886,7 +886,7 @@ struct LyricPasteSheet: View {
                     Text("As written").tag(0)
                     ForEach(1...6, id: \.self) { Text("\($0)").tag($0) }
                 }.frame(width: 220)
-                let groups = LyricParser.parse(text, linesPerSlide: lines)
+                let groups = LyricParser.parse(text, linesPerSlide: lines, numberedVerses: true)
                 Text("\(groups.count) groups, \(groups.reduce(0) { $0 + $1.slides.count }) slides").font(Brand.font(12)).foregroundStyle(Brand.dim)
                 Spacer()
                 Button("Cancel") { dismiss() }

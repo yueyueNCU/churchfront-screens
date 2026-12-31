@@ -1572,7 +1572,7 @@
 "Paste and Match Style" = "貼上並符合樣式";
 "Paste key and connect" = "貼上金鑰並連接";
 "Paste style" = "貼上樣式";
-"Paste the lyrics. Section names like [Verse 1] or Chorus on their own line start a group." = "請貼上歌詞。獨立一行的段落名稱，例如 [Verse 1] 或 Chorus，會開始新的群組。";
+"Paste the lyrics. Section names like [Verse 1], Chorus or 副歌 on their own line start a group, and so do verse numbers like 1." = "貼上歌詞。[Verse 1]、Chorus 或「副歌」這類段落名稱獨立一行時，會開始新的群組；「1.」這類節數也會。";
 "Patch a screen to DeckLink %lld" = "將螢幕配接到 DeckLink %lld";
 "Patch in Setup" = "在「設備」中配接";
 "Patched" = "已配接";

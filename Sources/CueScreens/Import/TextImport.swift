@@ -39,8 +39,17 @@ enum TextImport {
         if data.contains(0) && !(data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])) {
             throw ImportError.unsupported(url.lastPathComponent)
         }
-        for enc in [String.Encoding.utf8, .utf16, .windowsCP1252, .isoLatin1] {
-            if let s = String(data: data, encoding: enc) {
+        // UTF-16 only with its mark: nearly any other bytes decode as it too, to the wrong characters.
+        let marked = data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF])
+        let readers: [() -> String?] = [
+            { String(data: data, encoding: .utf8) },
+            { marked ? String(data: data, encoding: .utf16) : nil },
+            { ChineseLyrics.big5(data) },
+            { String(data: data, encoding: .windowsCP1252) },
+            { String(data: data, encoding: .isoLatin1) },
+        ]
+        for read in readers {
+            if let s = read() {
                 return s.hasPrefix("\u{FEFF}") ? String(s.dropFirst()) : s
             }
         }
@@ -89,7 +98,7 @@ enum TextImport {
                 lines.removeSubrange(0...first)
             }
         }
-        var p = Presentation(name: name, kind: .song, groups: LyricParser.parse(lines.joined(separator: "\n")))
+        var p = Presentation(name: name, kind: .song, groups: LyricParser.parse(lines.joined(separator: "\n"), numberedVerses: true))
         p.ccli = ccli
         p.themeID = nil   // follows its type's theme
         return p
