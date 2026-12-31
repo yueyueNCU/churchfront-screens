@@ -92,6 +92,11 @@ struct ThemeBoxesInspector: View {
              ? "The same words in one language. A screen without this box shows another language instead."
              : "Words of their own, such as a title. A screen without this box adds them to its main text.")
             .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle).fixedSize(horizontal: false, vertical: true)
+        // The other boxes only ever show text with their name.
+        if picked == nil, !theme.boxName.isEmpty {
+            Toggle("Only text with this name", isOn: $theme.onlyNamed).toggleStyle(.checkbox)
+                .help("A slide without this text leaves the box empty, instead of showing another language, a title or a reference in it")
+        }
     }
 
     @ViewBuilder private var oneLanguage: some View {
@@ -166,7 +171,10 @@ struct ThemeMatchInspector: View {
         if !names.order.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Caps(tr("Text without a box here"))
-                if order.count > 1 {
+                if theme.showsOnlyNamed {
+                    Text("Isn't shown: the main box takes only text called \(theme.boxName).")
+                        .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle).fixedSize(horizontal: false, vertical: true)
+                } else if order.count > 1 {
                     Text("When the main language isn't on a slide, the first of these that is takes its place.")
                         .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle).fixedSize(horizontal: false, vertical: true)
                     ForEach(Array(order.enumerated()), id: \.element) { i, n in
@@ -182,8 +190,10 @@ struct ThemeMatchInspector: View {
                         Button("Follow each presentation's theme") { theme.languageOrder = [] }.buttonStyle(.link).font(Signal.bodySm)
                     }
                 }
-                Toggle("Leave out titles and references without a box", isOn: $theme.hidesUnmatched).toggleStyle(.checkbox)
-                    .help("Otherwise they are added to the main text")
+                if !theme.showsOnlyNamed {
+                    Toggle("Leave out titles and references without a box", isOn: $theme.hidesUnmatched).toggleStyle(.checkbox)
+                        .help("Otherwise they are added to the main text")
+                }
             }
         }
     }
@@ -197,12 +207,12 @@ struct HiddenTextNotice: View {
 
     private var lines: [String] {
         let own = store.theme(for: presentation)
-        guard !own.boxes.isEmpty || slide.elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else { return [] }
+        guard !own.boxes.isEmpty || !own.boxName.isEmpty || slide.elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else { return [] }
         return store.show.screens.filter { $0.enabled && $0.role == .audience }.compactMap { sc in
             let look = store.liveLook(for: sc.id)
             guard look.layers.contains(.slide) else { return nil }
             let lowerThird = store.show.lowerThirds.first { $0.id == look.lowerThirdID }
-            let hidden = lowerThird.map { $0.lines(of: slide) { store.textBoxNames(own: own) }.hidden } ?? store.shown(slide, of: presentation, look: look)?.hidden ?? []
+            let hidden = lowerThird.map { $0.lines(of: slide) { store.textBoxNames(own: own) }.hidden } ?? store.arranged(slide, of: presentation, look: look).hidden
             guard !hidden.isEmpty else { return nil }
             var seen = Set<String>()
             return tr("\(sc.name) doesn't show \(hidden.map { $0.isEmpty ? tr("Main text") : $0 }.filter { seen.insert($0).inserted }.joined(separator: ", ")).")

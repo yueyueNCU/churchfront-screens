@@ -62,6 +62,29 @@ enum WordsPickSelfTest {
         check("words.stage.title", stage(both, [("標題", 90), ("中文", 60)]) == ". 甲/乙" && stage(sermon, [("標題", 90), ("重點", 60)], own: talk) == "t p")
         check("words.stage.same", stage(english, [("中文", 72), ("中文", 40)]) == "a a")
 
+        // Only text with its name: nothing stands in, and a slide without it has no bar.
+        func strict(_ s: Slide, _ first: String?, _ second: String? = nil) -> String {
+            var d = LowerThird(name: "Bar"); d.textBox = first; d.secondBox = second; d.split = .none; d.onlyNamed = true
+            let l = d.lines(of: s) { names(room) }
+            return "\(l.first)|\(l.second)".replacingOccurrences(of: "\n", with: "/") + (l.hidden.isEmpty ? "" : " -" + l.hidden.joined(separator: ","))
+        }
+        check("words.only.bar", strict(both, "中文") == "甲/乙| -English" && strict(english, "中文") == "| -English" && strict(english, "中文", "English") == "|a"
+              && strict(verse, "中文") == "甲| -English,出處" && strict(slide(("", "甲")), "中文") == "甲|")
+        // The main text and all of it have no name to keep to.
+        check("words.only.barNoName", strict(english, "") == "a|" && strict(both, nil) == "甲/乙/a/b|")
+        var bare = LowerThird(name: "Bar"); bare.textBox = "中文"; bare.onlyNamed = true
+        var other = Presentation(name: "Words Test", kind: .song); other.themeID = UUID()
+        check("words.only.noBar", Store.shared.shown(Slide(elements: []), of: other, in: bare, start: nil) == nil)
+        func strictStage(_ s: Slide, _ items: [(String, Double, Bool)]) -> String {
+            let list = items.map { i in var it = StageItem(kind: .currentText, box: .safe, size: i.1); it.textBox = i.0; it.onlyNamed = i.2; return it }
+            return list.map { let t = $0.words(of: s, among: list) { names(room) }.text; return t.isEmpty ? "." : t.replacingOccurrences(of: "\n", with: "/") }.joined(separator: " ")
+        }
+        check("words.only.stage", strictStage(english, [("中文", 72, true)]) == "." && strictStage(both, [("中文", 72, true)]) == "甲/乙"
+              && strictStage(english, [("中文", 72, true), ("English", 40, true)]) == ". a" && strictStage(english, [("中文", 72, true), ("English", 40, false)]) == ". a")
+        // One that keeps to its name isn't emptied for a larger one, which then doesn't repeat it.
+        check("words.only.stageKeepsItsOwn", strictStage(english, [("中文", 72, false), ("English", 40, true)]) == ". a"
+              && strictStage(three, [("中文", 72, false), ("English", 40, true)]) == "丙 a")
+
         // Chords are written over the main text, so only an item that shows it has them.
         func chords(_ s: Slide, _ pick: String?) -> Bool {
             var it = StageItem(kind: .currentText, box: .safe); it.textBox = pick
@@ -71,10 +94,10 @@ enum WordsPickSelfTest {
 
         // Stored and read back, and a design or layout from before shows everything.
         let e = JSONEncoder(), d = JSONDecoder()
-        var lt = LowerThird(name: "Bar"); lt.textBox = "中文"; lt.secondBox = "English"
-        var item = StageItem(kind: .nextText, box: .safe); item.textBox = ""
+        var lt = LowerThird(name: "Bar"); lt.textBox = "中文"; lt.secondBox = "English"; lt.onlyNamed = true
+        var item = StageItem(kind: .nextText, box: .safe); item.textBox = ""; item.onlyNamed = true
         check("words.stored", (try? d.decode(LowerThird.self, from: e.encode(lt))) == lt && (try? d.decode(StageItem.self, from: e.encode(item))) == item)
-        check("words.old", (try? d.decode(LowerThird.self, from: Data(#"{"name": "Old"}"#.utf8)))?.textBox == nil
+        check("words.old", (try? d.decode(LowerThird.self, from: Data(#"{"name": "Old"}"#.utf8))).map { $0.textBox == nil && !$0.onlyNamed } == true
               && (try? d.decode(StageItem.self, from: Data(#"{"kind": "currentText"}"#.utf8)))?.textBox == nil)
 
         // In the library: what a screen is given, and a rename that reaches both.
@@ -83,7 +106,7 @@ enum WordsPickSelfTest {
         store.editShow { $0.themes.append(room); $0.lowerThirds.append(lt); $0.stageLayouts.append(layout) }
         var song = Presentation(name: "Words Test", kind: .song); song.themeID = room.id
         let shown = store.shown(both, of: song, in: lt, start: nil)
-        check("words.shown", shown.lines == ["甲\n乙", "a\nb"] && shown.lowerThird == lt)
+        check("words.shown", shown?.lines == ["甲\n乙", "a\nb"] && shown?.lowerThird == lt)
         store.renameTextBox("English", to: "英文")
         check("words.rename", store.show.lowerThirds.last?.secondBox == "英文" && store.show.lowerThirds.last?.textBox == "中文"
               && store.show.stageLayouts.last?.items[0].textBox == "英文")

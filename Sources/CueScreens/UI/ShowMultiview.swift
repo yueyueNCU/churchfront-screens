@@ -105,9 +105,9 @@ struct ShowMultiview: View {
             if live.media != nil || (live.logo && store.show.logo != nil) { return true }
             if let c = store.mediaCanvas(forScreen: s.id), live.canvasMedia[c.id] != nil { return true }
         }
-        if l.contains(.slide), let ps = live.currentSlide {
-            let lowerThird = look.themeID != nil || look.lowerThirdID != nil
-            if !lowerThird || !ps.slide.flattened.elements.isEmpty { return true }
+        if l.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide) {
+            let lt = store.show.lowerThirds.first { $0.id == look.lowerThirdID }
+            if lt.map({ store.shown(ps.slide, of: p, in: $0, start: nil) != nil }) ?? (store.shown(ps.slide, of: p, look: look) != nil) { return true }
         }
         if l.contains(.announcements), live.announcement != nil { return true }
         if l.contains(.props), !live.props.isEmpty { return true }

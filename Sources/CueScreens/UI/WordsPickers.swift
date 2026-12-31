@@ -4,6 +4,7 @@ import SwiftUI
 /// church with one language never meets it.
 struct TextBoxPicker: View {
     @Binding var pick: String?
+    @Binding var onlyNamed: Bool
     var store = Store.shared
 
     var body: some View {
@@ -19,6 +20,10 @@ struct TextBoxPicker: View {
                 if let c = chosen.wrappedValue, !c.isEmpty, !names.contains(c) { Text(verbatim: c).tag(Optional(c)) }
             }
             .help("On a slide with two languages, which one to show. A slide without that language shows the one it has. Main text is the presentation's main language, with any title or reference.")
+            if let p = pick, !p.isEmpty {
+                Toggle("Only text with this name", isOn: $onlyNamed).toggleStyle(.checkbox)
+                    .help("A slide without this text shows nothing here, instead of another language")
+            }
         }
     }
 }
@@ -44,7 +49,7 @@ struct LowerThirdWordsPicker: View {
             if design.textBox == nil, new != nil { design.split = .none }
             design.textBox = new
             if let new, let second = design.secondBox, TextBoxNames.key(new) == TextBoxNames.key(second) { design.secondBox = nil }
-        }))
+        }), onlyNamed: $design.onlyNamed)
         let first = design.textBox.map(TextBoxNames.key)
         let second = design.secondBox.map { s in store.boxNames.first { TextBoxNames.key($0) == TextBoxNames.key(s) } ?? s }
         Picker("Lines", selection: Binding(get: { first != nil ? second.map(Lines.box) ?? .split(design.split) : .split(design.split) }, set: { new in
