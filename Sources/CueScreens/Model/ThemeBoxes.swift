@@ -215,6 +215,7 @@ extension Store {
         let k = TextBoxNames.key(old)
         guard !k.isEmpty else { return }
         editShow { s in
+            Store.renamePicks(old, to: new, in: &s)
             for i in s.themes.indices {
                 if TextBoxNames.key(s.themes[i].boxName) == k { s.themes[i].boxName = new }
                 for j in s.themes[i].boxes.indices where TextBoxNames.key(s.themes[i].boxes[j].name) == k { s.themes[i].boxes[j].name = new }

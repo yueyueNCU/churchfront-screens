@@ -654,13 +654,13 @@ struct LookEditor: View {
         return ScreenCard(title: screen.name, icon: "display") {
             CanvasFit(transparent: true) {
                 if sl.wrappedValue.layers.contains(.slide) {
+                    // A song in its own theme, as this screen would show it.
+                    let song = store.typeTheme(.song) ?? store.defaultTheme
+                    let sample = ThemeCanvas.slide(.song, in: song), of = Presentation(name: "", kind: .song)
                     if let lt = store.show.lowerThirds.first(where: { $0.id == sl.wrappedValue.lowerThirdID }) {
-                        LowerThirdView(design: lt, words: "Amazing grace how sweet the sound\nThat saved a wretch like me")
+                        LowerThirdView(design: lt, lines: store.shown(sample, of: of, in: lt, start: nil).lines)
                     } else {
-                        // A song in its own theme, as this screen would show it.
-                        let song = store.typeTheme(.song) ?? store.defaultTheme
-                        let shown = store.shown(ThemeCanvas.slide(.song, in: song), of: Presentation(name: "", kind: .song), look: sl.wrappedValue)
-                        if let shown { SlideCanvas(slide: shown.slide, theme: shown.theme) }
+                        if let shown = store.shown(sample, of: of, look: sl.wrappedValue) { SlideCanvas(slide: shown.slide, theme: shown.theme) }
                     }
                 }
             }

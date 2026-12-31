@@ -129,6 +129,15 @@ enum DesignSelfTest {
             }
         }
 
+        // A lower third and a stage layout that say which text they show.
+        if let lt = store.show.lowerThirds.first(where: { $0.textBox != nil }) {
+            await capture(LowerThirdEditor(design: .constant(lt)), CGSize(width: 1100, height: 1000), "11-lower-third-words")
+        }
+        if let layout = store.show.stageLayouts.first(where: { $0.items.contains { $0.textBox != nil } }) {
+            d.pick = .stage(layout.id)
+            await capture(DesignView(), CGSize(width: 1320, height: 860), "12-stage-words")
+        }
+
         // Back as found: this test shares Show mode's preference with the real app.
         store.editShow { $0.showProfile = savedProfile }
         ui.customizingShow = false

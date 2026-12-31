@@ -528,7 +528,7 @@ struct StagePreview: View {
             ZStack(alignment: .topLeading) {
                 layout.background.color
                 ForEach(layout.items) { item in
-                    StageItemView(item: item)
+                    StageItemView(item: item, items: layout.items)
                         .overlay(Rectangle().stroke(Color.gray.opacity(0.4), style: StrokeStyle(lineWidth: 2, dash: [8])))
                         .overlay(alignment: .topLeading) { Text(item.kind.title).font(.system(size: 22)).foregroundStyle(.gray).padding(4) }
                         .frame(width: item.box.w, height: item.box.h)

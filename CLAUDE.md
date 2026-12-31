@@ -68,6 +68,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 匯入其他聖經譯本、中文章節查詢 | `taiwanese-bibles` | 在聖經視窗匯入 TSV 或 JSON，存在資料庫的 `Bibles` 資料夾。經文有著作權，而這個 fork 是公開的，不可 commit 經文檔。 |
 | 中文歌詞匯入 | `chinese-lyrics` | 認得中文段落名稱、【】、全形冒號和「1.」節數，並能讀 Big5 檔。規則集中在 `Import/ChineseLyrics.swift`。數字節數只用在匯入和貼上，不用在「以文字編輯」，否則講道的條列重點會被拆開。 |
 | 主題多文字框 | `theme-text-boxes` | 文字依名稱放進同名的文字框，規則集中在 `Model/ThemeBoxes.swift`。語言互相替代（同名優先、空位遞補），其他文字併入主要文字。所有畫面都經過 `Slide.laidOut` 或 `Store.shown`，合併官方更新時，新的繪製路徑也要經過它。資料庫格式升為第 2 版，舊版 App 只能唯讀開啟。 |
+| 下方字幕與舞台螢幕選語言 | `lower-third-stage-languages`（疊在 `theme-text-boxes` 上） | 各自選要顯示哪個文字框，規則集中在 `Model/WordsPick.swift`，選單在 `UI/WordsPickers.swift`。沒選時跟官方版一樣顯示全部文字。 |
 
 ### 已知限制
 
