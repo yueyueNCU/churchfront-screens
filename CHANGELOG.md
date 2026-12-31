@@ -6,6 +6,12 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- The Bible window imports other translations from a file the church has: a table with a row for each verse, or the
+  app's own JSON. They are kept in the library's Bibles folder and picked in the Bible window; the `bible` command and
+  Claude's bible tool use the picked one, and the tool can name another. No new Bible text comes with the app.
+- The Bible window has menus for the book, chapter and verses, beside typing the reference.
+- Bible references can be typed with Chinese book names and short forms (約 3:16, 林前 13:4-7, 太3章5-6節) and full-width digits and
+  punctuation, in any translation. Chinese verses are joined without spaces and split at Chinese punctuation.
 - The app is in Traditional Chinese (Taiwan) as well as English: menus, windows, settings, alerts and the phone remote.
   It opens in English; pick Chinese, or the same language as the Mac, in Settings, General, Language. A change shows
   the next time the app opens; Relaunch Now beside it does that, after asking. Names people give things, section names
@@ -22,6 +28,8 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   Playlist files now record the format too.
 
 ### Changed
+- A comma separates Bible passages as a semicolon does ("Matthew 3:5,8", "John 3:16, Psalm 23"). What came after one
+  was left out without a word.
 - When show.json is there but can't be read, nothing is saved, where before presentations still were.
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 

@@ -14,6 +14,13 @@ final class Bible: @unchecked Sendable {
     let abbreviation: String
     let books: [Book]
 
+    /// Han text: words aren't spaced, and a character takes about twice the room of a Latin letter.
+    private(set) lazy var isHan: Bool = books.first?.chapters.first?.first?.unicodeScalars.contains { (0x3400...0x9FFF).contains($0.value) } ?? false
+
+    init(translation: String, abbreviation: String, books: [Book]) {
+        self.translation = translation; self.abbreviation = abbreviation; self.books = books
+    }
+
     init(resource: String) {
         var url = Bundle.main.url(forResource: resource, withExtension: "json", subdirectory: "Bibles")
         #if DEBUG
@@ -78,26 +85,39 @@ final class Bible: @unchecked Sendable {
     func bookIndex(_ name: String) -> Int? {
         let k = Self.key(name)
         guard !k.isEmpty else { return nil }
+        if let i = books.firstIndex(where: { Self.key($0.name) == k }) ?? Self.chineseBookIndex(k) { return i }
+        // Every translation has the same 66 books in the same order, so English names work in all of them.
+        if self !== Bible.kjv { return Bible.kjv.bookIndex(name) }
         if let a = Self.aliases[k], let i = books.firstIndex(where: { $0.name == a }) { return i }
-        if let i = books.firstIndex(where: { Self.key($0.name) == k }) { return i }
         let starts = books.indices.filter { Self.key(books[$0].name).hasPrefix(k) }
         return starts.count == 1 ? starts[0] : (starts.first { books[$0].name == "Psalms" && k.hasPrefix("ps") })
     }
 
-    /// One or more passages, separated by semicolons. "11:28-30" after a
-    /// passage keeps its book; "28-30" keeps its book and chapter.
+    /// What separates passages. The last is the half-width form the Chinese "、" is read as.
+    static let separators = CharacterSet(charactersIn: ";；,，、､")
+
+    /// One or more passages, separated by semicolons or commas. "11:28-30" after a
+    /// passage keeps its book; "28-30" keeps its book and chapter ("3:5,8" is verses 5 and 8),
+    /// or is chapters when the passage before was a whole chapter ("Psalm 23, 24").
     func passages(_ text: String) throws -> [Passage] {
         guard !books.isEmpty else { throw Problem(message: tr("The \(abbreviation) text isn't in this build of the app.")) }
-        let cleaned = text.replacingOccurrences(of: "–", with: "-").replacingOccurrences(of: "—", with: "-")
+        // A Chinese keyboard types full-width digits, colons, commas and semicolons.
+        let cleaned = (text.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? text)
+            .replacingOccurrences(of: "[–—~～]", with: "-", options: .regularExpression)
+            // "第3章第5-6節", "3章5節" and "23篇", as they are written out.
+            .replacingOccurrences(of: #"第(?=\s*\d)"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<=\d)\s*[章篇]\s*(?=\d)"#, with: ":", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<=\d)\s*[章篇節]"#, with: "", options: .regularExpression)
         var out: [Passage] = []
         var lastBook: Int?
         var lastChapter: Int?
-        for part in cleaned.split(separator: ";").map({ $0.trimmingCharacters(in: .whitespaces) }) where !part.isEmpty {
+        var lastWasWhole = false
+        for part in cleaned.components(separatedBy: Self.separators).map({ $0.trimmingCharacters(in: .whitespaces) }) where !part.isEmpty {
             // Split "1 Corinthians 13:4-7" into the book words and the numbers.
-            let pattern = #"^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)?\s*(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?\s*(?:[,]\s*(.*))?$"#
+            let pattern = #"^\s*((?:[1-3]\s*)?\p{L}[\p{L} .]*?)?\s*(\d+)(?::(\d+))?(?:\s*-\s*(\d+)(?::(\d+))?)?\s*$"#
             guard let rx = try? NSRegularExpression(pattern: pattern),
                   let m = rx.firstMatch(in: part, range: NSRange(part.startIndex..., in: part)) else {
-                throw Problem(message: tr("I couldn't read \"\(part)\" as a reference. Try \"John 3:16\" or \"Psalm 23\"."))
+                throw Problem(message: tr("I couldn't read \"\(part)\" as a reference. Try \"\(examples.verse)\" or \"\(examples.chapter)\"."))
             }
             func g(_ i: Int) -> String? {
                 guard let r = Range(m.range(at: i), in: part) else { return nil }
@@ -117,7 +137,7 @@ final class Bible: @unchecked Sendable {
                 if let a = g(4).flatMap(Int.init) {
                     if let b2 = g(5).flatMap(Int.init) { toChapter = a; to = b2 } else { to = a }
                 }
-            } else if g(1) == nil, let c = lastChapter {
+            } else if g(1) == nil, !lastWasWhole, let c = lastChapter {
                 // "28-30" after "Matthew 11:25": verses in the same chapter.
                 chapter = c; from = n1; to = g(4).flatMap(Int.init)
             } else if books[b].chapters.count == 1 {
@@ -143,20 +163,21 @@ final class Bible: @unchecked Sendable {
                 }
                 for v in start...max(start, end) { verses.append(Verse(book: b, chapter: c, verse: v, text: ch[v - 1])) }
             }
-            out.append(Passage(reference: Self.reference(bk.name, verses), verses: verses))
+            out.append(Passage(reference: reference(bk.name, verses), verses: verses))
             lastBook = b
+            lastWasWhole = from == nil
             lastChapter = verses.last?.chapter
         }
-        guard !out.isEmpty else { throw Problem(message: tr("Give a reference, like John 3:16.")) }
+        guard !out.isEmpty else { throw Problem(message: tr("Give a reference, like \(examples.verse).")) }
         return out
     }
 
     /// "John 3:16", "John 3:16–18", "Psalm 23", "Psalm 23:1–24:2".
-    static func reference(_ book: String, _ verses: [Verse]) -> String {
+    func reference(_ book: String, _ verses: [Verse]) -> String {
         guard let a = verses.first, let z = verses.last else { return book }
         let name = book == "Psalms" && a.chapter == z.chapter ? "Psalm" : book
         if a.chapter == z.chapter {
-            let whole = a.verse == 1 && z.verse == Bible.kjv.books[a.book].chapters[a.chapter - 1].count
+            let whole = a.verse == 1 && z.verse == books[a.book].chapters[a.chapter - 1].count
             if whole { return "\(name) \(a.chapter)" }
             return a.verse == z.verse ? "\(name) \(a.chapter):\(a.verse)" : "\(name) \(a.chapter):\(a.verse)–\(z.verse)"
         }
@@ -170,20 +191,28 @@ final class Bible: @unchecked Sendable {
     /// clause. Each slide's label is the reference it covers.
     func slides(for p: Passage, maxChars: Int = 220, verseNumbers: Bool = false) -> [(text: String, label: String)] {
         var out: [(String, String)] = []
+        let maxChars = isHan ? max(1, maxChars / 2) : maxChars
+        let space = isHan && !verseNumbers ? "" : " "
+        // "(joined to the verse before)" isn't scripture: it is left off the slides, unless there's nothing else.
+        let skipNotes = p.verses.contains { !Self.isNote($0.text) }
         var cur: [String] = [], curVerses: [Verse] = []
         func flush() {
             guard !cur.isEmpty else { return }
-            out.append((cur.joined(separator: " "), Self.reference(books[curVerses[0].book].name, curVerses)))
+            out.append((cur.joined(separator: space), reference(books[curVerses[0].book].name, curVerses)))
             cur = []; curVerses = []
         }
         for v in p.verses {
+            if skipNotes, Self.isNote(v.text) {
+                if !cur.isEmpty { curVerses.append(v) }
+                continue
+            }
             let shown = verseNumbers ? "\(v.verse) \(v.text)" : v.text
             if shown.count > maxChars {
                 flush()
-                for piece in Self.split(shown, maxChars) { out.append((piece, Self.reference(books[v.book].name, [v]))) }
+                for piece in Self.split(shown, maxChars) { out.append((piece, reference(books[v.book].name, [v]))) }
                 continue
             }
-            if cur.joined(separator: " ").count + shown.count + 1 > maxChars { flush() }
+            if cur.joined(separator: space).count + shown.count + 1 > maxChars { flush() }
             cur.append(shown); curVerses.append(v)
         }
         flush()
@@ -195,8 +224,9 @@ final class Bible: @unchecked Sendable {
         var rest = Substring(s)
         while rest.count > max {
             let window = rest.prefix(max)
-            let cut = window.lastIndex(where: { ".;:?!".contains($0) }) ?? window.lastIndex(of: ",") ?? window.lastIndex(of: " ") ?? window.endIndex
-            let end = cut == window.endIndex ? cut : rest.index(after: cut)
+            let cut = window.lastIndex(where: { ".;:?!。；？！".contains($0) }) ?? window.lastIndex(where: { ",，、：".contains($0) }) ?? window.lastIndex(of: " ") ?? window.endIndex
+            var end = cut == window.endIndex ? cut : rest.index(after: cut)
+            while end < rest.endIndex, "」』）〕".contains(rest[end]) { end = rest.index(after: end) }     // stays with its sentence
             parts.append(rest[..<end].trimmingCharacters(in: .whitespaces))
             rest = rest[end...]
         }

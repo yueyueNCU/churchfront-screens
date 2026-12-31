@@ -65,6 +65,7 @@ Never read another app's private data or databases (inside its app bundle or san
 |---|---|---|
 | 資料庫格式版本與升級備份 | `library-upgrades` | `show.json` 多了 `schemaVersion`。官方若做了類似設計，編號可能對不上，合併前要比對。 |
 | 繁體中文（台灣）介面 | `traditional-chinese`（疊在 `library-upgrades` 上） | 預設英文，在「設定 > 一般」切換。約 100 個檔案的顯示文字包了 `tr(...)`，合併官方更新時最容易在這裡衝突。 |
+| 匯入其他聖經譯本、中文章節查詢 | `taiwanese-bibles` | 在聖經視窗匯入 TSV 或 JSON，存在資料庫的 `Bibles` 資料夾。經文有著作權，而這個 fork 是公開的，不可 commit 經文檔。 |
 
 ### 已知限制
 
