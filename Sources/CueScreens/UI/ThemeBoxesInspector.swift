@@ -146,21 +146,9 @@ struct ThemeBoxesInspector: View {
         design.box = b.id
     }
 
-    /// The main box gives up part of its place to the new one, and has all of it again for a language alone.
     private func addLanguage(beside: Bool) {
-        let all = theme.textBox, gap = 20.0
-        if theme.soloBox == nil { theme.soloBox = all }
-        theme.boxIsLanguage = true
         if theme.boxName.isEmpty { theme.boxName = free("Language 1") }
-        if beside {
-            let w = ((all.w - gap) / 2).rounded()
-            theme.textBox.w = w
-            add("Language 2", Box(x: all.x + w + gap, y: all.y, w: w, h: all.h), scale: 1, isLanguage: true)
-        } else {
-            let h = ((all.h - gap) * 0.58).rounded()
-            theme.textBox.h = h
-            add("Language 2", Box(x: all.x, y: all.y + h + gap, w: all.w, h: all.h - h - gap), scale: 0.65, isLanguage: true)
-        }
+        add("Language 2", theme.splitMain(beside: beside), scale: beside ? 1 : 0.65, isLanguage: true)
     }
 }
 

@@ -302,6 +302,7 @@
 "Added the %@ macro" = "已新增「%@」巨集";
 "Address" = "位址";
 "Address saved" = "已儲存位址";
+"Adds a theme like the Scripture one, with the two translations side by side" = "新增一個類似經文主題的主題，兩種譯本左右並排";
 "Adjust Timing..." = "調整時間⋯";
 "Adjust timing…" = "調整時間…";
 "Advance after" = "自動換頁";
@@ -1234,6 +1235,7 @@
 "Make every slide follow this" = "讓所有投影片都跟隨這個設定";
 "Make it the stream's input" = "設為直播的輸入";
 "Make live" = "設為播出";
+"Make one" = "建立一個";
 "Make slides" = "製作投影片";
 "Make slides from a song's audio when it has none" = "歌曲沒有投影片時，用它的音訊製作";
 "Makes it the whole %@'s build, and every slide follows it" = "設為整份%@的動畫，所有投影片都會跟隨";
@@ -1423,6 +1425,7 @@
 "No steps yet. Add what this button should do, in order." = "尚無步驟。請依序加入這個按鈕要做的事。";
 "No stream screen" = "沒有直播螢幕";
 "No theme" = "無主題";
+"No theme has a place for both yet." = "還沒有主題能同時放兩種譯本。";
 "No triggers yet." = "尚無觸發。";
 "No vocal stems, mixes or recordings there. Choose the song's stem folder or its recording." = "那裡沒有人聲分軌、混音或錄音。請選擇這首歌的分軌檔案夾或錄音。";
 "No windows are open in other apps." = "其他 App 沒有開啟的視窗。";
@@ -1870,6 +1873,7 @@
 "Second language, below" = "第二語言（下方）";
 "Second language, beside" = "第二語言（旁邊）";
 "Second line" = "第二行";
+"Second translation" = "第二譯本";
 "Seconds after the call" = "提示後的秒數";
 "Seconds each track fades into the next" = "每首曲目淡化到下一首的秒數";
 "Secret" = "Secret";
@@ -1983,6 +1987,7 @@
 "Showing now. Click to clear it." = "正在顯示。按一下清除。";
 "Showing now. Click to take this overlay off the screens" = "正在顯示。按一下將這個疊加從螢幕移除";
 "Shows" = "顯示";
+"Shows both translations on the same slides, verse by verse" = "在同一張投影片上逐節顯示兩種譯本";
 "Shows the same song and slide ProPresenter has up" = "顯示 ProPresenter 目前播出的同一首歌和投影片";
 "Shows the selected words' build (or the first box that builds) and where to change it" = "顯示選取文字（或第一個有動畫的文字框）的動畫，以及更改的位置";
 "Shrink" = "縮小";
@@ -2154,6 +2159,7 @@
 "Text" = "文字";
 "Text \"%@\"" = "文字「%@」";
 "Text box" = "文字框";
+"Text box for %@" = "「%@」放進";
 "Text boxes" = "文字框";
 "Text colour" = "文字顏色";
 "Text line" = "文字行";
@@ -2236,6 +2242,7 @@
 "The stream's input" = "直播的輸入";
 "The stream: %@ with %@'s look over it (%@)." = "直播畫面：%1$@，上方疊加 %2$@ 的外觀（%3$@）。";
 "The theme or lower third that screen uses has no place for it" = "該螢幕使用的主題或下方字幕沒有放它的位置";
+"The theme's text box this translation goes in. It is remembered." = "這個譯本要放進主題的哪個文字框。設定會記住。";
 "The type: announcements play on the Announcements layer, everything else on the Slide layer" = "類型：公告在「公告」圖層播放，其他都在「投影片」圖層";
 "The upgrade from version %@ to %@ failed: %@" = "從版本 %@ 升級到 %@ 失敗：%@";
 "The upgrade from version %@ to %@ gave something that can't be stored." = "從版本 %@ 升級到 %@ 產生了無法儲存的內容。";
@@ -2340,6 +2347,7 @@
 "Turned off (%@): " = "已關閉（%@）：";
 "Two identical displays: check they haven't swapped. Click for Screen setup." = "有兩台相同的顯示器：請確認它們沒有對調。按一下開啟螢幕設定。";
 "Two minutes" = "剩兩分鐘";
+"Two translations" = "雙語經文";
 "Type" = "類型";
 "Type a reference. Book names can be short (%@), and several passages go together with a comma or semicolon." = "請輸入經文章節，或用上方選單挑選。書卷名可以縮寫（%@），多段經文用逗號或分號隔開。";
 "Type, theme and arrangement" = "類型、主題與編排";

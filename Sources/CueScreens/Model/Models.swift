@@ -1224,6 +1224,7 @@ struct ShowConfig: Codable {
     var directorLinks: [String: UUID] = [:]  // a Director song id to the presentation the operator gave it (ServiceSync)
     var typeThemes: [String: UUID]? = nil    // each presentation type's theme, by `PresentationKind` raw value; nil until seeded
     var showProfile = ShowProfile()          // what Show mode leaves open, locks or hides
+    var bibleBoxes: [String: String] = [:]   // the text box each Bible translation's words go in, by its abbreviation; missing ones are guessed
     var lowerThirds: [LowerThird] = []       // lower third designs, for a look's stream or side screens
     var mediaCollections: [ItemCollection] = []  // named groups of media bin items
     var mediaFolders: [MediaFolder] = []          // folders on this Mac the media and audio browser shows in place
@@ -1256,6 +1257,7 @@ struct ShowConfig: Codable {
         macroCollections = c.decodeLossy([ItemCollection].self, forKey: .macroCollections) ?? []
         propCollections = c.decodeLossy([ItemCollection].self, forKey: .propCollections) ?? []
         canvases = c.decodeLossy([MediaCanvas].self, forKey: .canvases) ?? []
+        bibleBoxes = (try? c.decode([String: String].self, forKey: .bibleBoxes)) ?? [:]
         lowerThirds = c.decodeLossy([LowerThird].self, forKey: .lowerThirds) ?? []
         mediaCollections = c.decodeLossy([ItemCollection].self, forKey: .mediaCollections) ?? []
         mediaFolders = c.decodeLossy([MediaFolder].self, forKey: .mediaFolders) ?? []

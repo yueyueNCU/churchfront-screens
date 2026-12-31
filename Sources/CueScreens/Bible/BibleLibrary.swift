@@ -6,6 +6,7 @@ import Foundation
 @MainActor
 enum BibleLibrary {
     private static let pickedKey = "bibleTranslation"
+    private static let secondKey = "bibleSecondTranslation"
     private static var imported: [Bible]?
 
     static var folder: URL { Store.shared.root.appendingPathComponent("Bibles") }
@@ -29,6 +30,12 @@ enum BibleLibrary {
     /// The translation picked on this Mac, or the KJV when it isn't in this library.
     static var current: Bible { UserDefaults.standard.string(forKey: pickedKey).flatMap(named) ?? .kjv }
     static func pick(_ abbreviation: String) { UserDefaults.standard.set(abbreviation, forKey: pickedKey) }
+
+    /// The translation shown with it on the same slides, if one is picked.
+    static var second: Bible? {
+        UserDefaults.standard.string(forKey: secondKey).flatMap(named).flatMap { $0.abbreviation == current.abbreviation ? nil : $0 }
+    }
+    static func pickSecond(_ abbreviation: String?) { UserDefaults.standard.set(abbreviation, forKey: secondKey) }
 
     /// Checks a file, and keeps it in the library in the app's format. One with the same abbreviation is replaced.
     static func importFile(_ url: URL) throws -> Bible {

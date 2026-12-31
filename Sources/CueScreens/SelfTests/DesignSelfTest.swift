@@ -138,6 +138,14 @@ enum DesignSelfTest {
             await capture(DesignView(), CGSize(width: 1320, height: 860), "12-stage-words")
         }
 
+        // The theme the Bible window makes for two translations.
+        if let second = BibleLibrary.second {
+            let made = BibleTools.makeTheme(for: BibleTools.boxes(BibleLibrary.current, second))
+            d.pick = .themes(made.id); d.box = nil
+            await capture(DesignView(), CGSize(width: 1320, height: 860), "13-two-translations")
+            store.editShow { $0.themes.removeAll { $0.id == made.id } }
+        }
+
         // Back as found: this test shares Show mode's preference with the real app.
         store.editShow { $0.showProfile = savedProfile }
         ui.customizingShow = false
