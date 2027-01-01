@@ -227,6 +227,8 @@
 "Delete the folder %@?" = "要刪除檔案夾「%@」嗎？";
 "Don't import" = "不匯入";
 "For bringing in a newer version. Presentations already set to the theme stay as they are until you update them." = "用來匯入新版。已經指定這個主題的簡報維持原樣，要等你按更新才會改變。";
+"In Library folders" = "放進資料庫檔案夾";
+"Keep as a folder" = "放進同名檔案夾";
 "Library folders" = "資料庫檔案夾";
 "New Folder" = "新增檔案夾";
 "New Folder…" = "新增檔案夾…";
@@ -239,11 +241,12 @@
 "Prop not found: %@" = "找不到 Prop：%@";
 "Props left out: none of these presentations shows them, or they are only a camera" = "沒有帶進來的 Prop：這些簡報沒有用到，或只有攝影機畫面";
 "Props, now overlays" = "Prop，已變成疊加";
+"Puts them in a Library folder called %@, made if there isn't one. Importing again uses the same folder." = "放進資料庫裡名為「%@」的檔案夾，沒有的話會自動建立。再次匯入時會用同一個檔案夾。";
 "Rename Folder" = "重新命名檔案夾";
 "Rename Folder…" = "重新命名檔案夾…";
 "Rename or delete this folder" = "重新命名或刪除這個檔案夾";
 "Runs a macro. What it does to props comes in, the rest doesn't." = "會執行巨集。其中顯示和清除 Prop 的動作已帶進來，其他沒有。";
-"Say what each library holds. The type decides where it goes in your library and which theme new slides get." = "請指定每個資料庫放的是什麼。類型會決定它在資料庫裡的位置，以及新投影片使用的主題。";
+"Say what each library holds. The type decides which theme new slides get, and where they go in your library unless they go in a folder of their own." = "請指定每個資料夾放的是什麼。類型會決定新投影片使用的主題；沒有放進同名檔案夾的，會依類型放在資料庫的分區裡。";
 "Show overlay" = "顯示疊加";
 "Show overlay %@" = "顯示疊加 %@";
 "Slides keep their own fonts, sizes and places, and bring a copy of their backgrounds. Nothing in ProPresenter changes." = "投影片會保留原本的字型、大小和位置，背景也會複製一份進來。ProPresenter 裡的內容不會改變。";

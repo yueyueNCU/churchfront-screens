@@ -40,6 +40,14 @@ extension Store {
         return f.id
     }
 
+    /// The folder with this name, case ignored, made at the end when there is none, so importing the same library
+    /// again fills the same folder.
+    func libraryFolder(named name: String) -> UUID {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let f = show.presentationFolders.first(where: { $0.name.compare(n, options: [.caseInsensitive, .widthInsensitive]) == .orderedSame }) { return f.id }
+        return newLibraryFolder(n)
+    }
+
     func renameLibraryFolder(_ id: UUID, to name: String) {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !n.isEmpty, let f = show.presentationFolders.first(where: { $0.id == id }), f.name != n else { return }

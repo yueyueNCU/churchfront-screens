@@ -6,6 +6,10 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Import a ProPresenter library can keep each of its libraries as a folder in the Library: tick Keep as a folder beside
+  the type. Its presentations go in a folder with the same name, made if there isn't one, and importing again uses the
+  same folder. The type is still chosen as before and still picks the theme. Presentations passed over, because one
+  with the name is here already, stay where they are.
 - Folders of your own in the Library, beside the sections for each type. Make one with + or from a presentation's
   Folder menu, then drag songs and presentations onto it or pick it in the Folder menu. A presentation in a folder is
   listed there instead of under its type, and its type still picks its theme and how it plays. The folder's + makes a

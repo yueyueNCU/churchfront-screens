@@ -75,8 +75,13 @@ enum SongImportSelfTest {
         let reading = folders[1], other = folders[0]
 
         var told: [Int] = []
-        let r = await ProPresenterSongs.add([(reading, .scripture), (other, .song)], updating: false) { told.append($0); return true }
+        let r = await ProPresenterSongs.add([(reading, .scripture), (other, .song)], updating: false, keeping: [reading.id]) { told.append($0); return true }
         check("songImport.added", Set(r.added) == ["Another", "Made Up"] && r.skipped == ["Made Up"] && r.failed.count == 1 && told == [0, 1, 2, 3, 4])
+        // A library kept as a folder: its presentations go in a Library folder with its name, the others don't.
+        let kept = store.libraryFolders.filter { $0.name == "B 啟應" }
+        let keptNames = Set(kept.first.map { f in store.presentations(inFolder: f.id, of: store.presentations).map(\.name) } ?? [])
+        check("songImport.keptFolder", kept.count == 1 && keptNames == ["Another", "Made Up"] && r.folders == ["B 啟應"]
+              && store.libraryFolders.allSatisfy { $0.name != "A 其他" })
         guard let p = store.presentations.first(where: { $0.name == "Made Up" && !before.contains($0.id) }), p.groups.first?.slides.count == 4 else {
             check("songImport.slides", false); return
         }
@@ -134,7 +139,9 @@ enum SongImportSelfTest {
         var mine = p
         mine.groups[0].slides.removeLast(); mine.loops = true
         store.update(mine)
-        let again = await ProPresenterSongs.add([(reading, .song)], updating: true), now = store.presentation(p.id)
+        let again = await ProPresenterSongs.add([(reading, .song)], updating: true, keeping: [reading.id]), now = store.presentation(p.id)
+        check("songImport.keptFolderAgain", store.libraryFolders.filter { $0.name == "B 啟應" }.count == 1
+              && store.libraryFolder(of: p.id)?.name == "B 啟應" && again.folders == ["B 啟應"])
         check("songImport.updated", again.updated.count == 2 && again.added.isEmpty && now?.groups[0].slides.count == 4 && now?.loops == true && now?.kind == .song)
         check("songImport.sameSlides", now?.groups[0].slides.map(\.elements.count) == s.map(\.elements.count))
         check("songImport.filesOnce", ((try? fm.contentsOfDirectory(atPath: store.mediaDir.path)) ?? []).filter { $0.hasPrefix("Logo") }.count == 1)

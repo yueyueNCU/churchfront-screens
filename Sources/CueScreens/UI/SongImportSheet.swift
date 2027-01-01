@@ -15,6 +15,8 @@ struct SongImportSheet: View {
     @State var folder: URL?
     @State private var found: [ProPresenterSongs.Folder] = []
     @State private var kinds: [String: PresentationKind]
+    /// The libraries whose presentations go in a Library folder of the same name.
+    @State private var keeping: Set<String>
     @State private var updating = false
     @State private var reading = false
     /// Files done, while it runs.
@@ -24,10 +26,11 @@ struct SongImportSheet: View {
     var store = Store.shared
     @Environment(\.dismiss) private var dismiss
 
-    init(folder: URL? = nil, kinds: [String: PresentationKind] = [:], report: ProPresenterSongs.Report? = nil) {
+    init(folder: URL? = nil, kinds: [String: PresentationKind] = [:], keeping: Set<String> = [], report: ProPresenterSongs.Report? = nil) {
         let open = ProPresenterPlaylists.activeWorkspace
         _folder = State(initialValue: folder ?? (FileManager.default.fileExists(atPath: open.appendingPathComponent("Libraries").path) ? open : nil))
         _kinds = State(initialValue: kinds)
+        _keeping = State(initialValue: keeping)
         _report = State(initialValue: report)
     }
 
@@ -82,7 +85,7 @@ struct SongImportSheet: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Say what each library holds. The type decides where it goes in your library and which theme new slides get.")
+                    Text("Say what each library holds. The type decides which theme new slides get, and where they go in your library unless they go in a folder of their own.")
                         .font(Signal.bodySm).foregroundStyle(Signal.inkMuted).fixedSize(horizontal: false, vertical: true)
                     ForEach(found) { f in row(f) }
                 }
@@ -104,6 +107,10 @@ struct SongImportSheet: View {
                 .font(Signal.sans(11)).foregroundStyle(Signal.inkSubtle)
             }
             Spacer(minLength: 0)
+            Toggle("Keep as a folder", isOn: Binding(get: { keeping.contains(f.id) },
+                                                set: { on in if on { keeping.insert(f.id) } else { keeping.remove(f.id) } }))
+                .toggleStyle(.checkbox).fixedSize().disabled(kinds[f.id] == nil)
+                .help("Puts them in a Library folder called \(f.name), made if there isn't one. Importing again uses the same folder.")
             Picker("", selection: Binding<PresentationKind?>(get: { kinds[f.id] }, set: { kinds[f.id] = $0 })) {
                 Text("Don't import").tag(PresentationKind?.none)
                 Divider()
@@ -129,6 +136,7 @@ struct SongImportSheet: View {
                 Text("To check").font(Signal.sans(12, .semibold)).padding(.top, 6)
                 ForEach(r.losses.keys.sorted(), id: \.self) { l in ImportNames(title: l.title, names: r.losses[l] ?? []) }
             }
+            if !r.folders.isEmpty { ImportNames(title: tr("In Library folders"), names: r.folders) }
             if !r.props.isEmpty { ImportNames(title: tr("Props, now overlays"), names: r.props) }
             if !r.unusedProps.isEmpty { ImportNames(title: tr("Props left out: none of these presentations shows them, or they are only a camera"), names: r.unusedProps) }
             if !r.skipped.isEmpty { ImportNames(title: tr("Passed over"), names: r.skipped) }
@@ -163,7 +171,7 @@ struct SongImportSheet: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false
         panel.directoryURL = folder
-        if panel.runModal() == .OK, let u = panel.url { report = nil; kinds = [:]; folder = u }
+        if panel.runModal() == .OK, let u = panel.url { report = nil; kinds = [:]; keeping = []; folder = u }
     }
 
     private func read() async {
@@ -177,10 +185,10 @@ struct SongImportSheet: View {
 
     private func bring() {
         guard UIState.shared.allows(.editLibrary) else { return }
-        let chosen = picked
+        let chosen = picked, keep = keeping.intersection(chosen.map(\.0.id))
         stopping = false; done = 0
         Task { @MainActor in
-            report = await ProPresenterSongs.add(chosen, updating: updating) { done = $0; return !stopping }
+            report = await ProPresenterSongs.add(chosen, updating: updating, keeping: keep) { done = $0; return !stopping }
             done = nil
         }
     }
