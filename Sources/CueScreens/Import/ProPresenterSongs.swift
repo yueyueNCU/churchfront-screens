@@ -57,6 +57,8 @@ enum ProPresenterSongs {
         var fonts: [String] = []
         /// The overlays that came in, and the workspace's props that nothing read here shows.
         var props: [String] = [], unusedProps: [String] = []
+        /// The Library folders presentations were put in.
+        var folders: [String] = []
         var stopped = false
     }
 
@@ -314,8 +316,12 @@ enum ProPresenterSongs {
     ///
     /// The props their slides show come in as overlays, once each. One that is here already stays as it is, or is made like
     /// the file's when updating.
+    ///
+    /// The presentations of a library in `keeping` (by `Folder.id`) go in a Library folder with its name, the same one
+    /// each time (LibraryFolders.swift). One passed over stays where it is.
     @MainActor
-    static func add(_ folders: [(Folder, PresentationKind)], updating: Bool, progress: (Int) -> Bool = { _ in true }) async -> Report {
+    static func add(_ folders: [(Folder, PresentationKind)], updating: Bool, keeping: Set<String> = [],
+                    progress: (Int) -> Bool = { _ in true }) async -> Report {
         let store = Store.shared
         var r = Report(), fonts = Set<String>(), done = 0, here: [String: UUID] = [:], now = Set<String>()
         for p in store.presentations { here[p.name.lowercased()] = p.id }
@@ -324,6 +330,7 @@ enum ProPresenterSongs {
         let workspace = await Task.detached { WorkspaceProps(in: media.root) }.value
         var shown = Set<UUID>()
         for (folder, kind) in folders {
+            var into: UUID?
             for file in folder.files {
                 guard progress(done) else { r.stopped = true; break }
                 done += 1
@@ -356,6 +363,10 @@ enum ProPresenterSongs {
                     }
                     store.endUndoBurst()
                     store.update(p)
+                    if keeping.contains(folder.id) {
+                        if into == nil { into = store.libraryFolder(named: folder.name); r.folders.append(folder.name) }
+                        store.file([p.id], inFolder: into)
+                    }
                     now.insert(key)
                     for l in f.losses { r.losses[l, default: []].append(name) }
                     fonts.formUnion(f.fonts)

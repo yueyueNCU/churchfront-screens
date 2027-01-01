@@ -4,7 +4,8 @@ import AppKit
 import SwiftUI
 
 /// CUESCREENS_SONGIMPORTSHOTS=<dir> with CUESCREENS_SONGIMPORT_FROM=<workspace> and CUESCREENS_SONGIMPORT_KINDS=<library=type,…>
-/// (with CUESCREENS_TOOLTEST, on a throwaway library): brings those libraries in, draws the import window before and after,
+/// (with CUESCREENS_TOOLTEST, on a throwaway library): brings those libraries in, those in CUESCREENS_SONGIMPORT_KEEP=<library,…>
+/// as Library folders, draws the import window before and after,
 /// the slides of every CUESCREENS_SONGIMPORT_EVERY-th presentation (20), and the screens along CUESCREENS_SONGIMPORT_WALK, to look at.
 @MainActor
 enum SongImportPictures {
@@ -17,6 +18,8 @@ enum SongImportPictures {
         for pair in (env["CUESCREENS_SONGIMPORT_KINDS"] ?? "").split(separator: ",").map({ $0.split(separator: "=").map(String.init) }) where pair.count == 2 {
             if let f = folders.first(where: { $0.name == pair[0].precomposedStringWithCanonicalMapping }) { kinds[f.id] = PresentationKind(rawValue: pair[1]) }
         }
+        let keepNames = Set((env["CUESCREENS_SONGIMPORT_KEEP"] ?? "").split(separator: ",").map { String($0).precomposedStringWithCanonicalMapping })
+        let keeping = Set(folders.filter { keepNames.contains($0.name) }.map(\.id))
         func draw(_ view: some View, _ size: NSSize, wait: Double, to name: String) async {
             let w = NSWindow(contentRect: NSRect(origin: NSPoint(x: 60, y: 60), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
             w.isReleasedWhenClosed = false
@@ -29,9 +32,9 @@ enum SongImportPictures {
             }
             w.close()
         }
-        await draw(SongImportSheet(folder: folder, kinds: kinds), NSSize(width: 760, height: 640), wait: 1.5, to: "choose.png")
+        await draw(SongImportSheet(folder: folder, kinds: kinds, keeping: keeping), NSSize(width: 760, height: 640), wait: 1.5, to: "choose.png")
         let start = Date()
-        let r = await ProPresenterSongs.add(folders.compactMap { f in kinds[f.id].map { (f, $0) } }, updating: false)
+        let r = await ProPresenterSongs.add(folders.compactMap { f in kinds[f.id].map { (f, $0) } }, updating: false, keeping: keeping)
         let seconds = Date().timeIntervalSince(start)
         await draw(SongImportSheet(folder: folder, report: r), NSSize(width: 760, height: 640), wait: 1, to: "done.png")
 
