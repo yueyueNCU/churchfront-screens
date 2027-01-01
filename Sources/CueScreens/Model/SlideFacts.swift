@@ -22,8 +22,16 @@ struct SlideFacts: Codable, Hashable {
     var next: [String: String] = [:]
     /// For the editors and thumbnails: {video} has a time in it, since nothing would be there to see between videos.
     var standsIn = false
+    /// There is no slide: every one of these words is empty, the numbers too.
+    var slideless = false
 
     private static let pattern = try! NSRegularExpression(pattern: "\\{(title|slide|slides|playlist|header|next(?::[^}]+)?)\\}", options: .caseInsensitive)
+
+    /// Whether a name in braces is one of these words.
+    static func isLink(_ token: String) -> Bool {
+        let s = "{\(token)}" as NSString, all = NSRange(location: 0, length: s.length)
+        return pattern.firstMatch(in: s as String, range: all)?.range == all
+    }
 
     static func usesNext(_ s: String) -> Bool { s.range(of: "{next", options: .caseInsensitive) != nil }
 
@@ -43,7 +51,8 @@ struct SlideFacts: Codable, Hashable {
     }
 
     private func value(_ token: String) -> String {
-        switch token.lowercased() {
+        if slideless { return "" }
+        return switch token.lowercased() {
         case "title": title
         case "slide": String(slide)
         case "slides": String(slides)
@@ -53,13 +62,14 @@ struct SlideFacts: Codable, Hashable {
         }
     }
 
-    /// Filled in one pass, so a name with braces in it stays as it is.
-    func fill(_ s: String) -> String {
+    /// Filled in one pass, so a name with braces in it stays as it is. Those in `keeping`, as they are written, are left alone.
+    func fill(_ s: String, keeping: Set<String> = []) -> String {
         guard s.contains("{") else { return s }
         let all = s as NSString
         var out = "", at = 0
         for m in Self.pattern.matches(in: s, range: NSRange(location: 0, length: all.length)) {
-            out += all.substring(with: NSRange(location: at, length: m.range.location - at)) + value(all.substring(with: m.range(at: 1)))
+            let token = all.substring(with: m.range(at: 1))
+            out += all.substring(with: NSRange(location: at, length: m.range.location - at)) + (keeping.contains(token) ? "{\(token)}" : value(token))
             at = NSMaxRange(m.range)
         }
         out += all.substring(from: at)
@@ -70,6 +80,7 @@ struct SlideFacts: Codable, Hashable {
     func fill(_ slide: Slide) -> Slide {
         var s = slide
         s.facts = self
+        s.notes = fill(s.notes)
         if s.elements.contains(where: { $0.kind == .text && Self.removed(from: $0.text) != $0.text }) {
             // The marks between two numbers go with them.
             for i in s.elements.indices where s.elements[i].kind == .text && !s.elements[i].text.isEmpty
@@ -139,6 +150,32 @@ extension Slide {
     }
 }
 
+extension Live {
+    /// Words that are on no slide, such as a message or the stage's, filled in from the slide on screen. With none on
+    /// screen they are left out. `keeping` is names that are something else here (a message's own fields).
+    func filled(_ s: String, keeping: Set<String> = []) -> String {
+        guard s.contains("{") else { return s }
+        guard let cue = slide, let p = presentation(for: cue) else {
+            return SlideFacts(slideless: true).fill(s, keeping: keeping)
+        }
+        var facts = store.facts(of: p, index: cue.index, count: p.ordered().count, playlist: cue.playlistID, item: cue.itemIndex)
+        facts.next = store.nextTexts(after: cue, for: .text(s))
+        return facts.fill(s, keeping: keeping)
+    }
+
+    /// A stage layout's own words. With no slide on screen, words about the slide would leave their marks behind (the "/"
+    /// of "{slide} / {slides}"), so there is nothing, or in the layout editor (`sample`) an example.
+    func customText(_ s: String, sample: Bool = false) -> String {
+        guard slide == nil, SlideFacts.removed(from: s) != s else { return filled(s) }
+        return sample ? SlideFacts.preview(s) : ""
+    }
+
+    /// The message on screen, as it reads there. {time} and the like are filled as it is drawn.
+    var messageText: String? {
+        message.map { m in filled(m.text, keeping: store.show.messages.first { $0.id == m.id }?.ownFields ?? []) }
+    }
+}
+
 extension Store {
     func facts(of p: Presentation, index: Int, count: Int, playlist: UUID?, item: Int?) -> SlideFacts {
         let pl = self.playlist(playlist)
@@ -149,7 +186,7 @@ extension Store {
     /// The texts of the slide Next would show after this one, when something here shows them: the slide, or a text box of
     /// any theme a screen could put it in. They are what its boxes would show; one it has nothing for gives nothing.
     @MainActor func nextTexts(after cue: Live.Cue, for slide: Slide) -> [String: String] {
-        guard slide.elements.contains(where: { $0.kind == .text && SlideFacts.usesNext($0.text) })
+        guard SlideFacts.usesNext(slide.notes) || slide.elements.contains(where: { $0.kind == .text && SlideFacts.usesNext($0.text) })
                 || show.themes.contains(where: { ([$0] + $0.layouts).contains { $0.boxes.contains { SlideFacts.usesNext($0.autoText) } } }),
               let to = Live.shared.step(from: cue, by: 1, crossItems: true), let p = presentation(to.presentationID) else { return [:] }
         let order = p.ordered()

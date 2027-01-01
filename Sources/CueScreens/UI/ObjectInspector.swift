@@ -264,21 +264,7 @@ struct ObjectInspector: View {
         HStack {
             Caps(tr("Words"))
             Spacer()
-            Menu("Insert") {
-                Button("Time, {time}") { element.text += "{time}" }
-                Button("Time with seconds, {time:seconds}") { element.text += "{time:seconds}" }
-                Button("Date, {date}") { element.text += "{date}" }
-                Button("Day, {day}") { element.text += "{day}" }
-                Button("Video countdown, {video}") { element.text += "{video}" }
-                if named { Section("From this slide") { SlideTokenButtons(text: $element.text) } }
-                if !store.show.timers.isEmpty {
-                    Section("Timers") {
-                        ForEach(store.show.timers) { t in Button("\(t.name), {timer:\(t.name)}") { element.text += "{timer:\(t.name)}" } }
-                    }
-                }
-            }
-            .fixedSize().font(Signal.sans(11))
-            .help("Live words that keep themselves current on every screen")
+            TextLinksMenu(text: $element.text)
         }
         if named { boxPicker }
         RichFormatBar(text: $element.text, spans: $element.spans, selection: wordSelection)

@@ -222,11 +222,14 @@
 "Another action on a slide isn't brought in" = "投影片上的其他動作沒有帶進來";
 "Backgrounds are copied too, so large videos take a while." = "背景也會一起複製，影片較大時需要一點時間。";
 "Choose the ProPresenter folder to see its libraries." = "請選擇 ProPresenter 檔案夾，就會列出裡面的資料庫。";
+"Custom text" = "自訂文字";
 "Delete Folder" = "刪除檔案夾";
 "Delete Folder…" = "刪除檔案夾…";
 "Delete the folder %@?" = "要刪除檔案夾「%@」嗎？";
 "Don't import" = "不匯入";
+"Fill it in from the slide" = "改由投影片自動填入";
 "For bringing in a newer version. Presentations already set to the theme stay as they are until you update them." = "用來匯入新版。已經指定這個主題的簡報維持原樣，要等你按更新才會改變。";
+"From the slide on screen" = "來自目前的投影片";
 "In Library folders" = "放進資料庫檔案夾";
 "Keep as a folder" = "放進同名檔案夾";
 "Library folders" = "資料庫檔案夾";
@@ -1004,7 +1007,6 @@
 "From the media bin" = "從媒體庫";
 "From the middle" = "從中間";
 "From the side" = "距側邊";
-"From this slide" = "來自這張投影片";
 "From verse" = "起始節";
 "Full" = "全畫面";
 "Full picture" = "完整畫面";
@@ -2828,6 +2830,7 @@
 "when you press Next" = "按「下一個」時";
 "word by word" = "逐詞";
 "words as %@" = "文字使用 %@";
+"{%@} is typed by whoever shows the message." = "{%@} 由顯示訊息的人填寫。";
 "– Dashes" = "– 破折號";
 "• Bullets" = "• 項目符號";
 "✓ Nashville numbers on stage" = "✓ 舞台上顯示級數記譜";

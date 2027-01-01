@@ -66,7 +66,7 @@ enum ProPresenterLive {
                 guard let name = (m["id"] as? [String: Any])?["name"] as? String,
                       let template = m["message"] as? String,
                       !store.show.messages.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else { continue }
-                store.editShow { $0.messages.append(MessageDef(name: name, template: template)) }
+                store.editShow { $0.messages.append(MessageDef(name: name, template: template, typedFields: MessageDef.slideLinks(in: template))) }
                 added += 1
             }
             r.lines.append(tr("Messages: \(added) added") + (added < list.count ? ", \(list.count - added) already here" : ""))

@@ -37,6 +37,7 @@ enum BugfixSelfTest {
             await PropImportSelfTest.run(check)
             LibraryFoldersSelfTest.run(check)
             SlideFactsSelfTest.run(check)
+            TextLinksSelfTest.run(check)
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)
             await usageTest1018(check)

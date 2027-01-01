@@ -73,7 +73,7 @@ struct ScreenComposite: View {
                 }
                 if look.layers.contains(.messages), let msg = live.message,
                    let def = store.show.messages.first(where: { $0.id == msg.id }) {
-                    ElementView(element: SlideElement(text: msg.text, box: def.box, style: def.style, fill: def.fill),
+                    ElementView(element: SlideElement(text: live.messageText ?? msg.text, box: def.box, style: def.style, fill: def.fill),
                                 theme: store.defaultTheme, useThemeBox: false)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -160,12 +160,24 @@ struct StageComposite: View {
     }
 }
 
+private struct StageSampleKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// In the layout editor: with nothing on screen, custom text shows an example instead of nothing.
+    var stageSample: Bool {
+        get { self[StageSampleKey.self] }
+        set { self[StageSampleKey.self] = newValue }
+    }
+}
+
 struct StageItemView: View {
     var item: StageItem
     /// The layout it is in: its items share a slide's texts out.
     var items: [StageItem] = []
     @State private var live = Live.shared
     @State private var store = Store.shared
+
+    @Environment(\.stageSample) private var sample
 
     /// Clocks, timers and messages sit centred; everything else reads from the top left (unless the item says).
     private var centredKind: Bool { [.clock, .timer, .stageMessage, .videoCountdown, .screen].contains(item.kind) }
@@ -229,7 +241,7 @@ struct StageItemView: View {
         case .nextSlide: slidePicture(live.nextSlide, cue: live.slide)
         case .currentText: lyrics(live.currentSlide)
         case .nextText: lyrics(live.nextSlide)
-        case .notes: text(live.currentSlide?.slide.notes ?? "")
+        case .notes: ticking(live.currentSlide?.slide.notes ?? "")
         case .clock:
             text(Self.clock(item.clockFormat ?? "h:mm:ss").string(from: live.now), mono: true)
         case .timer:
@@ -247,7 +259,7 @@ struct StageItemView: View {
             .padding(pad)
         case .stageMessage:
             if let m = live.stageMessage {
-                text(m)
+                ticking(live.filled(m))
                     .background {
                         // The classic outline, unless the item sets its own border.
                         if item.borderColor == nil && item.fill == nil {
@@ -255,6 +267,8 @@ struct StageItemView: View {
                         }
                     }
             }
+        case .text:
+            ticking(live.customText(item.text ?? "", sample: sample))
         case .groupName:
             // The song's key rides with the section when it has a chord chart.
             let key = live.presentation(for: live.slide).flatMap { $0.playKey ?? $0.chartKey }
@@ -317,9 +331,12 @@ struct StageItemView: View {
                 .padding(pad)
         } else {
             let w = words?.text ?? ""
-            text(TextTokens.ticks(w) ? TextTokens.fill(w, now: live.now) : w)      // a clock or countdown in the words
+            ticking(w)
         }
     }
+
+    /// Words that may have a clock or countdown in them.
+    private func ticking(_ s: String) -> some View { text(TextTokens.ticks(s) ? TextTokens.fill(s, now: live.now) : s) }
 
     private func text(_ s: String, mono: Bool = false) -> some View {
         var f = font(item.size)

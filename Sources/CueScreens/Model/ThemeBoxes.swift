@@ -274,6 +274,19 @@ extension Store {
         editShow { s in
             Store.renamePicks(old, to: new, in: &s)
             for i in s.themes.indices { s.themes[i].renameBox(old, to: new) }
+            // And in words outside the slides that show the next slide's text by this name.
+            for i in s.props.indices { for j in s.props[i].elements.indices where s.props[i].elements[j].kind == .text {
+                let el = s.props[i].elements[j], text = el.text.renamingNext(old, to: new)
+                guard text != el.text else { continue }
+                s.props[i].elements[j].text = text
+                s.props[i].elements[j].spans = el.spans.map { RichText.fit($0.map { sp in var sp = sp; sp.text = sp.text.renamingNext(old, to: new); return sp }, to: text) }
+            } }
+            for i in s.stageLayouts.indices { for j in s.stageLayouts[i].items.indices {
+                s.stageLayouts[i].items[j].text = s.stageLayouts[i].items[j].text?.renamingNext(old, to: new)
+            } }
+            for i in s.messages.indices where s.messages[i].ownFields.allSatisfy({ !SlideFacts.usesNext("{\($0)}") }) {
+                s.messages[i].template = s.messages[i].template.renamingNext(old, to: new)
+            }
         }
         for var p in presentations {
             var changed = p.keptTheme?.renameBox(old, to: new) ?? false
@@ -286,6 +299,10 @@ extension Store {
                     p.groups[g].slides[s].elements[e].spans = el.spans.map { RichText.fit($0.map { sp in var sp = sp; sp.text = sp.text.renamingNext(old, to: new); return sp }, to: text) }
                 }
             } } }
+            for g in p.groups.indices { for s in p.groups[g].slides.indices {
+                let notes = p.groups[g].slides[s].notes, renamed = notes.renamingNext(old, to: new)
+                if renamed != notes { p.groups[g].slides[s].notes = renamed; changed = true }
+            } }
             if changed { update(p) }
         }
     }

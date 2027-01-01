@@ -589,7 +589,7 @@ struct EditorView: View {
                         }
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                             .background(RoundedRectangle(cornerRadius: 6).fill(Brand.panel))
-                        noteBox(tr("Notes · stage display"), text: s.notes, mono: false)
+                        noteBox(tr("Notes · stage display"), text: s.notes, mono: false, links: true)
                         noteBox(tr("Chords") + (p.wrappedValue.key.map { tr(" · key \($0)") } ?? ""),
                                 text: Binding(get: { s.wrappedValue.chords ?? "" },
                                               set: { s.wrappedValue.chords = $0.isEmpty ? nil : $0 }), mono: true)
@@ -611,9 +611,9 @@ struct EditorView: View {
         .buttonStyle(.plain).foregroundStyle(Signal.inkMuted).help(help)
     }
 
-    private func noteBox(_ title: String, text: Binding<String>, mono: Bool) -> some View {
+    private func noteBox(_ title: String, text: Binding<String>, mono: Bool, links: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Caps(title)
+            HStack { Caps(title); if links { Spacer(); TextLinksMenu(text: text) } }
             TextEditor(text: text)
                 .font(mono ? .system(size: 12, design: .monospaced) : Signal.sans(12))
                 .scrollContentBackground(.hidden)
@@ -721,6 +721,7 @@ struct EditorView: View {
                                                       inheritedFrom: p.wrappedValue.mediaTransition == nil ? tr("the show's") : tr("this presentation's"))
                         }
                         TextField("Notes for the stage", text: s.notes, axis: .vertical).lineLimit(2...6)
+                        TextLinksMenu(text: s.notes)
                     }
                     .formStyle(.grouped).scrollDisabled(true).frame(maxWidth: 720)
                     if p.wrappedValue.kind == .song || s.wrappedValue.chords != nil {

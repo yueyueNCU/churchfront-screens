@@ -45,6 +45,23 @@ enum LibraryUpgrade {
         Step(what: "An action can show an overlay that may be up already.") { _ in },
         // And for the Library's own folders, which an older app would empty.
         Step(what: "The Library can have folders of its own.") { _ in },
+        // Stage layouts can have words of their own, which an older app would turn into clocks. Messages can use the
+        // links to the slide too: a field that already has such a name stays one the operator types.
+        Step(what: "Messages and stage layouts can show words from the slide.") { c in
+            guard var messages = c.show["messages"] as? [Any] else { return }
+            let link = try NSRegularExpression(pattern: "\\{(title|slide|slides|playlist|header|next(?::[^}]+)?)\\}", options: .caseInsensitive)
+            for i in messages.indices {
+                guard var m = messages[i] as? [String: Any], m["typedFields"] == nil, let t = m["template"] as? String else { continue }
+                var names: [String] = []
+                for hit in link.matches(in: t, range: NSRange(location: 0, length: (t as NSString).length)) {
+                    let name = (t as NSString).substring(with: hit.range(at: 1))
+                    if !names.contains(name) { names.append(name) }
+                }
+                m["typedFields"] = names
+                messages[i] = m
+            }
+            c.show["messages"] = messages
+        },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }

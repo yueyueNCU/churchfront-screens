@@ -791,7 +791,9 @@ struct ItemsSettings: View {
                     VStack(alignment: .leading, spacing: 10) {
                         TextField("Name", text: $m.name).textFieldStyle(.roundedBorder)
                         TextField("Text, with {fields} filled in when shown", text: $m.template).textFieldStyle(.roundedBorder)
-                        Text("Fields: \(m.tokens.joined(separator: ", ")). A field can start with words already in it: {Message=Owner of a } fills the box with \"Owner of a \" for whoever shows it to finish.").foregroundStyle(.secondary)
+                        TextLinksMenu(text: $m.template)
+                        MessageLinksRow(message: $m)
+                        Text("Fields: \(m.tokens.isEmpty ? tr("none") : m.tokens.joined(separator: ", ")). A field can start with words already in it: {Message=Owner of a } fills the box with \"Owner of a \" for whoever shows it to finish.").foregroundStyle(.secondary)
                         TextStyleEditor(style: $m.style)
                         BoxEditor(box: $m.box)
                         ColorPicker("Bar color", selection: Binding(get: { m.fill.color }, set: { m.fill = RGBA($0) }))

@@ -147,7 +147,9 @@ struct ActionEditor: View {
                 }
             }
         case .stageMessage(let s):
-            TextField("Message", text: Binding(get: { s }, set: { action = .stageMessage($0) }))
+            let words = Binding(get: { s }, set: { action = .stageMessage($0) })
+            TextField("Message", text: words)
+            TextLinksMenu(text: words)
         case .startTimer(let id), .stopTimer(let id), .resetTimer(let id):
             Picker("", selection: Binding(get: { id }, set: { v in
                 switch action {
