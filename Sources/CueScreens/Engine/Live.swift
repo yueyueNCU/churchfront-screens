@@ -174,7 +174,7 @@ final class Live {
         switch action {
         case .next:
             // A slide with On Each Next builds takes a Next for each step before it moves on.
-            if let ps = currentSlide, let p = presentation(for: slide), slideClicks.count < Self.clickSteps(ps.slide, theme: store.theme(for: p)) {
+            if let ps = currentSlide, let p = presentation(for: slide), slideClicks.count < Self.clickSteps(ps.slide, theme: store.theme(for: p, slide: ps.slide)) {
                 slideClicks.append(Date())
             } else {
                 go(by: 1)

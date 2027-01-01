@@ -276,6 +276,7 @@ struct FormatBar: View {
         for g in presentation.groups.indices {
             for si in presentation.groups[g].slides.indices {
                 if presentation.groups[g].slides[si].id == current.id { presentation.groups[g].slides[si] = current; continue }
+                let theme = store.theme(for: presentation, slide: presentation.groups[g].slides[si])
                 for ei in presentation.groups[g].slides[si].elements.indices where presentation.groups[g].slides[si].elements[ei].kind == .text {
                     let e = presentation.groups[g].slides[si].elements[ei]
                     var s = e.style ?? theme.facing(e).text
@@ -290,13 +291,13 @@ struct FormatBar: View {
 
     private func saveToTheme() {
         let st = style
-        let id = store.baseTheme(for: presentation).id
-        store.editShow { s in
-            guard let i = s.themes.firstIndex(where: { $0.id == id }) else { return }
-            // The theme's box the first of these texts sits in.
+        // The layout this slide uses, which may not be the theme's main one.
+        let layout = store.baseTheme(for: presentation, slide: slide).id
+        store.editLayout(layout, of: store.baseTheme(for: presentation).id) { t in
+            // The box the first of these texts sits in.
             func keep(_ t: inout TextStyle) { t.outline = st.outline; t.outlineColor = st.outlineColor; t.lineBox = st.lineBox; t.shadow = st.shadow }
-            if let e = slide.elements.first(where: { textTargets.contains($0.id) }), let n = s.themes[i].slot(e.name), n > 0 { keep(&s.themes[i].boxes[n - 1].text) }
-            else { keep(&s.themes[i].text) }
+            if let e = slide.elements.first(where: { textTargets.contains($0.id) }), let n = t.slot(e.name), n > 0 { keep(&t.boxes[n - 1].text) }
+            else { keep(&t.text) }
         }
         note = tr("Saved to \(store.baseTheme(for: presentation).name)")
     }
@@ -336,7 +337,6 @@ struct SlideThumbRail: View {
     @Binding var presentation: Presentation
     @Binding var groupID: UUID?
     @Binding var slideID: UUID?
-    var theme: Theme
     /// One row along the bottom of the editor.
     var horizontal = false
 
@@ -424,7 +424,7 @@ struct SlideThumbRail: View {
     private func thumb(_ s: Slide, n: Int, on: Bool) -> some View {
         ZStack(alignment: .bottomLeading) {
             Color.black
-            CanvasFit { SlideCanvas(slide: s, theme: theme, showsSlideMedia: true) }
+            CanvasFit { SlideCanvas(slide: s, theme: Store.shared.theme(for: presentation, slide: s), showsSlideMedia: true) }
             Text("\(n)").font(Signal.sans(9, .bold)).foregroundStyle(.white)
                 .padding(.horizontal, 4).padding(.vertical, 1)
                 .background(RoundedRectangle(cornerRadius: 3).fill(Color.black.opacity(0.6))).padding(3)

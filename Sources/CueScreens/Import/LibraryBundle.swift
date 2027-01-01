@@ -302,12 +302,17 @@ enum LibraryBundle {
         func themeHere(_ src: UUID) -> UUID? {
             if let done = themeMap[src] { return done }
             guard let t = payload.themes.first(where: { $0.id == src }) else { return nil }
-            let id = merge(t, into: \.themes, id: \.id, name: \.name, mapMedia: mapTheme)
+            let id = merge(t, into: \.themes, id: \.id, name: \.name, mapMedia: mapTheme) { new in
+                // A different version of this theme may be here, with layouts that have the same ids.
+                let taken = Set(store.show.themes.flatMap { [$0.id] + $0.layouts.map(\.id) })
+                for i in new.layouts.indices where taken.contains(new.layouts[i].id) { new.layouts[i].id = UUID() }
+            }
             themeMap[src] = id
             return id
         }
         for i in added.indices {
             let src = sourceOf[added[i].id] ?? added[i].id
+            let theirs = [added[i].themeID, payload.inheritedThemes[src.uuidString]].lazy.compactMap { id in payload.themes.first { $0.id == id } }.first
             if let t = added[i].themeID {
                 added[i].themeID = themeHere(t)
                 if added[i].themeID == nil { r.notes.append(tr("\(added[i].name): its theme was not in the file; it follows this library's \(added[i].kind.title) theme.")) }
@@ -317,6 +322,8 @@ enum LibraryBundle {
                !sameDesign(t, store.baseTheme(for: added[i]), id: \.id, mapMedia: mapTheme) {
                 added[i].themeID = themeHere(inherited)
             }
+            // Its theme may have other ids here, for its layouts too: a copy, or the same design made here.
+            if let theirs { added[i].moveLayoutPicks(from: theirs, to: store.baseTheme(for: added[i])) }
             if let t = added[i].streamThemeID { added[i].streamThemeID = themeHere(t) }
         }
 
@@ -547,10 +554,11 @@ enum LibraryBundle {
 
     /// Puts `x` in the show unless the same design is already here: the one with its id first,
     /// then any. A different design never takes the place of one here: when its id is taken it
-    /// comes in with a new id, named apart. Returns the id to use.
+    /// comes in with a new id, named apart, after `adding` has changed what else it needs to. Returns the id to use.
     @MainActor
     private static func merge<T: Codable>(_ x: T, into list: WritableKeyPath<ShowConfig, [T]>, id: WritableKeyPath<T, UUID>,
-                                         name: WritableKeyPath<T, String>, mapMedia: (inout T, (String) -> String) -> Void) -> UUID {
+                                         name: WritableKeyPath<T, String>, mapMedia: (inout T, (String) -> String) -> Void,
+                                         adding: (inout T) -> Void = { _ in }) -> UUID {
         let store = Store.shared
         let here = store.show[keyPath: list]
         if let same = here.first(where: { $0[keyPath: id] == x[keyPath: id] }), sameDesign(x, same, id: id, mapMedia: mapMedia) { return same[keyPath: id] }
@@ -558,6 +566,7 @@ enum LibraryBundle {
         var copy = x
         if here.contains(where: { $0[keyPath: id] == x[keyPath: id] }) { copy[keyPath: id] = UUID() }
         copy[keyPath: name] = unique(x[keyPath: name], taken: Set(here.map { $0[keyPath: name].lowercased() }))
+        adding(&copy)
         store.editShow { $0[keyPath: list].append(copy) }
         return copy[keyPath: id]
     }
@@ -575,7 +584,11 @@ enum LibraryBundle {
         return na == nb
     }
 
-    private static func mapTheme(_ t: inout Theme, _ f: (String) -> String) { t.media.mapPaths(f) }
+    /// For comparing designs: the layouts' ids, like the theme's own, say nothing about how it looks.
+    private static func mapTheme(_ t: inout Theme, _ f: (String) -> String) {
+        t.mapPaths(f)
+        for i in t.layouts.indices { t.layouts[i].id = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) }
+    }
     private static func mapMacro(_ m: inout Macro, _ f: (String) -> String) { for i in m.actions.indices { m.actions[i].mapPaths(f) } }
 
     // MARK: Media fields
@@ -583,7 +596,7 @@ enum LibraryBundle {
     /// Changes the path of every media field in the payload, and nothing else.
     private static func mapMedia(_ p: inout Payload, _ f: (String) -> String) {
         for i in p.presentations.indices { p.presentations[i].mapPaths(f) }
-        for i in p.themes.indices { p.themes[i].media.mapPaths(f) }
+        for i in p.themes.indices { p.themes[i].mapPaths(f) }
         for i in p.playlists.indices {
             for j in p.playlists[i].items.indices {
                 if case .media(var m) = p.playlists[i].items[j].kind { m.mapPaths(f); p.playlists[i].items[j].kind = .media(m) }

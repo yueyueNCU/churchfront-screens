@@ -85,7 +85,7 @@ extension Store {
 
     /// A lower third with a slide's words, as a screen shows it. Nil when it has none: no empty bar.
     func shown(_ s: Slide, of p: Presentation, in lt: LowerThird, start: Date?) -> ShownSlide? {
-        let own = theme(for: p), l = lt.lines(of: s) { textBoxNames(own: own) }
+        let own = theme(for: p, slide: s), l = lt.lines(of: s) { textBoxNames(own: own) }
         guard !l.first.isEmpty || !l.second.isEmpty else { return nil }
         return ShownSlide(slide: s.flattened, theme: own, start: start, lowerThird: lt, lines: [l.first, l.second])
     }

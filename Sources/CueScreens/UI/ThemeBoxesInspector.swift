@@ -11,9 +11,11 @@ struct ThemeBoxesInspector: View {
     @State private var renaming: Rename?
     @FocusState private var naming: Bool
 
-    private struct Rename { var from: String; var to: String; var box: UUID?; var slides: Int; var themes: Int }
+    private struct Rename { var from: String; var to: String; var box: UUID?; var slides: Int; var themes: Int; var layouts: Int }
 
     private var picked: ThemeBox? { theme.boxes.first { $0.id == design.box } }
+    /// This is one of several layouts of its theme, and a change here leaves the others alone.
+    private var hasLayouts: Bool { store.themeHolding(theme.id)?.layouts.isEmpty == false }
     private var pickedName: String { picked?.name ?? theme.boxName }
 
     var body: some View {
@@ -46,10 +48,12 @@ struct ThemeBoxesInspector: View {
         .confirmationDialog("Rename \"\(renaming?.from ?? "")\" to \"\(renaming?.to ?? "")\"?",
                             isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             Button("Rename everywhere") { if let r = renaming { store.renameTextBox(r.from, to: r.to) }; renaming = nil }
-            Button("Only in this theme") { if let r = renaming { setName(r.to, of: r.box) }; renaming = nil }
+            Button(hasLayouts ? "Only in this layout" : "Only in this theme") { if let r = renaming { setName(r.to, of: r.box) }; renaming = nil }
             Button("Cancel", role: .cancel) { draft = pickedName; renaming = nil }
         } message: {
-            Text("\(renaming?.slides ?? 0) slides and \(renaming?.themes ?? 0) other themes use this name. Text only goes in a box with the same name.")
+            Text(hasLayouts
+                 ? "\(renaming?.slides ?? 0) slides, \(renaming?.layouts ?? 0) other layouts of this theme and \(renaming?.themes ?? 0) other themes use this name. Text only goes in a box with the same name."
+                 : "\(renaming?.slides ?? 0) slides and \(renaming?.themes ?? 0) other themes use this name. Text only goes in a box with the same name.")
         }
     }
 
@@ -63,7 +67,7 @@ struct ThemeBoxesInspector: View {
                 Text(tr("Main", meaning: "text box")).font(Signal.sans(10)).foregroundStyle(Signal.inkSubtle)
             } else {
                 Button { theme.boxes.removeAll { $0.id == id }; if on { design.box = nil } } label: { Image(systemName: "trash") }
-                    .buttonStyle(.borderless).help("Remove \(name) from this theme. The words stay on the slides.")
+                    .buttonStyle(.borderless).help(hasLayouts ? "Remove \(name) from this layout. The words stay on the slides." : "Remove \(name) from this theme. The words stay on the slides.")
             }
         }
         .padding(.horizontal, 8).frame(height: 26)
@@ -134,8 +138,8 @@ struct ThemeBoxesInspector: View {
             return
         }
         let uses = store.usesOfBoxName(old, besides: theme.id)
-        if new.isEmpty || uses == (0, 0) { setName(new, of: picked?.id) }
-        else { renaming = Rename(from: old, to: new, box: picked?.id, slides: uses.slides, themes: uses.themes) }
+        if new.isEmpty || uses == (0, 0, 0) { setName(new, of: picked?.id) }
+        else { renaming = Rename(from: old, to: new, box: picked?.id, slides: uses.slides, themes: uses.themes, layouts: uses.layouts) }
     }
 
     /// A name this theme doesn't have: "Title", then "Title 2".
@@ -164,7 +168,7 @@ struct ThemeMatchInspector: View {
 
     var body: some View {
         // Every language any theme has, the theme's own order first.
-        let names = TextBoxNames(own: theme, others: store.show.themes)
+        let names = store.textBoxNames(own: theme)
         let known = names.order.filter { names.isLanguage($0) == true }
         let first = theme.languageOrder.filter { n in known.contains { TextBoxNames.key($0) == TextBoxNames.key(n) } }
         let order = first + known.filter { n in !first.contains { TextBoxNames.key($0) == TextBoxNames.key(n) } }
@@ -206,7 +210,7 @@ struct HiddenTextNotice: View {
     var store = Store.shared
 
     private var lines: [String] {
-        let own = store.theme(for: presentation)
+        let own = store.theme(for: presentation, slide: slide)
         guard !own.boxes.isEmpty || !own.boxName.isEmpty || slide.elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else { return [] }
         return store.show.screens.filter { $0.enabled && $0.role == .audience }.compactMap { sc in
             let look = store.liveLook(for: sc.id)

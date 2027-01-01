@@ -87,6 +87,7 @@ struct MainView: View {
         .sheet(isPresented: $ui.showTiming) { if let id = ui.presentationID { TimingEditor(presentationID: id) } }
         .sheet(isPresented: $ui.showBible) { BibleSheet() }
         .sheet(item: $ui.newSlideAfter) { NewSlideSheet(request: $0) }
+        .slideLayoutsSheet()
     }
 }
 
@@ -270,7 +271,7 @@ struct Monitors: View {
             }
             monitor(title: tr("Next"), detail: nextDetail, isProgram: false) {
                 if let ps = live.slide == nil ? firstFocused : live.nextSlide, let p = presentationForNext {
-                    CanvasFit(transparent: true) { SlideCanvas(slide: ps.slide, theme: store.theme(for: p)) }
+                    CanvasFit(transparent: true) { SlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide)) }
                 } else {
                     Brand.well
                 }

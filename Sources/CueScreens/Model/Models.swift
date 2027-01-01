@@ -313,6 +313,7 @@ struct Slide: Codable, Hashable, Identifiable {
     var transition: Transition? = nil    // into this slide, on the slide layer; nil is the presentation's
     var mediaTransition: Transition? = nil   // for the media this slide fires; nil is the presentation's
     var background: RGBA? = nil          // a color behind this slide's objects, over the theme's
+    var layoutID: UUID? = nil            // which of the theme's layouts it uses (ThemeLayouts.swift); nil is the presentation's
     /// Who last set what it does when it goes live: "ai" (a connector call) or "you" (the operator).
     var cuesBy: String? = nil
 
@@ -358,6 +359,7 @@ struct Slide: Codable, Hashable, Identifiable {
         transition = try? c.decode(Transition.self, forKey: .transition)
         mediaTransition = try? c.decode(Transition.self, forKey: .mediaTransition)
         background = try? c.decode(RGBA.self, forKey: .background)
+        layoutID = try? c.decode(UUID.self, forKey: .layoutID)
         cuesBy = try? c.decode(String.self, forKey: .cuesBy)
     }
 }
@@ -438,6 +440,7 @@ struct Presentation: Codable, Hashable, Identifiable {
     var arrangements: [Arrangement] = []
     var arrangementID: UUID? = nil
     var themeID: UUID? = nil             // an override; nil follows its type's theme
+    var layoutID: UUID? = nil            // which of the theme's layouts its slides use; nil is the main one
     var build: ElementBuild? = nil       // the build for every slide; nil or.theme follows the theme
     var ccli = CCLIInfo()
     var loops: Bool = false              // announcements loop back to the first slide
@@ -487,6 +490,7 @@ struct Presentation: Codable, Hashable, Identifiable {
         arrangementID = try? c.decode(UUID.self, forKey: .arrangementID)
         build = try? c.decode(ElementBuild.self, forKey: .build)
         themeID = try? c.decode(UUID.self, forKey: .themeID)
+        layoutID = try? c.decode(UUID.self, forKey: .layoutID)
         ccli = (try? c.decode(CCLIInfo.self, forKey: .ccli)) ?? CCLIInfo()
         loops = (try? c.decode(Bool.self, forKey: .loops)) ?? false
         modified = (try? c.decode(Date.self, forKey: .modified)) ?? Date()
@@ -569,6 +573,9 @@ struct Theme: Codable, Hashable, Identifiable {
     var languageOrder: [String] = []     // which language the main box takes first when its own is missing
     var onlyNamed: Bool = false          // the main box shows only text with its name, and is empty when a slide has none
     var hidesUnmatched: Bool = false     // leaves out titles and references it has no box for, instead of adding them to the main text
+    // More layouts (ThemeLayouts.swift). The theme itself is the main one.
+    var layoutName: String = ""          // the main layout's name
+    var layouts: [Theme] = []            // the others, each named by `name` and without layouts of its own
 
     init(id: UUID = UUID(), name: String, text: TextStyle = TextStyle(), textBox: Box = .safe, background: RGBA = .black, media: MediaRef? = nil) {
         self.id = id; self.name = name; self.text = text; self.textBox = textBox; self.background = background; self.media = media
@@ -589,6 +596,9 @@ struct Theme: Codable, Hashable, Identifiable {
         languageOrder = c.decodeLossy([String].self, forKey: .languageOrder) ?? []
         onlyNamed = (try? c.decode(Bool.self, forKey: .onlyNamed)) ?? false
         hidesUnmatched = (try? c.decode(Bool.self, forKey: .hidesUnmatched)) ?? false
+        layoutName = (try? c.decode(String.self, forKey: .layoutName)) ?? ""
+        layouts = c.decodeLossy([Theme].self, forKey: .layouts) ?? []
+        tidyLayouts()
     }
 }
 

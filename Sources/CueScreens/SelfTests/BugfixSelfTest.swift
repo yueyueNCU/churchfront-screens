@@ -30,6 +30,7 @@ enum BugfixSelfTest {
             BibleSelfTest.run(check)
             LyricsSelfTest.run(check)
             ThemeBoxesSelfTest.run(check)
+            ThemeLayoutsSelfTest.run(check)
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)
             await usageTest1018(check)

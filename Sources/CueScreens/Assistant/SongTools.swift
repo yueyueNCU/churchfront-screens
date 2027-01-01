@@ -166,9 +166,10 @@ enum SongTools {
         return o as? String ?? ""
     }
 
-    /// A new slide styled like `like`: its text box style, none of its cues or background.
+    /// A new slide styled like `like`: its layout and text box style, none of its cues or background.
     static func fresh(like: Slide?) -> Slide {
         var s = Slide()
+        s.layoutID = like?.layoutID
         if let t = like?.elements.first(where: { $0.kind == .text }) {
             var e = t
             e.id = UUID(); e.text = ""; e.spans = nil

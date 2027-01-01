@@ -6,6 +6,13 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- A theme can have more than one layout, such as a title page, one language and two. A presentation has the layout its
+  slides use, and a slide can use another, each with its own text boxes, style and background. A screen with a theme of its
+  own uses its layout with the same name, or its main one. Playlist files carry them. Themes, songs and slides made
+  before look as they did. Layouts are added, named, ordered and deleted under the preview in Looks, Themes and Stage.
+  The presentation's layout is beside its theme. A slide's is in the editor and on its right-click menu, and Slide
+  layouts… sets several slides at once. These are there once a theme has a second layout, and show each layout with the
+  slide's own words. Changing a presentation's theme keeps its layouts where the new theme has the same names.
 - A theme can have more than one text box, each with a name. A slide's text goes in the box with the same name, in
   whichever theme a screen uses, so the room can show two languages while the stream shows one. When a slide lacks the
   main language, another takes the main box. Titles and references without a box join the main text, or are left out if

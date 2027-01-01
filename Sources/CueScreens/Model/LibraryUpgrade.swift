@@ -35,6 +35,8 @@ enum LibraryUpgrade {
         Step(what: "The library starts recording its version.") { _ in },
         // Nothing to change. An older app would drop the boxes when it saves; the new version keeps it from saving.
         Step(what: "Themes can have more text boxes, with names.") { _ in },
+        // The same for layouts, and for which one a presentation or slide uses.
+        Step(what: "Themes can have more than one layout.") { _ in },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }

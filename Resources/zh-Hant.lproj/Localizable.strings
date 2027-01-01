@@ -110,6 +110,7 @@
 "%@ sends to another device; check it reaches the right one there." = "%@會傳送到其他裝置；請確認在那邊會送到正確的裝置。";
 "%@ show with this theme unless one picks its own" = "%@除非另外指定，都以這個主題顯示";
 "%@ shows the %@ layout" = "%@顯示「%@」版面";
+"%@ slide%@ in %@ presentation%@ use it. They go back to their presentation's layout, or to the main one." = "有 %3$@ 份簡報中的 %1$@ 張投影片使用它。這些投影片會改用所屬簡報的版面，或主要版面。";
 "%@ stage layout" = "%@ 舞台版面";
 "%@ theme" = "%@ 主題";
 "%@ theme (%@)" = "%@ 主題（%@）";
@@ -164,6 +165,8 @@
 "%lld slides are timed by hand to this song's track." = "%lld 張投影片已依這首歌的音軌手動設定時間。";
 "%lld slides are timed from the playback app's song map. Jump anywhere in the track and the slides follow." = "%lld 張投影片依播放 App 的歌曲段落表設定時間。跳到音軌任何位置，投影片都會跟上。";
 "%lld slides have their own build." = "%lld 張投影片有自己的動畫。";
+"%lld slides selected" = "已選取 %lld 張投影片";
+"%lld slides, %lld other layouts of this theme and %lld other themes use this name. Text only goes in a box with the same name." = "有 %lld 張投影片、這個主題的 %lld 個其他版面和 %lld 個其他主題使用這個名稱。文字只會放進同名的文字框。";
 "%lld step%@" = "%1$lld 個步驟";
 "%lld timed" = "%lld 張已設定時間";
 "%lld verse%@, %lld slide%@" = "%1$lld 節，%3$lld 張投影片";
@@ -190,6 +193,7 @@
 "1 playlist" = "1 個播放清單";
 "1 presentation" = "1 份簡報";
 "1 slide has its own build." = "1 張投影片有自己的動畫。";
+"1 slide selected" = "已選取 1 張投影片";
 "1 · In" = "1 · 輸入";
 "1. Numbers" = "1. 編號";
 "2 · Graphics" = "2 · 圖文";
@@ -234,6 +238,7 @@
 "A presentation" = "某份簡報";
 "A presentation or a single slide can have its own, in the editor." = "簡報或單張投影片可在編輯器中各自設定。";
 "A screen" = "某個螢幕";
+"A screen set to this theme may use it too." = "設定使用這個主題的螢幕也可能會用到它。";
 "A screen's own fade wins over the show's, the song's and the slide's. Stage screens always cut." = "螢幕自己的淡化設定優先於節目、歌曲和投影片的設定。舞台螢幕一律直接切換。";
 "A slide without this text leaves the box empty, instead of showing another language, a title or a reference in it" = "投影片沒有這段文字時，文字框會留空，不會改放另一種語言、標題或出處";
 "A slide without this text shows nothing here, instead of another language" = "投影片沒有這段文字時，這裡不顯示任何內容，不會改用另一種語言";
@@ -257,6 +262,7 @@
 "Add ProPresenter's port: %@:<port>, from its Network settings" = "請加上 ProPresenter 的埠號：%@:<port>，可在它的 Network 設定中找到";
 "Add a canvas" = "新增畫布";
 "Add a chord" = "新增和弦";
+"Add a layout" = "新增版面";
 "Add a look" = "新增外觀";
 "Add a lower third with +, then choose it on a screen in a look" = "按 + 新增下方字幕，再到外觀中為螢幕選用";
 "Add a picture or video on the slide" = "在投影片上加入圖片或影片";
@@ -275,6 +281,7 @@
 "Add group" = "新增群組";
 "Add header to this playlist" = "在這個播放清單加入標題";
 "Add item" = "加入項目";
+"Add layout" = "新增版面";
 "Add media files or an app window, make a collection, or show a folder here" = "加入媒體檔案或 App 視窗、建立收藏集，或在此顯示檔案夾";
 "Add music…" = "加入音樂…";
 "Add or edit triggers" = "新增或編輯觸發";
@@ -304,6 +311,7 @@
 "Added the %@ macro" = "已新增「%@」巨集";
 "Address" = "位址";
 "Address saved" = "已儲存位址";
+"Adds a copy of the layout that is open" = "複製目前開啟的版面，新增一個";
 "Adds a theme like the Scripture one, with the two translations side by side" = "新增一個類似經文主題的主題，兩種譯本左右並排";
 "Adjust Timing..." = "調整時間⋯";
 "Adjust timing…" = "調整時間…";
@@ -344,6 +352,7 @@
 "Announce" = "公告";
 "Announcement" = "公告";
 "Announcements" = "公告";
+"Another look for this theme's slides, such as a title page or larger words" = "讓這個主題多一種樣子，例如標題頁或較大的字";
 "Answer these notes" = "回應這些音符";
 "Any" = "不限";
 "Any MIDI source" = "任何 MIDI 來源";
@@ -510,6 +519,7 @@
 "Choose a theme, or add one with +" = "選擇主題，或按 + 新增";
 "Choose files" = "選擇檔案";
 "Choose image" = "選擇影像";
+"Choose layouts for several slides at once" = "一次設定多張投影片的版面";
 "Choose the folder to move %@ into" = "選擇要把 %@ 移到哪個檔案夾";
 "Choose the folder your Churchfront Screens library is in" = "選擇 Churchfront Screens 資料庫所在的檔案夾";
 "Choose the look: what every screen shows right now" = "選擇外觀：每個螢幕現在要顯示的內容";
@@ -577,10 +587,12 @@
 "Clears itself after" = "自動清除時間";
 "Click a display to choose what it shows. Displays are arranged as they are in System Settings, Displays." = "按一下顯示器，選擇要顯示的內容。顯示器的排列方式與「系統設定」>「顯示器」相同。";
 "Click a jack to pick its port" = "按一下接頭以選擇它的埠";
+"Click a layout to use it on them." = "按一下版面，就會套用到這些投影片。";
 "Click a macro in the drawer to edit its steps. Drag one onto a slide to run it when that slide goes live." = "在抽屜中按一下巨集即可編輯步驟。拖曳到投影片上，該投影片播出時就會執行。";
 "Click an item on the canvas or in this list to change it." = "按一下畫布上或列表中的項目即可更改。";
 "Click each slide as the band reaches it. Each one saves its time in the track." = "樂團唱到每張投影片時按一下，系統會記下它在音軌中的時間。";
 "Click or drag sections here, in the order you'll sing them" = "依演唱順序在這裡點按或拖曳段落";
+"Click slides on the left. Command-click adds one, Shift-click a run." = "請先在左邊點選投影片。按住 Command 可加選，按住 Shift 可選取連續多張。";
 "Click to add to the end, or drag into place" = "按一下加到最後，或拖曳到想要的位置";
 "Click to hide the playlists" = "按一下隱藏播放清單";
 "Click to make this next. Right-click to start or stop it." = "按一下設為下一個。按右鍵可開始或停止。";
@@ -687,6 +699,7 @@
 "Delete playlist…" = "刪除播放清單…";
 "Delete slide" = "刪除投影片";
 "Delete the selected slide (Command Z brings it back)" = "刪除選取的投影片（Command Z 可復原）";
+"Delete this layout" = "刪除這個版面";
 "Delete this macro" = "刪除這個巨集";
 "Delete this macro…" = "刪除這個巨集…";
 "Delete this object" = "刪除這個物件";
@@ -881,6 +894,8 @@
 "Follow the build set for the whole %@, give these words none, or give them their own" = "跟隨整份%@的動畫、讓這些文字不使用動畫，或給它們自己的動畫";
 "Follow the guide track" = "跟隨導引音軌";
 "Follow the playhead" = "跟隨播放位置";
+"Follow the presentation" = "跟隨簡報";
+"Follow the presentation (%@)" = "跟隨簡報（%@）";
 "Follow the singer" = "跟隨歌手";
 "Follow the theme, so a theme change restyles it, or give this box its own font and effects" = "跟隨主題，主題更改時會一併更新；或給這個文字框自己的字體和效果";
 "Follower" = "跟隨來源";
@@ -889,6 +904,7 @@
 "Following " = "跟隨 ";
 "Following ProPresenter at %@:%@" = "正在跟隨 ProPresenter：%@:%@";
 "Follows the main media" = "跟隨主媒體";
+"Follows the presentation: %@" = "跟隨簡報：%@";
 "Font" = "字體";
 "Font and effects come from the theme. Choose Its own to change them for this box only. The build has its own card, marked Build." = "字體和效果來自主題。選擇「自訂」可只更改這個文字框。動畫有自己的卡片，標示為「動畫」。";
 "Font and size" = "字體與大小";
@@ -965,6 +981,7 @@
 "HTTP request" = "HTTP 請求";
 "Hard drop" = "銳利陰影";
 "Hardware" = "硬體";
+"Has its own layout: %@" = "自己的版面：%@";
 "Header" = "標題";
 "Header color" = "標題顏色";
 "Heard recently" = "最近聽到";
@@ -1093,6 +1110,12 @@
 "Kind" = "種類";
 "LAST COMMAND" = "上一個指令";
 "LAYOUT" = "版面";
+"Layout %@" = "版面 %@";
+"Layout for the whole presentation" = "整份簡報的版面";
+"Layout for this slide" = "這張投影片的版面";
+"Layout name" = "版面名稱";
+"Layout: %@" = "版面：%@";
+"Layouts (%@)" = "版面（%@）";
 "Leave out titles and references without a box" = "沒有對應文字框的標題和出處不顯示";
 "Line %@ can't be read." = "無法讀取第 %@ 行。";
 "Line %@ is out of order." = "第 %@ 行的卷、章、節順序不對。";
@@ -1226,8 +1249,10 @@
 "Macros: the buttons Show mode runs, as steps in order" = "巨集：現場模式執行的按鈕，由依序排列的步驟組成";
 "Made %@ from its audio: %@ words heard, %@ lines, %@ groups" = "已從音訊製作 %@：聽到 %@ 個字、%@ 行、%@ 個群組";
 "Main" = "主輸出";
+"Main layout" = "主要版面";
 "Main media layer" = "主媒體圖層";
 "Main text" = "主要文字";
+"Main {layout}" = "主要";
 "Main {text box}" = "主要";
 "Make a Personal Access Token at api.planningcenteronline.com/oauth/applications, then paste its Application ID and Secret here. They stay in this Mac's keychain." = "請到 api.planningcenteronline.com/oauth/applications 建立 Personal Access Token，再把 Application ID 和 Secret 貼到這裡。它們只會保存在這台 Mac 的鑰匙圈。";
 "Make a Stream screen" = "建立直播螢幕";
@@ -1424,6 +1449,8 @@
 "No service" = "沒有聚會";
 "No service type called %@. There are: %@." = "沒有名為 %@ 的聚會類型。現有：%@。";
 "No service yet. Make one under Service on the left." = "尚無聚會。請在左側「聚會」下建立。";
+"No slides selected" = "尚未選取投影片";
+"No slides use it." = "沒有投影片使用它。";
 "No sound" = "沒有聲音";
 "No steps yet. Add what this button should do, in order." = "尚無步驟。請依序加入這個按鈕要做的事。";
 "No stream screen" = "沒有直播螢幕";
@@ -1525,6 +1552,7 @@
 "One language" = "單一語言";
 "Only %@ words were heard in %@'s audio, too few to make its slides. A recording of the song, or a lead vocal stem, works best." = "在 %2$@ 的音訊中只聽到 %1$@ 個字，不足以製作投影片。使用這首歌的錄音或主唱分軌效果最好。";
 "Only apps on this Mac can control it." = "只有這台 Mac 上的 App 能控制。";
+"Only in this layout" = "只改這個版面";
 "Only in this theme" = "只改這個主題";
 "Only its Show mode button, or a person running it here." = "只有現場模式的按鈕，或有人在這裡執行。";
 "Only text with this name" = "只顯示同名文字";
@@ -1760,6 +1788,7 @@
 "Remote password" = "遙控密碼";
 "Remove" = "移除";
 "Remove %@" = "移除%@";
+"Remove %@ from this layout. The words stay on the slides." = "從這個版面移除「%@」。投影片上的文字會保留。";
 "Remove %@ from this theme. The words stay on the slides." = "從這個主題移除「%@」。投影片上的文字會保留。";
 "Remove %lld" = "移除 %lld 個";
 "Remove %lld service%@ whose setlist was deleted in Churchfront Tracks?" = "要移除 %1$lld 場在 Churchfront Tracks 中已刪除歌單的聚會嗎？";
@@ -1892,6 +1921,8 @@
 "Select All" = "全選";
 "Select all" = "全選";
 "Select audio playlist" = "選擇音訊播放清單";
+"Select every slide in %@. Command-click adds them to what is selected." = "選取「%@」的所有投影片。按住 Command 點選可加選。";
+"Select group" = "選取整組";
 "Select macro collection" = "選擇巨集收藏集";
 "Select none" = "取消全選";
 "Select overlay collection" = "選擇疊加收藏集";
@@ -1990,6 +2021,7 @@
 "Show: words %@, media %@" = "節目：文字 %@，媒體 %@";
 "Showing now. Click to clear it." = "正在顯示。按一下清除。";
 "Showing now. Click to take this overlay off the screens" = "正在顯示。按一下將這個疊加從螢幕移除";
+"Shown with this slide's words." = "以這張投影片的文字預覽。";
 "Shows" = "顯示";
 "Shows both translations on the same slides, verse by verse" = "在同一張投影片上逐節顯示兩種譯本";
 "Shows the same song and slide ProPresenter has up" = "顯示 ProPresenter 目前播出的同一首歌和投影片";
@@ -2014,8 +2046,12 @@
 "Slide" = "投影片";
 "Slide %@" = "投影片 %@";
 "Slide %@: %@" = "投影片 %@：%@";
+"Slide %lld, %@" = "投影片 %lld，%@";
 "Slide %lld, %@: %@. Drag to move it." = "投影片 %lld，%@：%@。拖曳即可移動。";
 "Slide in" = "滑入";
+"Slide layout: %@" = "投影片版面：%@";
+"Slide layouts" = "投影片版面";
+"Slide layouts…" = "多張投影片的版面…";
 "Slide left" = "向左滑";
 "Slide notes" = "投影片備註";
 "Slide over" = "滑動覆蓋";
@@ -2035,6 +2071,7 @@
 "Slides in from the left" = "從左側滑入";
 "Slides in from the right" = "從右側滑入";
 "Slides move on by themselves" = "投影片自動換頁";
+"Slides with a layout of their own keep it." = "有自己版面的投影片不受影響。";
 "Smaller" = "縮小";
 "Smaller slides" = "縮小投影片";
 "Snap" = "貼齊";
@@ -2213,10 +2250,12 @@
 "The icon on its button in Show mode" = "現場模式中按鈕上的圖示";
 "The input recorded and streamed with the program (changes take effect on the next start)" = "與主輸出一起錄製和直播的輸入（變更在下次開始時生效）";
 "The last upgrade of your library was interrupted, so the library was put back from the backup made just before it (%@). If you worked on it since then, that work is in the backup %@." = "資料庫上次的升級被中斷，因此已從升級前的備份（%@）還原。如果之後你又做了修改，那些內容在備份 %@ 中。";
+"The layout every slide uses unless it has its own" = "所有投影片使用的版面，除非投影片有自己的版面";
 "The lead vocal moves lyric slides" = "主唱帶動歌詞投影片";
 "The library is open without saving." = "資料庫以不儲存的方式開啟。";
 "The library is version %@ and this copy of the app knows up to version %@. Update Churchfront Screens to work on it. You can open it here without saving: some things may be missing, and nothing you change is kept." = "資料庫是版本 %@，而這份 App 最高只認得版本 %@。請更新 Churchfront Screens 再繼續使用。你可以在這裡不儲存地開啟：有些內容可能會缺少，你做的變更也不會保留。";
 "The library was opened without saving, so changes made since aren't kept." = "資料庫以不儲存的方式開啟，因此之後的變更不會保留。";
+"The main layout stays: slides without another use it" = "主要版面不能刪除：沒有指定版面的投影片會使用它";
 "The main media layer" = "主媒體圖層";
 "The media and audio both start when this slide goes live. Audio keeps playing through later slides until it ends, is cleared, or another slide fires audio." = "這張投影片播出時，媒體和音訊會同時開始。音訊會在之後的投影片繼續播放，直到播完、被清除，或其他投影片觸發音訊。";
 "The meter moves while live or recording." = "直播或錄影時，音量表會跳動。";
@@ -2286,13 +2325,16 @@
 "This presentation has no slides." = "這份簡報沒有投影片。";
 "This presentation was removed." = "這份簡報已移除。";
 "This slide" = "這張投影片";
+"This slide follows the presentation's layout. Click to give it another." = "這張投影片跟隨簡報的版面。按一下可改用其他版面。";
 "This slide has a build" = "這張投影片有動畫";
+"This slide has its own layout. Click to change it." = "這張投影片有自己的版面。按一下可更改。";
 "This slide has more text boxes; the editor (Edit, or double-click) has them all." = "這張投影片還有其他文字框；在編輯器（按「編輯」或按兩下）中可看到全部。";
 "This slide has no chords." = "這張投影片沒有和弦。";
 "This slide: %@" = "這張投影片：%@";
 "This song isn't in the library, so no slides will follow it." = "這首歌不在資料庫中，因此不會有投影片跟隨。";
 "This song was removed." = "這首歌已移除。";
 "This theme already has a box called %@." = "這個主題已經有名為「%@」的文字框。";
+"This theme already has a layout called %@." = "這個主題已經有名為「%@」的版面。";
 "This version of the app stores the library a little differently, and it copies your library first. That copy failed: %@ Nothing was changed. Check for free space and that the library's Backups folder can be written to, then open it again. You can open it without saving; nothing you change is kept." = "這個版本的 App 儲存資料庫的方式略有不同，因此會先拷貝你的資料庫。但拷貝失敗了：%@ 沒有任何變更。請檢查可用空間，並確認資料庫的 Backups 檔案夾可以寫入，再重新開啟。你可以選擇不儲存地開啟；你做的變更都不會保留。";
 "Thumbnails" = "縮圖";
 "Time" = "時間";
@@ -2394,6 +2436,7 @@
 "Used by" = "用於";
 "Used by " = "用於 ";
 "Uses the %@ theme's build. %@" = "使用「%@」主題的動畫。%@";
+"Uses the presentation's layout, and changes when that does" = "使用簡報的版面，簡報更改時會一起改變";
 "Usually the console's stream mix, over Dante or USB. The same choice is on Setup, Audio." = "通常是混音台的直播混音，經由 Dante 或 USB。「設備」>「音訊」也有相同選項。";
 "VIDEO" = "影片";
 "VIDEO OUTPUTS" = "影像輸出";

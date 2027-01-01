@@ -292,7 +292,7 @@ struct SlideGrid: View {
     private func cells(_ p: Presentation, _ slides: [PlaySlide], _ times: [Int: Double]) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: ui.thumbSize), spacing: 14)], spacing: 16) {
             ForEach(slides) { ps in
-                SlideThumb(ps: ps, theme: store.theme(for: p),
+                SlideThumb(ps: ps, theme: store.theme(for: p, slide: ps.slide),
                            isLive: isLive(p, ps), isAnnouncement: p.kind == .announcement,
                            isNext: false /* only the live slide is highlighted */, cueTime: times[ps.index], presentationID: p.id,
                            isSelected: ui.selectedSlideID == ps.slide.id, takesCommands: false)
@@ -319,6 +319,7 @@ struct SlideGrid: View {
                         Button("New slide after…") { if ui.allows(.editSlides) { ui.newSlideAfter = NewSlideRequest(presentationID: p.id, after: ps.slide.id) } }
                         Divider()
                         Button(ps.slide.enabled ? "Disable slide" : "Enable slide") { if ui.allows(.editSlides) { toggleEnabled(p, ps) } }
+                        SlideLayoutMenu(slide: ps.slide, presentation: p)
                         Button("Edit") { edit(p) }
                         Button("Delete slide", role: .destructive) { if ui.allows(.editSlides) { confirmDelete = ps } }
                         if let m = ps.slide.media {
@@ -596,10 +597,10 @@ struct SlideGrid: View {
             .labelsHidden().fixedSize().help("Arrangement")
         }
         ThemePicker(presentation: p) { v in
-            guard ui.allows(.editSlides), var c = store.presentation(p.id) else { return }
-            c.themeID = v; store.update(c)
+            LayoutEdits.setTheme(v, of: p.id)
         }
         .fixedSize()
+        PresentationLayoutButton(presentation: p)
         chordsMenu(p)
     }
 }
