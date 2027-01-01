@@ -1292,7 +1292,7 @@
       "name" : "praisecharts"
     },
     {
-      "description" : "Read anything in the library exactly as it is stored, as JSON. Without id: that kind's list (id and name) and what its fields mean. With id: the whole thing, every field. Read before set_object, and use it as the shape for new ones. Kinds: presentation, playlist, theme, look, screen, stage_layout, prop, lower_third, message, timer, macro, mapping, audio_playlist, canvas, macro_collection, prop_collection, media, media_collection, media_folder, playlist_folder, setting. Settings (kind setting, id its key): control, logo, slideTransition, mediaTransition, typeThemes, showProfile, actionColors, mix, softLoops, serviceTimes.",
+      "description" : "Read anything in the library exactly as it is stored, as JSON. Without id: that kind's list (id and name) and what its fields mean. With id: the whole thing, every field. Read before set_object, and use it as the shape for new ones. Kinds: presentation, playlist, theme, look, screen, stage_layout, prop, lower_third, message, timer, macro, mapping, audio_playlist, canvas, macro_collection, prop_collection, media, media_collection, media_folder, playlist_folder, library_folder, setting. Settings (kind setting, id its key): control, logo, slideTransition, mediaTransition, typeThemes, showProfile, actionColors, mix, softLoops, serviceTimes.",
       "inputSchema" : {
         "properties" : {
           "id" : {
@@ -1321,6 +1321,7 @@
               "media_collection",
               "media_folder",
               "playlist_folder",
+              "library_folder",
               "setting"
             ],
             "type" : "string"
@@ -1363,6 +1364,7 @@
               "media_collection",
               "media_folder",
               "playlist_folder",
+              "library_folder",
               "setting"
             ],
             "type" : "string"
@@ -1416,7 +1418,8 @@
               "media",
               "media_collection",
               "media_folder",
-              "playlist_folder"
+              "playlist_folder",
+              "library_folder"
             ],
             "type" : "string"
           }

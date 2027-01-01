@@ -63,6 +63,7 @@ struct Sidebar: View {
         .alert("Churchfront Screens", isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })) {
             Button("OK") { report = nil }
         } message: { Text(report ?? "") }
+        .libraryFolderPrompts()
         .confirmationDialog("Delete \(deletingPresentation?.name ?? tr("this presentation"))?",
                             isPresented: Binding(get: { deletingPresentation != nil }, set: { if !$0 { deletingPresentation = nil } })) {
             Button("Delete", role: .destructive) {
@@ -156,8 +157,23 @@ struct Sidebar: View {
                         sectionHeader(tr("Playlists"), count: ui.search.isEmpty ? store.show.playlists.count : playlists.count, kind: nil)
                     }
                 }
+                // The Library's own folders (LibraryFolderViews.swift).
+                ForEach(store.libraryFolders) { f in
+                    let items = store.presentations(inFolder: f.id, of: filtered)
+                    if !items.isEmpty || ui.search.isEmpty {
+                        Section(isExpanded: expanded("folder." + f.id.uuidString)) {
+                            ForEach(items) { p in
+                                row(p).tag(Pick.presentation(p.id))
+                                    .draggable(p.id.uuidString)
+                            }
+                        } header: {
+                            LibraryFolderHeader(folder: f, count: ui.search.isEmpty ? store.presentations(inFolder: f.id, of: store.presentations).count : items.count)
+                        }
+                    }
+                }
+                let filed = store.filedPresentations
                 ForEach(PresentationKind.allCases, id: \.self) { kind in
-                    let items = filtered.filter { $0.kind == kind }
+                    let items = filtered.filter { $0.kind == kind && !filed.contains($0.id) }
                     if !items.isEmpty || ui.search.isEmpty {
                         Section(isExpanded: expanded(kind.rawValue)) {
                             ForEach(items) { p in
@@ -165,7 +181,8 @@ struct Sidebar: View {
                                     .draggable(p.id.uuidString)
                             }
                         } header: {
-                            sectionHeader(kind.plural, count: ui.search.isEmpty ? store.presentations.filter { $0.kind == kind }.count : items.count, kind: kind)
+                            sectionHeader(kind.plural, count: ui.search.isEmpty ? store.presentations.filter { $0.kind == kind && !filed.contains($0.id) }.count : items.count, kind: kind)
+                                .takesPresentations(as: kind)
                         }
                     }
                 }
@@ -213,9 +230,10 @@ struct Sidebar: View {
                     }
                     Divider()
                     Button("New playlist") { newPlaylist() }
+                    Button("New Folder…") { LibraryFolderPrompt.shared.askNew() }
                 } label: { Image(systemName: "plus") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help("New song, message, announcement, scripture, other or playlist")
+                .help("New song, message, announcement, scripture, other, playlist or folder")
                 Button { if ui.allows(.editLibrary) { ui.showImport = true } } label: { Image(systemName: "square.and.arrow.down") }
                     .help("Import ProPresenter, text, ChordPro or OpenLyrics files, pictures, PDFs and exported playlists")
                 Button { export(picks) } label: { Image(systemName: "square.and.arrow.up") }
@@ -341,10 +359,12 @@ struct Sidebar: View {
             }
         }
         typeMenu(p)
+        LibraryFolderMenu(ids: [p.id])
         Button("Duplicate") {
             guard ui.allows(.editLibrary) else { return }
             var c = p; c.id = UUID(); c.name += " copy"
             store.update(c)
+            if let f = store.libraryFolder(of: p.id) { store.file([c.id], inFolder: f.id) }     // beside the original
         }
         Button("Export…") { export([.presentation(p.id)]) }
         Divider()
@@ -394,6 +414,7 @@ struct Sidebar: View {
                         }
                     }
                 }
+                LibraryFolderMenu(ids: ps.map(\.id))
             }
             if !pls.isEmpty {
                 Button("Duplicate \(count(pls.count, "playlist"))") { duplicate(pls) }
