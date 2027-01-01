@@ -70,6 +70,11 @@ struct SlideFacts: Codable, Hashable {
     func fill(_ slide: Slide) -> Slide {
         var s = slide
         s.facts = self
+        if s.elements.contains(where: { $0.kind == .text && Self.removed(from: $0.text) != $0.text }) {
+            // The marks between two numbers go with them.
+            for i in s.elements.indices where s.elements[i].kind == .text && !s.elements[i].text.isEmpty
+                && !Self.removed(from: s.elements[i].text).contains(where: { $0.isLetter || $0.isNumber }) { s.elements[i].fillsIn = true }
+        }
         for i in s.elements.indices where s.elements[i].kind == .text && s.elements[i].text.contains("{") {
             let e = s.elements[i], text = fill(e.text)
             guard text != e.text else { continue }
@@ -114,6 +119,24 @@ extension Playlist {
 extension Slide {
     /// The words people sing or say, without the ones filled in.
     var spokenText: String { SlideFacts.removed(from: plainText) }
+
+    /// The text box whose words are edited as the slide's: the first that holds more than words filled in, such as the
+    /// song's name above them. An empty one comes before those too.
+    var wordsIndex: Int? {
+        let texts = elements.indices.filter { elements[$0].kind == .text }
+        return texts.first { SlideFacts.removed(from: elements[$0].text).contains { $0.isLetter || $0.isNumber } }
+            ?? texts.first { elements[$0].text.allSatisfy(\.isWhitespace) } ?? texts.first
+    }
+
+    /// Without the texts that only say where the slide is, such as the song's name over every verse, for a lower third or
+    /// the stage, where they would run into the words. `keeping` is for those asked for by name. A slide with nothing else keeps them.
+    func withoutFillIns(keeping: (SlideElement) -> Bool = { _ in false }) -> Slide {
+        func has(_ e: SlideElement) -> Bool { e.kind == .text && !e.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard elements.contains(where: { $0.fillsIn == true }), elements.contains(where: { has($0) && $0.fillsIn != true }) else { return self }
+        var s = self
+        s.elements.removeAll { $0.fillsIn == true && !keeping($0) }
+        return s
+    }
 }
 
 extension Store {

@@ -113,6 +113,10 @@ extension Slide {
     /// style of its own. `replacing` is for a screen whose look puts its theme over the presentation's: only the words
     /// are kept, as `flattened` does. `hidden` is the names of what isn't shown. Laying the result out again changes nothing.
     func laidOut(in theme: Theme, replacing: Bool = false, names: () -> TextBoxNames) -> (slide: Slide, hidden: [String]) {
+        if replacing {
+            let words = withoutFillIns { theme.slot($0.name) != nil && !TextBoxNames.key($0.name).isEmpty }
+            if words.elements.count < elements.count { return words.laidOut(in: theme, replacing: true, names: names) }
+        }
         let strict = theme.showsOnlyNamed
         guard strict || !theme.boxes.isEmpty || elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else {
             return (replacing ? flattened : self, [])

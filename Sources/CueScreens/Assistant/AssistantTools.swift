@@ -540,7 +540,7 @@ enum AssistantTools {
                     return slide
                 }
                 var slide = prior.slides[i]
-                if let t = slide.elements.firstIndex(where: { $0.kind == .text }) {
+                if let t = slide.wordsIndex {
                     if slide.elements[t].text != words {
                         if words.isEmpty, slide.elements[t].box == .safe, slide.elements[t].style == nil {
                             slide.elements.remove(at: t)

@@ -13,8 +13,8 @@ import Foundation
 ///                    (22 a slide number {1 is absent for this slide's, 2 for how many there are}, 24 the presentation's name)
 ///     Graphics       2 name, 3 bounds, 9 fill {1 color, 2 gradient, 3 media, 4 on, 5 effect}, 13 text
 ///     Text           3 attributes, 4 shadow {2 angle, 3 offset, 4 blur, 5 color, 6 opacity, 7 on}, 6 vertical alignment
-///     Attributes     1 font, 3 color, 6 paragraph {1 alignment (0 left, 1 right, 2 center), 5 line height}, 7 letter
-///                    spacing, 11 outline in percent of the size (negative keeps the letters filled), 12 its color
+///     Attributes     1 font, 3 color, 6 paragraph {1 alignment (0 left, 1 right, 2 center), 5 line height, 8 points
+///                    between lines}, 7 letter spacing, 11 outline in percent of the size (negative keeps the letters filled), 12 its color
 enum ProPresenterThemes {
     /// One theme as it would come in, its media still where ProPresenter keeps it.
     struct Found: Identifiable {
@@ -166,13 +166,14 @@ enum ProPresenterThemes {
         case 2: st.vAlign = .bottom
         default: st.vAlign = .middle
         }
-        // Line height there is a multiple of the line, here it is points added to it.
-        st.lineSpacing = (((ProPresenterImport.positive(a?.message(6)?.double(5)) ?? 1) - 1) * points * 1.2 * scale).rounded()
+        // Line height there is a multiple of the line, with points added to it or not; here it is points added.
+        let multiple = ProPresenterImport.positive(a?.message(6)?.double(5)) ?? 1
+        st.lineSpacing = (((multiple - 1) * points * 1.2 + (a?.message(6)?.double(8) ?? 0)) * scale).rounded()
         st.tracking = (a?.double(7) ?? 0) * scale
         let outline = abs(a?.double(11) ?? 0)
         if outline > 0 {
-            st.outline = outline * st.size / 100
             st.outlineColor = a?.message(12).flatMap(ProPresenterImport.color(from:)) ?? .black
+            st.outline = Self.outline(outline, of: st)
         }
         if let s = t.message(4), s.bool(7) == true {
             let angle = (s.double(2) ?? 315) * .pi / 180, offset = (s.double(3) ?? 0) * scale
@@ -184,6 +185,12 @@ enum ProPresenterThemes {
             st.shadow = true; st.shadowStyle = shadow
         }
         return st
+    }
+
+    /// An outline there is drawn along the letter's edge, half of it inside; here all of it is outside. It is as wide as it
+    /// was where it can be seen, and in the letters' own color it makes them only as heavy as they were.
+    static func outline(_ percent: Double, of st: TextStyle) -> Double {
+        percent * st.size / 100 * (st.outlineColor == st.color ? 0.5 : 1)
     }
 
     /// The fonts a theme uses that this Mac doesn't have.
@@ -255,8 +262,7 @@ struct WorkspaceMedia {
     /// `url` is ProPresenter's: 1 the whole path, 4 {2 the path inside the workspace}.
     func find(_ url: PBMessage?, assets: URL? = nil) -> MediaRef? {
         guard let url else { return nil }
-        let whole = url.string(1).map(Self.plain), inside = url.message(4)?.string(2).map(Self.plain)
-        let names = [whole, inside].compactMap { $0?.split(separator: "/").last.map(String.init) }
+        let whole = url.string(1).map(Self.plain), inside = url.message(4)?.string(2).map(Self.plain), names = Self.names(url)
         var tries: [URL] = []
         if let assets { tries += names.map { assets.appendingPathComponent($0) } }
         if let root, let inside { tries.append(root.appendingPathComponent(inside)) }
@@ -264,6 +270,11 @@ struct WorkspaceMedia {
         tries += names.compactMap { byName[Self.key($0)] }
         var dir: ObjCBool = false
         return tries.first { FileManager.default.fileExists(atPath: $0.path, isDirectory: &dir) && !dir.boolValue }.flatMap(MediaRef.from(url:))
+    }
+
+    /// What the file is called in each path to it, mostly the same.
+    static func names(_ url: PBMessage?) -> [String] {
+        [url?.string(1), url?.message(4)?.string(2)].compactMap { $0.map(plain)?.split(separator: "/").last.map(String.init) }
     }
 
     /// A path with forward slashes, from a file URL or a Windows path.
@@ -282,7 +293,13 @@ struct WorkspaceMedia {
         let fm = FileManager.default
         try fm.createDirectory(at: media, withIntermediateDirectories: true)
         var dest = media.appendingPathComponent(file.lastPathComponent), n = 2
+        func stamp(_ u: URL) -> [AnyHashable] {
+            let a = try? fm.attributesOfItem(atPath: u.path)
+            return [a?[.size] as? Int, a?[.modificationDate] as? Date]
+        }
         while fm.fileExists(atPath: dest.path) {
+            // A copy keeps its file's date, so large videos aren't read again to find out.
+            if stamp(dest) == stamp(file) { return dest }
             if fm.contentsEqual(atPath: dest.path, andPath: file.path) { return dest }
             dest = media.appendingPathComponent("\(file.deletingPathExtension().lastPathComponent) \(n).\(file.pathExtension)")
             n += 1

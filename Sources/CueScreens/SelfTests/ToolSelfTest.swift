@@ -447,6 +447,7 @@ enum ToolSelfTest {
             if let dir = ProcessInfo.processInfo.environment["CUESCREENS_TEXTTEST"] { out.append(["texttest": await TextSelfTest.run(URL(fileURLWithPath: dir))]) }
             if let dir = ProcessInfo.processInfo.environment["CUESCREENS_DESIGNTEST"] { out.append(["designtest": await DesignSelfTest.run(URL(fileURLWithPath: dir))]) }
             if let dir = ProcessInfo.processInfo.environment["CUESCREENS_LAYOUTSHOTS"] { out.append(["layoutshots": await ThemeLayoutsPictures.run(URL(fileURLWithPath: dir))]) }
+            if let dir = ProcessInfo.processInfo.environment["CUESCREENS_SONGIMPORTSHOTS"] { out.append(["songimport": await SongImportPictures.run(URL(fileURLWithPath: dir))]) }
             if let dir = ProcessInfo.processInfo.environment["CUESCREENS_THEMEIMPORTSHOTS"] { out.append(["themeimport": await ThemeImportPictures.run(URL(fileURLWithPath: dir))]) }
             if ProcessInfo.processInfo.environment["CUESCREENS_LIVEFOLLOWTEST"] != nil { out.append(["livefollow": await followTest()]) }
             if let dir = ProcessInfo.processInfo.environment["CUESCREENS_SNAPSHOT"] { await snapshot(URL(fileURLWithPath: dir)) }

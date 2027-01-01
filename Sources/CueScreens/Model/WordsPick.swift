@@ -11,12 +11,12 @@ extension Slide {
     /// nothing, and keep it. `hidden` is the names of what is left out.
     func words(_ picks: [String], main: Int?, fixed: Set<Int> = [], names: TextBoxNames) -> (words: [String], hidden: [String]) {
         typealias Text = (name: String, key: String, words: String)
-        let texts: [Text] = elements.filter { $0.kind == .text && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.map {
+        let keys = picks.map(TextBoxNames.key)
+        let texts: [Text] = withoutFillIns { let k = TextBoxNames.key($0.name); return !k.isEmpty && keys.contains(k) }.elements.filter { $0.kind == .text && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.map {
             // A name no theme has is only a label.
             let name = names.isLanguage($0.name) != nil ? $0.name : names.main
             return (name, TextBoxNames.key(name), $0.text)
         }
-        let keys = picks.map(TextBoxNames.key)
         var shown: [Set<String>] = keys.map { k in Set(k.isEmpty ? [] : texts.map(\.key).filter { $0 == k }) }
 
         if let main, picks.indices.contains(main), shown[main].isEmpty {
@@ -63,7 +63,7 @@ extension StageItem {
     /// The words of a slide in this item, and whether they are the ones its chords are written over. The layout's items
     /// for the same slide share its texts out as a theme's boxes do, the largest language having the main one's part.
     func words(of s: Slide, among items: [StageItem], names: () -> TextBoxNames) -> (text: String, chords: Bool) {
-        guard textBox != nil else { return (s.plainText, true) }
+        guard textBox != nil else { return (s.withoutFillIns().plainText, true) }
         let names = names()
         var group = items.filter { $0.kind == kind && $0.textBox != nil }
         if !group.contains(where: { $0.id == id }) { group.append(self) }

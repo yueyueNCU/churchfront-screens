@@ -116,7 +116,7 @@ struct SlidePanel: View {
 
     @ViewBuilder private func words(_ p: Presentation, _ ps: PlaySlide) -> some View {
         let sid = ps.slide.id
-        if let ei = ps.slide.elements.firstIndex(where: { $0.kind == .text }) {
+        if let ei = ps.slide.wordsIndex {
             VStack(alignment: .leading, spacing: 6) {
                 Caps(tr("Words"))
                 TextEditor(text: Binding(get: { store.presentation(p.id).flatMap { slide(sid, in: $0) }?.elements[safe: ei]?.text ?? "" },

@@ -121,7 +121,7 @@ struct ImportSheet: View {
                 .font(Brand.font(12)).foregroundStyle(Brand.dim)
             HStack {
                 Button("Choose files") { pick(folders: false) }
-                Button("Import a ProPresenter library") { pick(folders: true) }
+                SongImportButton()
                 Button("Bring over ProPresenter's playlists, timers and messages") {
                     working = true
                     Task { @MainActor in

@@ -204,6 +204,7 @@ struct SlideElement: Codable, Hashable, Identifiable {
     var sourceFillsText = false          // `source` fills the letters instead of the box behind them
     var keepsShape = false               // width and height change together
     var build: ElementBuild? = nil       // its build, apart from its font and look; nil in older libraries (`textStyle`)
+    var fillsIn: Bool? = nil             // only says where the slide is (SlideFacts.swift): set as it is filled in, never read from a file
 
     init(id: UUID = UUID(), kind: ElementKind = .text, text: String = "", box: Box = .safe, style: TextStyle? = nil,
          imagePath: String? = nil, fill: RGBA? = nil, cornerRadius: Double = 0, media: MediaRef? = nil) {
@@ -328,7 +329,7 @@ struct Slide: Codable, Hashable, Identifiable {
     /// lower thirds: custom layouts and sizes would not fit the bar.
     var flattened: Slide {
         var s = self
-        let words = elements.filter { $0.kind == .text && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let words = withoutFillIns().elements.filter { $0.kind == .text && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .map(\.text).joined(separator: "\n")
         s.elements = words.isEmpty ? [] : [SlideElement(text: words)]
         s.background = nil               // a lower third never covers the stream

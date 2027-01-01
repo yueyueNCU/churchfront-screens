@@ -12,6 +12,14 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   beside the time and timers. Renaming a song changes its title on every slide.
 - A theme's text box can show words of its own on slides that have nothing for it, such as {title} at the top of every song
   slide. A slide without other words stays blank. ProPresenter themes come in with their linked names and slide numbers.
+- Import a ProPresenter library, in the import window, brings presentations in as they look there: every text box with its
+  name, place, font, size, color, outline and shadow, pictures on slides, and a copy of each background in the library.
+  Linked names and slide numbers still fill themselves in. You say what each library holds (songs, scripture and so on),
+  since the files don't. Presentations already here are passed over, or updated and kept in their playlists. At the end it
+  lists files that weren't found, fonts this Mac doesn't have, and what isn't brought in, such as props and macros. Files
+  dropped on the window still follow the theme of their type.
+- A lower third, a stream theme and the stage leave out text that only fills itself in, such as the song's name over every
+  verse, unless they have a text box for it.
 - ProPresenter themes can be imported, from the import window, which shows every theme in the folder to pick from. Each
   comes in as one theme with all its layouts: their text boxes, fonts, sizes, colors, outlines, shadows, positions and
   backgrounds. Pictures are copied into the library, and found even if the themes were made on a Windows computer. What

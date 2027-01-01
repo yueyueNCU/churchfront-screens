@@ -6,11 +6,11 @@ import AppKit
 /// the main suite (BugfixSelfTest).
 @MainActor
 enum ThemeImportSelfTest {
-    // MARK: Writing a theme file
+    // MARK: Writing a theme file (SongImportSelfTest writes presentations with these)
 
-    private indirect enum PB { case int(Int), dbl(Double), flt(Float), str(String), raw(Data), msg([(Int, PB)]) }
+    indirect enum PB { case int(Int), dbl(Double), flt(Float), str(String), raw(Data), msg([(Int, PB)]) }
 
-    private static func bytes(_ m: [(Int, PB)]) -> Data {
+    static func bytes(_ m: [(Int, PB)]) -> Data {
         var d = Data()
         func varint(_ v: Int) { var v = UInt64(v); while v > 0x7f { d.append(UInt8(v & 0x7f) | 0x80); v >>= 7 }; d.append(UInt8(v)) }
         func block(_ n: Int, _ b: Data) { varint(n << 3 | 2); varint(b.count); d.append(b) }
@@ -27,8 +27,8 @@ enum ThemeImportSelfTest {
         return d
     }
 
-    private static func color(_ r: Float, _ g: Float, _ b: Float) -> PB { .msg([(1, .flt(r)), (2, .flt(g)), (3, .flt(b)), (4, .flt(1))]) }
-    private static func bounds(_ b: Box) -> PB { .msg([(1, .msg([(1, .dbl(b.x)), (2, .dbl(b.y))])), (2, .msg([(1, .dbl(b.w)), (2, .dbl(b.h))]))]) }
+    static func color(_ r: Float, _ g: Float, _ b: Float) -> PB { .msg([(1, .flt(r)), (2, .flt(g)), (3, .flt(b)), (4, .flt(1))]) }
+    static func bounds(_ b: Box) -> PB { .msg([(1, .msg([(1, .dbl(b.x)), (2, .dbl(b.y))])), (2, .msg([(1, .dbl(b.w)), (2, .dbl(b.h))]))]) }
 
     private static func text(_ name: String, _ box: Box, size: Double, attributes: [(Int, PB)] = [], shadow: Bool = false, vertical: Int = 1,
                              words: String = "", link: Int? = nil, total: Bool = false, filled: Bool = false) -> PB {
@@ -40,7 +40,7 @@ enum ThemeImportSelfTest {
         return .msg(e)
     }
 
-    private static func file(_ path: String, inside: String = "") -> PB { .msg([(1, .str(path)), (4, .msg([(1, .int(10)), (2, .str(inside))]))]) }
+    static func file(_ path: String, inside: String = "") -> PB { .msg([(1, .str(path)), (4, .msg([(1, .int(10)), (2, .str(inside))]))]) }
     private static func picture(_ f: PB?, _ box: Box) -> PB { .msg([(1, .msg([(3, bounds(box)), (9, .msg([(3, .msg(f.map { [(2, $0)] } ?? [])), (4, .int(1))]))])), (4, .int(1))]) }
 
     private static func slide(_ name: String, _ elements: [PB], size: (Double, Double) = (1920, 1080), background: PB? = nil, media: PB? = nil) -> (Int, PB) {

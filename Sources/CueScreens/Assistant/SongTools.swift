@@ -124,7 +124,7 @@ enum SongTools {
     // MARK: Slide fields
 
     static func setText(_ s: inout Slide, _ text: String) {
-        if let i = s.elements.firstIndex(where: { $0.kind == .text }) {
+        if let i = s.wordsIndex {
             s.elements[i].text = text
             s.elements[i].spans = nil
         } else if !text.isEmpty {
@@ -170,8 +170,8 @@ enum SongTools {
     static func fresh(like: Slide?) -> Slide {
         var s = Slide()
         s.layoutID = like?.layoutID
-        if let t = like?.elements.first(where: { $0.kind == .text }) {
-            var e = t
+        if let like, let i = like.wordsIndex {
+            var e = like.elements[i]
             e.id = UUID(); e.text = ""; e.spans = nil
             s.elements = [e]
         }

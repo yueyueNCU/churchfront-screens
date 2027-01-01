@@ -374,7 +374,7 @@ struct EditorView: View {
     static func asLyrics(_ p: Presentation) -> String {
         p.groups.map { g in
             "[\(g.name)]\n" + g.slides.map { s in
-                let words = s.elements.first(where: { $0.kind == .text })?.text ?? ""
+                let words = s.wordsIndex.map { s.elements[$0].text } ?? ""
                 return words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? blankMark : words
             }.joined(separator: "\n\n")
         }.joined(separator: "\n\n")
@@ -411,7 +411,7 @@ struct EditorView: View {
                     return words.isEmpty ? Slide(elements: []) : fresh
                 }
                 var s = o.slides[i]
-                if let t = s.elements.firstIndex(where: { $0.kind == .text }) {
+                if let t = s.wordsIndex {
                     if words.isEmpty, s.elements[t].box == .safe, s.elements[t].style == nil { s.elements.remove(at: t) }
                     else {
                         // Formatted words keep their looks across the edit.
