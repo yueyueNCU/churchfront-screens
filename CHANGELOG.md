@@ -6,6 +6,11 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Words that fill themselves in work in every text: messages, the message to the stage, slide notes, overlays and a new
+  stage layout item, Custom text, which can show a song's name or the slide's number. One Insert menu offers all of them,
+  also the date, the day and timers in a theme's text box. Renaming a text box reaches them too. A message that already
+  had a field with such a name, like {Title}, still asks for it, and its page can change that. An older app would turn
+  Custom text into a clock, so the library format is version 8.
 - Import a ProPresenter library can keep each of its libraries as a folder in the Library: tick Keep as a folder beside
   the type. Its presentations go in a folder with the same name, made if there isn't one, and importing again uses the
   same folder. The type is still chosen as before and still picks the theme. Presentations passed over, because one

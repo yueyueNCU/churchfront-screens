@@ -66,7 +66,8 @@ struct MessagesTool: View {
                                                      set: { values[m.id, default: [:]][tok] = $0 }))
                             .textFieldStyle(.roundedBorder)
                     }
-                    Text(m.render(values[m.id] ?? [:])).font(Brand.font(11)).foregroundStyle(Brand.dim)
+                    let words = m.render(values[m.id] ?? [:])
+                    Text(live.slide == nil ? words : live.filled(words, keeping: m.ownFields)).font(Brand.font(11)).foregroundStyle(Brand.dim)
                     HStack {
                         PillButton(title: showing ? tr("Update") : tr("Show"), active: showing) {
                             live.perform(.showMessage(m.id, values[m.id] ?? [:]))
@@ -741,6 +742,7 @@ struct StageTool: View {
                     .help("Show this message on the stage screens")
                 PillButton(title: tr("Hide")) { live.perform(.hideStageMessage) }
                     .help("Take the message off the stage screens")
+                TextLinksMenu(text: $text)
             }
             ForEach([tr("Wrap it up"), tr("Two minutes"), tr("Go to chorus"), tr("Stretch"), tr("Watch me")], id: \.self) { q in
                 Button(q) { text = q; live.perform(.stageMessage(q)) }.buttonStyle(.link).font(Brand.font(12))

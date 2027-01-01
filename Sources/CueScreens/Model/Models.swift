@@ -717,6 +717,7 @@ enum StageItemKind: String, Codable, CaseIterable {
     case currentSlide, nextSlide, currentText, nextText, notes, clock, timer
     case stageMessage, groupName, nextGroup, playlistItem, videoCountdown, playback
     case screen                          // another screen's output, for a multiview
+    case text                            // words of its own, with the same links as a slide's
     var title: String {
         switch self {
         case .currentSlide: tr("Current slide")
@@ -733,6 +734,7 @@ enum StageItemKind: String, Codable, CaseIterable {
         case .videoCountdown: tr("Video countdown")
         case .playback: tr("Playback (section and time)")
         case .screen: tr("Screen output")
+        case .text: tr("Custom text")
         }
     }
 }
@@ -769,6 +771,7 @@ struct StageItem: Codable, Hashable, Identifiable {
     var textBox: String? = nil           // current and next text: which of the slide's texts; nil all, "" the main one, or a text box's name
     var onlyNamed: Bool = false          // with a `textBox` name: shows nothing on a slide without that text, instead of another language
     var clockFormat: String? = nil       // e.g. "h:mm", "HH:mm:ss"; nil is "h:mm:ss"
+    var text: String? = nil              // for `.text`: its words, {title} and the like filled in as they are drawn
 
     init(id: UUID = UUID(), kind: StageItemKind, box: Box, size: Double = 60, color: RGBA = .white,
          timerID: UUID? = nil, showChords: Bool = true) {
@@ -808,6 +811,7 @@ struct StageItem: Codable, Hashable, Identifiable {
         textBox = try? c.decode(String.self, forKey: .textBox)
         onlyNamed = (try? c.decode(Bool.self, forKey: .onlyNamed)) ?? false
         clockFormat = try? c.decode(String.self, forKey: .clockFormat)
+        text = try? c.decode(String.self, forKey: .text)
     }
 }
 
@@ -845,6 +849,24 @@ struct MessageDef: Codable, Hashable, Identifiable {
     var style = TextStyle()
     var box = Box(x: 0, y: 960, w: 1920, h: 120)
     var fill = RGBA(r: 0, g: 0, b: 0, a: 0.75)
+    /// Fields that share a name with a link to the slide, such as {Title}, and are still typed by whoever shows it. Messages
+    /// from before the links worked here have theirs listed by the upgrade.
+    var typedFields: [String] = []
+
+    /// The names in a template that are links to the slide on screen (SlideFacts.swift), once each.
+    static func slideLinks(in template: String) -> [String] {
+        let s = template as NSString
+        return fieldPattern.matches(in: template, range: NSRange(location: 0, length: s.length)).map { s.substring(with: $0.range(at: 1)) }
+            .reduce(into: []) { if SlideFacts.isLink($1), !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// Names that are fields here although they are links elsewhere: those listed, and one given a start, {Title=Welcome}.
+    var ownFields: Set<String> {
+        let s = template as NSString
+        let started = MessageDef.fieldPattern.matches(in: template, range: NSRange(location: 0, length: s.length))
+            .map { s.substring(with: $0.range(at: 1)) }.filter { $0.contains("=") }.map { MessageDef.split($0).0 }
+        return Set(typedFields + started)
+    }
 
     /// The {tokens} in the template, in order, once each. A field can start filled in:
     /// {Message=Owner of a } puts "Owner of a " in the box for the operator to finish.
@@ -855,10 +877,11 @@ struct MessageDef: Codable, Hashable, Identifiable {
 
     private var fields: [(name: String, start: String)] {
         var out: [(name: String, start: String)] = []
-        let s = template as NSString
+        let s = template as NSString, own = ownFields
         for m in MessageDef.fieldPattern.matches(in: template, range: NSRange(location: 0, length: s.length)) {
             let (name, start) = MessageDef.split(s.substring(with: m.range(at: 1)))
-            // Live tokens ({time}, {timer:Name}) fill themselves; the operator types the rest.
+            // Live tokens ({time}, {timer:Name}) and links to the slide fill themselves; the operator types the rest.
+            if SlideFacts.isLink(name), !own.contains(name) { continue }
             if !out.contains(where: { $0.name == name }), !MessageDef.liveTokens.contains(where: { name.lowercased() == $0 || name.lowercased().hasPrefix("timer:") }) {
                 out.append((name, start))
             }

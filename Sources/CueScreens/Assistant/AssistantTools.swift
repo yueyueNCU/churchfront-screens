@@ -102,7 +102,7 @@ enum AssistantTools {
                  ["presentation": str, "playlist": str]),
             tool("create_macro", "A button that runs several commands in order. Each command uses the same words as the live tool; \"wait 2\" pauses two seconds.",
                  ["name": str, "commands": ["type": "array", "items": str], "color": str], ["name", "commands"]),
-            tool("create_message", "A message for the screens with {fields} filled in when shown, such as \"Parent of {Child}, please come to kids check in\". {Field=words} starts the field filled in, such as \"{Message=Owner of a }\" for a message the operator finishes.",
+            tool("create_message", "A message for the screens with {fields} filled in when shown, such as \"Parent of {Child}, please come to kids check in\". {Field=words} starts the field filled in, such as \"{Message=Owner of a }\" for a message the operator finishes. {title}, {slide}, {slides}, {playlist}, {header} and {next} are filled in from the slide on screen, and {time}, {date}, {video} and {timer:Name} keep themselves current, so don't use those names for fields.",
                  ["name": str, "template": str], ["name", "template"]),
             tool("create_timer", "A countdown, a countdown to a time of day, or an elapsed timer.",
                  ["name": str, "kind": ["type": "string", "enum": ["countdown", "countdownToTime", "elapsed", "toNextService"]],
@@ -362,7 +362,7 @@ enum AssistantTools {
                 return Outcome(text: "Saved with \(actions.count) steps.", summary: "Made macro \(m.name)")
             case "create_message":
                 var m = MessageDef(name: input["name"] as? String ?? "Message", template: input["template"] as? String ?? "")
-                if let old = store.show.messages.first(where: { $0.name == m.name }) { m.style = old.style; m.box = old.box; m.fill = old.fill }
+                if let old = store.show.messages.first(where: { $0.name == m.name }) { m.style = old.style; m.box = old.box; m.fill = old.fill; m.typedFields = old.typedFields }
                 store.editShow { s in Self.replaceByName(&s.messages, m) }
                 return Outcome(text: "Saved. Fields: \(m.tokens.joined(separator: ", "))", summary: "Made message \(m.name)")
             case "create_timer":
@@ -1053,7 +1053,7 @@ enum AssistantTools {
             d["music"] = a.name
             d["music_level_db"] = Int(max(AudioDeck.shared.levels.0, AudioDeck.shared.levels.1))
         }
-        if let m = live.message { d["message"] = m.text }
+        if let m = live.messageText { d["message"] = m }
         if let s = live.stageMessage { d["stage_message"] = s }
         if !live.props.isEmpty { d["props"] = Store.shared.show.props.filter { live.props.contains($0.id) }.map(\.name) }
         // Timers that are running or have run, in seconds as their readout shows them (left, or elapsed).

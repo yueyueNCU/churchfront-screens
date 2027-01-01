@@ -38,6 +38,7 @@ enum BugfixSelfTest {
             LibraryFoldersSelfTest.run(check)
             await StageDragSelfTest.run(check)
             SlideFactsSelfTest.run(check)
+            TextLinksSelfTest.run(check)
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)
             await usageTest1018(check)

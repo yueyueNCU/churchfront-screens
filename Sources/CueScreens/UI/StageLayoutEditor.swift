@@ -24,7 +24,7 @@ struct StageLayoutEditor: View {
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
-                canvas
+                canvas.environment(\.stageSample, true)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .frame(minWidth: 360, maxWidth: .infinity)
                 HStack(spacing: 8) {
@@ -215,6 +215,7 @@ struct StageLayoutEditor: View {
         var item = StageItem(kind: kind, box: Box(x: (canvasSize.width - w) / 2, y: (canvasSize.height - h) / 2, w: w, h: h),
                              size: size, timerID: kind == .timer ? store.show.timers.first?.id : nil)
         if kind == .screen { item.screenID = store.show.screens.first { $0.role == .audience }?.id }
+        if kind == .text { item.text = "{slide} / {slides}" }
         layout.items.append(item)
         selection = item.id
     }
@@ -227,6 +228,7 @@ struct StageLayoutEditor: View {
                 Picker("", selection: item.kind) {
                     ForEach(StageItemKind.allCases, id: \.self) { Text($0.title).tag($0) }
                 }.labelsHidden()
+                if item.wrappedValue.kind == .text { StageTextRow(text: item.text) }
                 if item.wrappedValue.kind == .timer {
                     Picker("Timer", selection: item.timerID) {
                         ForEach(store.show.timers) { Text($0.name).tag(Optional($0.id)) }

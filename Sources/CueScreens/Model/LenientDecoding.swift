@@ -180,7 +180,8 @@ extension MessageDef {
         let d = MessageDef(name: "Message", template: "")
         self.init(id: c.lenient(UUID.self, "id") ?? UUID(), name: c.lenient(String.self, "name") ?? d.name,
                   template: c.lenient(String.self, "template") ?? d.template, style: c.lenient(TextStyle.self, "style") ?? d.style,
-                  box: c.lenient(Box.self, "box") ?? d.box, fill: c.lenient(RGBA.self, "fill") ?? d.fill)
+                  box: c.lenient(Box.self, "box") ?? d.box, fill: c.lenient(RGBA.self, "fill") ?? d.fill,
+                  typedFields: c.lenient([String].self, "typedFields") ?? [])
     }
 }
 

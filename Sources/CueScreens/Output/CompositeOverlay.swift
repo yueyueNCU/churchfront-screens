@@ -57,7 +57,7 @@ struct CompositeOverlay: View {
             }
             if look.layers.contains(.messages), let msg = live.message,
                let def = store.show.messages.first(where: { $0.id == msg.id }) {
-                ElementView(element: SlideElement(text: msg.text, box: def.box, style: def.style, fill: def.fill),
+                ElementView(element: SlideElement(text: live.messageText ?? msg.text, box: def.box, style: def.style, fill: def.fill),
                             theme: store.defaultTheme, useThemeBox: false)
             }
         }
@@ -164,7 +164,7 @@ struct OverlaySnapshot: Equatable {
         }
         s.props = live.shownProps(look)
         if look.layers.contains(.messages), let msg = live.message, let def = store.show.messages.first(where: { $0.id == msg.id }) {
-            s.message = SlideElement(text: msg.text, box: def.box, style: def.style, fill: def.fill)
+            s.message = SlideElement(text: live.messageText ?? msg.text, box: def.box, style: def.style, fill: def.fill)
         }
         return s
     }
