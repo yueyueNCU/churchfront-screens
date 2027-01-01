@@ -3,6 +3,9 @@
 Thanks for helping. Churchfront Screens runs the screens in real church services, so changes are judged first by
 whether they are safe to run on a Sunday morning.
 
+This is KNC Screens, a fork changed for one church. Its pull requests go to this repository's `main`, and its own
+rules, on top of the ones below, are in [KNC.md](KNC.md) and at the end of [CLAUDE.md](CLAUDE.md).
+
 ## Getting set up
 
 You need Xcode 26 or the matching Command Line Tools (Swift 6.2, macOS 26 SDK) to build. The app itself runs on macOS 14 and
@@ -10,7 +13,7 @@ later; features that need macOS 26 (hearing the guide track, timing slides from 
 
 ```sh
 swift build                      # debug build, self-tests included
-Tools/make_app.sh debug          # makes "Release/Churchfront Screens.app"
+Tools/make_app.sh debug          # makes "Release/KNC Screens.app"
 ```
 
 Blackmagic DeckLink output needs Blackmagic's Desktop Video SDK headers, which can't be included here. See

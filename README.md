@@ -1,16 +1,28 @@
-# Churchfront Screens
+# KNC Screens
 
-[![Build](https://github.com/Churchfront/churchfront-screens/actions/workflows/build.yml/badge.svg)](https://github.com/Churchfront/churchfront-screens/actions/workflows/build.yml)
+[![Build](https://github.com/yueyueNCU/knc-screens/actions/workflows/build.yml/badge.svg)](https://github.com/yueyueNCU/knc-screens/actions/workflows/build.yml)
 
-A native Mac presentation app for churches: lyrics, scripture, sermon slides, media and announcements across every
-screen in the room, the stage and the stream. It can be set up and run by talking to it through Claude.
+KNC Screens is a fork of [Churchfront Screens](https://github.com/Churchfront/churchfront-screens), changed for one
+church: a Traditional Chinese interface, Chinese Bibles and lyrics, bilingual slides, and ProPresenter libraries and
+themes brought over as they look. It is not made, endorsed or supported by Churchfront LLC. What it changes, and how
+it keeps up with Churchfront's releases, is in [KNC.md](KNC.md), in Traditional Chinese.
 
-Made by [Churchfront](https://churchfront.com).
+這是從 Churchfront Screens fork 出來、為我們教會客製的版本。說明見 [KNC.md](KNC.md)。
+
+The rest of this page describes the app as Churchfront made it, with this fork's download, names and links.
+
+Churchfront Screens is a native Mac presentation app for churches: lyrics, scripture, sermon slides, media and
+announcements across every screen in the room, the stage and the stream. It can be set up and run by talking to it
+through Claude. It is made by [Churchfront](https://churchfront.com).
 
 ## Download
 
-The signed, notarized app is free with a Churchfront account: [churchfront.com/churchfront-screens](https://churchfront.com/churchfront-screens/).
-It runs on Macs with Apple silicon (M1 or later), macOS 14 or later. Building from source is below.
+KNC Screens is on this fork's [Releases](https://github.com/yueyueNCU/knc-screens/releases) page. It runs on Macs with
+Apple silicon (M1 or later), macOS 14 or later. It is not signed by Apple, so the first launch needs a click in System
+Settings; the release page says how. It keeps its library and settings apart from Churchfront Screens, so a Mac can
+have both. Building from source is below.
+
+Churchfront's own signed, notarized app is free with a Churchfront account: [churchfront.com/churchfront-screens](https://churchfront.com/churchfront-screens/).
 
 ## What it does
 
@@ -59,7 +71,7 @@ same Mac. It never talks to other computers.
 
 - **Claude desktop:** `Tools/make_mcpb.sh` builds `Connector/CueScreens.mcpb`. Open it to install the extension.
 - **Claude Code or another MCP client:** build it with `swift build -c release --product cuescreens-mcp` and add the
-  binary as a stdio server named `churchfront-screens`.
+  binary as a stdio server named `knc-screens`.
 
 Deleting, starting a stream, and anything that would make a macro or slide send to a new device or web address ask
 the operator in the app first.
@@ -94,11 +106,15 @@ The module and executable are still named `CueScreens`, the app's working name d
 
 ## Contributing and security
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately, as
-described in [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+This fork is changed for one church, and its pull requests go to this repository's `main`. The rules for changes are
+in [CONTRIBUTING.md](CONTRIBUTING.md), and this fork's own in [KNC.md](KNC.md). A problem that is also in Churchfront
+Screens is best reported to [Churchfront](https://github.com/Churchfront/churchfront-screens) as well. Please report
+security problems privately, as described in [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-Apache 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). ProPresenter is a registered trademark of Renewed Vision,
+Apache 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). KNC Screens is a modified version of Churchfront
+Screens; [CHANGELOG.md](CHANGELOG.md) lists the changes. "Churchfront" is a trademark of Churchfront LLC and is named
+here only to say where this work comes from. ProPresenter is a registered trademark of Renewed Vision,
 LLC; Churchfront Screens is an independent project and is not affiliated with Renewed Vision. Other product names
 are trademarks of their owners and are used only to describe compatibility.

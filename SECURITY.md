@@ -4,10 +4,13 @@ Churchfront Screens can be controlled over the network and by the Claude connect
 
 ## Reporting a vulnerability
 
-Please report privately, not in a public issue:
+This is KNC Screens, a fork of Churchfront Screens. Please report privately, not in a public issue:
 
-- Use GitHub's **Report a vulnerability** button on this repository's Security tab, or
-- email **hello@churchfront.com** with "Security" in the subject.
+- For KNC Screens, use GitHub's **Report a vulnerability** button on
+  [this fork's Security tab](https://github.com/yueyueNCU/knc-screens/security/advisories/new).
+- If the problem is also in Churchfront Screens, report it to Churchfront too, on
+  [their repository's Security tab](https://github.com/Churchfront/churchfront-screens/security/advisories/new) or by
+  email to **hello@churchfront.com** with "Security" in the subject.
 
 Include what you found, how to reproduce it and the version you tested. We will acknowledge your report, keep you
 informed while we fix it, and credit you in the release notes if you would like.
