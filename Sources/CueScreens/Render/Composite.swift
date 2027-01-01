@@ -64,14 +64,12 @@ struct ScreenComposite: View {
                     SlideCanvas(slide: s.slide, theme: s.theme, drawThemeBackground: shownMedia == nil, live: true)
                         .environment(\.buildStart, s.start)
                 }
-                if look.layers.contains(.props) {
-                    ForEach(store.show.props.filter { live.props.contains($0.id) }) { prop in
-                        ZStack(alignment: .topLeading) {
-                            ForEach(prop.elements) { e in ElementView(element: e, theme: store.defaultTheme, useThemeBox: false, live: true) }
-                        }
-                        .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
-                        .transition(.opacity)
+                ForEach(live.shownProps(look)) { prop in
+                    ZStack(alignment: .topLeading) {
+                        ForEach(prop.elements) { e in ElementView(element: e, theme: store.defaultTheme, useThemeBox: false, live: true) }
                     }
+                    .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
+                    .transition(.opacity)
                 }
                 if look.layers.contains(.messages), let msg = live.message,
                    let def = store.show.messages.first(where: { $0.id == msg.id }) {

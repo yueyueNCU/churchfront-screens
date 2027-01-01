@@ -125,7 +125,7 @@ struct CommandChip: View {
         switch a {
         case .startTimer, .stopTimer, .resetTimer: "timer"
         case .macro: "bolt.fill"
-        case .toggleProp: "square.on.square"
+        case .toggleProp, .showProp: "square.on.square"
         case .showMessage, .hideMessage: "text.bubble"
         case .stageMessage, .hideStageMessage: "person.wave.2"
         case .setLook: "rectangle.3.group"
@@ -155,6 +155,7 @@ extension Action {
         case .resetTimer(let id): return tr("Reset ") + (s.timers.first { $0.id == id }?.name ?? "timer")
         case .macro(let id): return s.macros.first { $0.id == id }?.name ?? tr("Macro")
         case .toggleProp(let id): return tr("Overlay ") + (s.props.first { $0.id == id }?.name ?? "")
+        case .showProp(let id): return tr("Show overlay \(s.props.first { $0.id == id }?.name ?? "")")
         case .showMessage(let id, _): return tr("Message ") + (s.messages.first { $0.id == id }?.name ?? "")
         case .setLook(let id): return tr("Look ") + (s.looks.first { $0.id == id }?.name ?? "")
         case .setStageLayout(let screen, let id):
@@ -322,7 +323,7 @@ extension Action {
         case .pauseMedia, .resumeMedia: .media
         case .playAudioPlaylist, .nextTrack, .stopAudio: .music
         case .startTimer, .stopTimer, .resetTimer: .timer
-        case .toggleProp, .showMessage, .hideMessage, .stageMessage, .hideStageMessage: .overlay
+        case .toggleProp, .showProp, .showMessage, .hideMessage, .stageMessage, .hideStageMessage: .overlay
         case .next, .previous, .nextItem, .previousItem, .triggerSlide, .triggerPlaylistItem, .triggerGroup, .wait: .navigate
         case .macro: .macro
         case .sendMIDI, .sendTCP, .sendUDP, .sendOSC, .sendRossTalk, .http: .control

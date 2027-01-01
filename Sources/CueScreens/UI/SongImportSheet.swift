@@ -129,6 +129,8 @@ struct SongImportSheet: View {
                 Text("To check").font(Signal.sans(12, .semibold)).padding(.top, 6)
                 ForEach(r.losses.keys.sorted(), id: \.self) { l in ImportNames(title: l.title, names: r.losses[l] ?? []) }
             }
+            if !r.props.isEmpty { ImportNames(title: tr("Props, now overlays"), names: r.props) }
+            if !r.unusedProps.isEmpty { ImportNames(title: tr("Props left out: none of these presentations shows them, or they are only a camera"), names: r.unusedProps) }
             if !r.skipped.isEmpty { ImportNames(title: tr("Passed over"), names: r.skipped) }
             if !r.added.isEmpty { ImportNames(title: tr("Added"), names: r.added) }
             if !r.updated.isEmpty { ImportNames(title: tr("Updated"), names: r.updated) }
@@ -140,6 +142,7 @@ struct SongImportSheet: View {
         HStack(spacing: 10) {
             if report == nil {
                 Toggle("Update presentations with the same name", isOn: $updating).toggleStyle(.checkbox).disabled(done != nil)
+                    .help("Their slides, and the overlays made from props, are made like the files again")
                     .help("Their slides become the file's, and changes made to them here are lost. Playlists keep them.")
             }
             Spacer()

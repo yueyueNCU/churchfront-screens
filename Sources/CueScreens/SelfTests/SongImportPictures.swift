@@ -5,7 +5,7 @@ import SwiftUI
 
 /// CUESCREENS_SONGIMPORTSHOTS=<dir> with CUESCREENS_SONGIMPORT_FROM=<workspace> and CUESCREENS_SONGIMPORT_KINDS=<library=type,…>
 /// (with CUESCREENS_TOOLTEST, on a throwaway library): brings those libraries in, draws the import window before and after,
-/// and the slides of every CUESCREENS_SONGIMPORT_EVERY-th presentation (20), to look at.
+/// the slides of every CUESCREENS_SONGIMPORT_EVERY-th presentation (20), and the screens along CUESCREENS_SONGIMPORT_WALK, to look at.
 @MainActor
 enum SongImportPictures {
     static func run(_ dir: URL) async -> [String: Any] {
@@ -47,6 +47,28 @@ enum SongImportPictures {
                 }
             }.padding(8).background(Color(white: 0.3)), NSSize(width: 1640, height: 474), wait: 1.2, to: "song-\(p.name).png")
         }
+        // The screens as the service would go: each of CUESCREENS_SONGIMPORT_WALK ("name:slide", from 1) in turn.
+        var walk: [String] = []
+        for (i, step) in (env["CUESCREENS_SONGIMPORT_WALK"] ?? "").split(separator: ",").map({ $0.split(separator: ":").map(String.init) }).enumerated() where step.count == 2 {
+            guard let p = store.presentations.first(where: { $0.name == step[0] }), let n = Int(step[1]) else { walk.append("no \(step[0])"); continue }
+            Live.shared.trigger(Live.Cue(presentationID: p.id, index: n - 1))
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            let up = store.show.props.filter { Live.shared.props.contains($0.id) }.map(\.name)
+            walk.append("\(step[0]):\(n) \(up) " + Live.shared.shownProps(ScreenLook(layers: [.props])).flatMap(\.elements).map(\.text).joined(separator: "|"))
+            await draw(HStack(spacing: 8) { ForEach(store.show.screens) { s in
+                if s.role == .stage { ScreenComposite(screenID: s.id).frame(width: 640, height: 360).clipped() } else {
+                    // What the outputs draw, over a still of the video, which doesn't draw in a picture.
+                    ZStack {
+                        Color.black
+                        if store.liveLook(for: s.id).layers.contains(.media) {
+                            CanvasFit { SlideCanvas(slide: { var b = Slide(elements: []); b.media = Live.shared.media; return b }(), theme: store.defaultTheme, showsSlideMedia: true) }
+                        }
+                        CanvasFit(background: .clear) { SnapshotOverlay(snapshot: .take(screenID: s.id)) }
+                    }.frame(width: 640, height: 360).clipped()
+                }
+            } }.padding(8).background(Color(white: 0.3)),
+                       NSSize(width: 1944, height: 376), wait: 1.5, to: "walk-\(i + 1)-\(step[0])-\(n).png")
+        }
         let slides = came.flatMap(\.groups).flatMap(\.slides), texts = slides.flatMap(\.elements).filter { $0.kind == .text }
         // Words that would be made smaller than they were, in spite of the room made for them.
         var smaller: [String] = []
@@ -55,7 +77,7 @@ enum SongImportPictures {
             let h = NSHostingController(rootView: StyledText(text: e.text, style: st, spans: e.spans)).sizeThatFits(in: NSSize(width: e.box.w, height: 20_000)).height
             if h > e.box.h + 1 { smaller.append("\(p.name): \(Int(h)) > \(Int(e.box.h))") }
         } }
-        return ["smaller": smaller.count, "smallerWhere": Array(smaller.prefix(12)), "seconds": seconds, "added": r.added.count, "skipped": r.skipped, "failed": r.failed, "fonts": r.fonts,
+        return ["smaller": smaller.count, "smallerWhere": Array(smaller.prefix(12)), "seconds": seconds, "added": r.added.count, "walk": walk, "props": r.props, "unusedProps": r.unusedProps, "skipped": r.skipped, "failed": r.failed, "fonts": r.fonts,
                 "losses": Dictionary(uniqueKeysWithValues: r.losses.map { ($0.key.title, $0.value.count) }),
                 "missing": r.losses.filter { if case .media = $0.key { true } else { false } }.map { "\($0.key.title): \($0.value.joined(separator: ", "))" },
                 "withBackground": came.filter { $0.ordered().contains { $0.slide.media != nil || $0.slide.elements.contains { $0.kind == .media } } }.count,

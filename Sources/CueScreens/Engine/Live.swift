@@ -241,19 +241,8 @@ final class Live {
             for s in store.show.screens where s.role == .stage && (screen == nil || s.id == screen) { stageLayouts[s.id] = layout }
         case .macro(let id):
             if let m = store.show.macros.first(where: { $0.id == id }) { lastMacroID = id; if m.moment { momentID = id }; run(m.actions) }
-        case .toggleProp(let id):
-            if props.contains(id) { props.remove(id) } else {
-                props.insert(id)
-                if let secs = store.show.props.first(where: { $0.id == id })?.autoClear, secs > 0 {
-                    let shown = Date()
-                    propShownAt[id] = shown
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: UInt64(secs * 1_000_000_000))
-                        // Only if it is still the same showing, not one put up again since.
-                        if self.propShownAt[id] == shown { self.props.remove(id) }
-                    }
-                }
-            }
+        case .toggleProp(let id): if props.contains(id) { props.remove(id) } else { show(prop: id) }
+        case .showProp(let id): show(prop: id)
         case .showMessage(let id, let values):
             if let def = store.show.messages.first(where: { $0.id == id }) {
                 message = LiveMessage(id: id, text: def.render(values))
@@ -300,6 +289,20 @@ final class Live {
             }
         case .sendMIDI, .sendTCP, .sendUDP, .sendOSC, .sendRossTalk, .http:
             Outbound.shared.send(action)
+        }
+    }
+
+    /// Puts an overlay up, or starts its time again when it is up.
+    private func show(prop id: UUID) {
+        guard let prop = store.show.props.first(where: { $0.id == id }) else { return }
+        props.insert(id)
+        guard let secs = prop.autoClear, secs > 0 else { return }
+        let shown = Date()
+        propShownAt[id] = shown
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(secs * 1_000_000_000))
+            // Only if it is still the same showing, not one put up again since.
+            if self.propShownAt[id] == shown { self.props.remove(id) }
         }
     }
 

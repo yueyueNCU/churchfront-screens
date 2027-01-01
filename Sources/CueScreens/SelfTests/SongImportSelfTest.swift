@@ -7,9 +7,9 @@ import AppKit
 @MainActor
 enum SongImportSelfTest {
     private typealias T = ThemeImportSelfTest
-    private typealias PB = ThemeImportSelfTest.PB
+    typealias PB = ThemeImportSelfTest.PB
 
-    private static func text(_ name: String, _ box: Box, _ rtf: String, size: Double = 100, link: (Int, [(Int, PB)])? = nil, fill: [(Int, PB)] = [],
+    static func text(_ name: String, _ box: Box, _ rtf: String, size: Double = 100, link: (Int, [(Int, PB)])? = nil, fill: [(Int, PB)] = [],
                              attributes: [(Int, PB)] = [], opacity: Double = 1, vertical: Int = 1, ink: PB? = nil) -> PB {
         let font: PB = .msg([(1, .str("Helvetica-Bold")), (2, .dbl(size)), (9, .str("Helvetica"))])
         let body = "{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica-Bold;\\f1\\fswiss Helvetica;}{\\colortbl;\\red255\\green255\\blue255;\\red210\\green105\\blue30;\\red0\\green0\\blue0;}\\qc\\f0\\fs\(Int(size * 2))\\cf1 \(rtf)}"
@@ -20,21 +20,21 @@ enum SongImportSelfTest {
         return .msg(e)
     }
 
-    private static func object(_ box: Box, _ fill: [(Int, PB)]) -> PB {
+    static func object(_ box: Box, _ fill: [(Int, PB)]) -> PB {
         .msg([(1, .msg([(3, T.bounds(box)), (5, .dbl(0.5)), (9, .msg(fill + [(4, .int(1))]))])), (4, .int(1))])
     }
 
     private static func media(_ path: String) -> (Int, PB) { (10, .msg([(6, .int(1)), (9, .int(2)), (20, .msg([(5, .msg([(2, T.file(path))]))]))])) }
-    private static func action(_ type: Int) -> (Int, PB) { (10, .msg([(6, .int(1)), (9, .int(type))])) }
+    static func action(_ type: Int) -> (Int, PB) { (10, .msg([(6, .int(1)), (9, .int(type))])) }
 
-    private static func cue(_ id: String, _ elements: [PB], background: PB? = nil, others: [(Int, PB)] = []) -> (Int, PB) {
+    static func cue(_ id: String, _ elements: [PB], background: PB? = nil, others: [(Int, PB)] = []) -> (Int, PB) {
         var base = elements.map { (1, $0) } + [(6, .msg([(1, .dbl(1920)), (2, .dbl(1080))]))]
         if let background { base += [(4, .int(1)), (5, background)] }
         return (13, .msg([(1, .msg([(1, .str(id))])), (12, .int(1)),
                           (10, .msg([(6, .int(1)), (9, .int(11)), (23, .msg([(2, .msg([(1, .msg(base))]))]))]))] + others))
     }
 
-    private static func song(_ cues: [(Int, PB)], ids: [String]) -> Data {
+    static func song(_ cues: [(Int, PB)], ids: [String]) -> Data {
         T.bytes([(2, .msg([(1, .str("song"))])), (3, .str("Untitled")),
                  (12, .msg([(1, .msg([(1, .msg([(1, .str("g"))])), (2, .str("Verse 1"))]))] + ids.map { (2, .msg([(1, .str($0))])) }))] + cues)
     }
@@ -104,7 +104,7 @@ enum SongImportSelfTest {
         let grown = s[2].elements.first { $0.text.hasPrefix("One") }
         check("songImport.roomForWords", (grown?.box.h ?? 0) > 300 && abs((grown.map { $0.box.y + $0.box.h } ?? 0) - 960) < 0.01 && grown?.box.x == small.x && grown?.box.w == small.w)
         check("songImport.neverTheThemesBox", s[3].elements.map(\.kind) == [.shape, .text] && s[3].elements[1].box != .safe && s[3].elements[0].fill == RGBA(r: 0.5, g: 0, b: 0))
-        check("songImport.saysWhatIsMissing", Set(r.losses.keys) == [.props, .macros, .gradient, .media("Lost.mp4")] && r.losses[.props] == ["Made Up"])
+        check("songImport.saysWhatIsMissing", Set(r.losses.keys) == [.prop(""), .macros, .gradient, .media("Lost.mp4")] && r.losses[.prop("")] == ["Made Up"])
 
         // On a screen the title is filled in; a lower third and the stage leave it out.
         let live = store.filledOrder(p)[0].slide

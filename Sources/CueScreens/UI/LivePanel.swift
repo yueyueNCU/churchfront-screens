@@ -98,7 +98,7 @@ struct PropsTool: View {
                     VStack(spacing: 4) {
                         CanvasFit(background: .black) {
                             ZStack(alignment: .topLeading) {
-                                ForEach(p.elements) { ElementView(element: $0, theme: store.defaultTheme, useThemeBox: false) }
+                                ForEach(live.preview(p).elements) { ElementView(element: $0, theme: store.defaultTheme, useThemeBox: false) }
                             }
                             .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
                         }
