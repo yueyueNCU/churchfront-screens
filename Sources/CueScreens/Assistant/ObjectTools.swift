@@ -29,6 +29,7 @@ enum ObjectTools {
         ("media_collection", "mediaCollections", "groups of media bin items (ids from media)"),
         ("media_folder", "mediaFolders", "folders on this Mac shown in the media and audio browser: path and name"),
         ("playlist_folder", "playlistFolders", "folders in the playlist bin: name and playlist ids in order"),
+        ("library_folder", "presentationFolders", "folders in the Library: name and presentation ids. A presentation is in one folder at most, and is listed there instead of under its kind; its kind still sets its theme and how it plays"),
     ]
     /// Single settings in show.json.
     nonisolated static let settings: [(key: String, what: String)] = [

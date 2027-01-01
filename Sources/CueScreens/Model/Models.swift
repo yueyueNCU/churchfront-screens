@@ -1252,6 +1252,7 @@ struct ShowConfig: Codable {
     var serviceTimes: [ServiceTime] = []          // when the church meets, for countdowns to the next service
     var actionColors: [String: RGBA] = [:]        // each kind of slide action's chip colour, by ActionCategory raw value; missing ones take the default
     var playlistFolders: [ItemCollection] = []    // folders of playlists (items are playlist ids, in order)
+    var presentationFolders: [ItemCollection] = []  // the Library's own folders (items are presentation ids; LibraryFolders.swift)
     var softLoops: [String] = []                  // video files that loop with a 2 s soft crossfade (`SoftLoop`)
 
     init() {}
@@ -1284,6 +1285,7 @@ struct ShowConfig: Codable {
         mediaFolders = c.decodeLossy([MediaFolder].self, forKey: .mediaFolders) ?? []
         serviceTimes = c.decodeLossy([ServiceTime].self, forKey: .serviceTimes) ?? []
         playlistFolders = c.decodeLossy([ItemCollection].self, forKey: .playlistFolders) ?? []
+        presentationFolders = c.decodeLossy([ItemCollection].self, forKey: .presentationFolders) ?? []
         actionColors = c.lenient([String: RGBA].self, .actionColors) ?? [:]
         softLoops = c.lenient([String].self, .softLoops) ?? []
         directorLinks = c.lenient([String: UUID].self, .directorLinks) ?? [:]

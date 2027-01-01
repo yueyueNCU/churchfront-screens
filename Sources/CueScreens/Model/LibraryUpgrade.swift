@@ -43,6 +43,8 @@ enum LibraryUpgrade {
         Step(what: "A presentation keeps a copy of the theme it is given.") { _ in },
         // And for a kind of action an older app doesn't know.
         Step(what: "An action can show an overlay that may be up already.") { _ in },
+        // And for the Library's own folders, which an older app would empty.
+        Step(what: "The Library can have folders of its own.") { _ in },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }

@@ -31,6 +31,7 @@ struct ChangeEntry: Identifiable {
         case "looks": "looks"
         case "themes", "typeThemes": "themes"
         case "playlists", "playlistFolders": tr("the service order")
+        case "presentationFolders": tr("Library folders")
         case "timers": "timers"
         case "messages": "messages"
         case "props", "propCollections": "overlays"

@@ -35,6 +35,7 @@ enum BugfixSelfTest {
             ThemeImportSelfTest.run(check)
             await SongImportSelfTest.run(check)
             await PropImportSelfTest.run(check)
+            LibraryFoldersSelfTest.run(check)
             SlideFactsSelfTest.run(check)
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)

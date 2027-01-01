@@ -6,6 +6,12 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Folders of your own in the Library, beside the sections for each type. Make one with + or from a presentation's
+  Folder menu, then drag songs and presentations onto it or pick it in the Folder menu. A presentation in a folder is
+  listed there instead of under its type, and its type still picks its theme and how it plays. The folder's + makes a
+  new presentation in it, and its ⋯ menu renames or deletes it; deleting a folder keeps what was in it. Dragging one onto
+  a type's heading takes it out of its folder as that type. Claude reads and changes folders too. An older app would
+  empty the folders when saving, so the library format is version 7.
 - Props come in with a ProPresenter library. The props its slides show, such as a song's name over every slide, become
   overlays with the same place, font, size and color, and go up and come down where they did, also when a macro did it.
   Bringing in more songs doesn't make them twice and keeps what you changed, unless you choose to update. A prop that only
