@@ -115,7 +115,9 @@ enum ProPresenterThemes {
                 texts.append(tb)
             }
         }
-        // The largest box takes the words; of two about as large, the one with the larger letters.
+        // The file doesn't say which box the words go in. The largest is taken to be it; of two about as large, the one with
+        // the larger letters. The import window shows which, to change (`Theme.takeAsMain`), as it asks which boxes hold
+        // another language.
         guard let widest = texts.map({ $0.box.w * $0.box.h }).max(),
               let main = texts.indices.filter({ texts[$0].box.w * texts[$0].box.h >= widest * 0.6 }).max(by: { texts[$0].style.size < texts[$1].style.size }) else { return nil }
 
@@ -125,7 +127,7 @@ enum ProPresenterThemes {
         for t in texts.indices.filter({ $0 != main }).map({ texts[$0] }) + numbers {
             let name = t.name.isEmpty ? (t.autoText == "{title}" ? "Title" : "Text") : t.name
             let free = l.slot(name) == nil ? name : (2...).lazy.map { "\(name) \($0)" }.first { l.slot($0) == nil }!
-            l.boxes.append(ThemeBox(name: free, isLanguage: t.autoText.isEmpty && namesLanguage(name), text: t.style, box: t.box, autoText: t.autoText))
+            l.boxes.append(ThemeBox(name: free, isLanguage: false, text: t.style, box: t.box, autoText: t.autoText))
         }
         for a in slide.messages(3) where a.int(9) == 2 {
             guard let m = a.at(20, 5, 2) else { continue }
@@ -134,14 +136,6 @@ enum ProPresenterThemes {
         l.media = picture
         if !lost.isEmpty { notes.append(tr("\(title): without \(lost.joined(separator: ", "))")) }
         return l
-    }
-
-    /// A box named for a language holds the same words in another one; 中文標題 is a title that says its language.
-    static func namesLanguage(_ name: String) -> Bool {
-        let k = TextBoxNames.key(name)
-        guard !["標題", "歌名", "曲名", "出處", "title", "reference", "name"].contains(where: k.contains) else { return false }
-        return ["中文", "英文", "台語", "國語", "華語", "粵語", "客語", "日文", "韓文", "羅馬", "漢字", "chinese", "english", "taiwanese", "mandarin",
-                "cantonese", "japanese", "korean", "spanish", "language"].contains(where: k.contains)
     }
 
     /// A text box's look. It comes from the box's own attributes, since an empty one has no text to read it from.
@@ -295,5 +289,43 @@ struct WorkspaceMedia {
         }
         try fm.copyItem(at: file, to: dest)
         return dest
+    }
+}
+
+// MARK: - What the file doesn't say
+
+extension Theme {
+    /// A layout's boxes that wait for a slide's words, apart from the main one.
+    var wordBoxes: [ThemeBox] { boxes.filter(\.autoText.isEmpty) }
+
+    /// The layouts with more than one place for a slide's words, where the operator has something to choose.
+    var layoutsToChoose: [Theme] { allLayouts.filter { !$0.wordBoxes.isEmpty } }
+
+    /// Another box becomes this layout's main one, and the main one takes its place in the list.
+    mutating func takeAsMain(_ box: UUID) {
+        guard let i = boxes.firstIndex(where: { $0.id == box }), boxes[i].autoText.isEmpty else { return }
+        let b = boxes[i]
+        var old = ThemeBox(id: b.id, name: boxName, isLanguage: false, text: text, box: textBox)
+        boxName = b.name; text = b.text; textBox = b.box
+        if old.name.isEmpty { old.name = (["Text"] + (2...99).map { "Text \($0)" }).first { n in n != boxName && slot(n).map { $0 == i + 1 } ?? true } ?? "Text" }
+        boxes[i] = old
+    }
+
+    /// Whether a box of that name holds another language, in every layout that has it.
+    mutating func setLanguage(_ on: Bool, named name: String) {
+        eachLayout { l in
+            for i in l.boxes.indices where l.boxes[i].autoText.isEmpty && TextBoxNames.key(l.boxes[i].name) == TextBoxNames.key(name) { l.boxes[i].isLanguage = on }
+        }
+    }
+
+    /// Chosen as they are in a theme here already, so bringing in a newer version of it asks nothing twice.
+    mutating func choose(as here: Theme) {
+        eachLayout { l in
+            guard let was = here.layout(named: l.layoutName.isEmpty ? l.name : l.layoutName) else { return }
+            if !was.boxName.isEmpty, let b = l.wordBoxes.first(where: { TextBoxNames.key($0.name) == TextBoxNames.key(was.boxName) }) { l.takeAsMain(b.id) }
+            for i in l.boxes.indices where l.boxes[i].autoText.isEmpty {
+                if let s = was.slot(l.boxes[i].name), s > 0 { l.boxes[i].isLanguage = was.boxes[s - 1].isLanguage }
+            }
+        }
     }
 }

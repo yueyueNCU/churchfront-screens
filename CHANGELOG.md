@@ -16,7 +16,9 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   comes in as one theme with all its layouts: their text boxes, fonts, sizes, colors, outlines, shadows, positions and
   backgrounds. Pictures are copied into the library, and found even if the themes were made on a Windows computer. What
   couldn't come in (a camera, a shape, a color behind a text box) and fonts this Mac doesn't have are listed
-  before importing. A theme can be replaced by a newer version of itself, and what uses it stays on its layouts.
+  before importing. Which text box takes the words, and which hold another language, isn't in ProPresenter's files: the
+  window shows its guess for the first, asks for the second, and remembers both for next time. A theme can be replaced by
+  a newer version of itself, and what uses it stays on its layouts.
 - Dark words on a clear background are shown on gray in theme and layout previews. They couldn't be seen.
 - A theme can have more than one layout, such as a title page, one language and two. A presentation has the layout its
   slides use, and a slide can use another, each with its own text boxes, style and background. A screen with a theme of its

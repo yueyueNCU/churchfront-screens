@@ -54,6 +54,7 @@
 "%@ (not connected)" = "%@（未連接）";
 "%@ (not in this library)" = "%@（不在這個資料庫中）";
 "%@ Click to change it." = "%@ 按一下即可更改。";
+"%@ is another language" = "「%@」是另一種語言";
 "%@ It may be a permission, a drive problem or a cloud file that hasn't downloaded. You can open it without saving, so nothing is written over; nothing you change is kept." = "%@ 可能是權限、磁碟問題，或雲端檔案尚未下載。你可以選擇不儲存地開啟，這樣不會覆寫任何內容；但你做的變更都不會保留。";
 "%@ You can open it without saving; nothing you change is kept." = "%@ 你可以選擇不儲存地開啟；你做的變更都不會保留。";
 "%@ and %@ are two versions of one presentation. The one changed last (%@) is used; the other file is left as it is in the Presentations folder." = "%1$@ 和 %2$@ 是同一份簡報的兩個版本。目前使用最後修改的那份（%3$@）；另一個檔案會原樣留在 Presentations 檔案夾。";
@@ -1768,6 +1769,7 @@
 "ProPresenter" = "ProPresenter";
 "ProPresenter 7 and 6 files and libraries, Keynote, plain text or SongSelect lyrics, ChordPro and OpenLyrics, or search PraiseCharts. Pictures become slides: drop a batch of images, a folder or zip of them (a Canva download), or a PDF, and they come in as one presentation in name order. Playlists exported from Churchfront Screens come in with their songs and media. Songs already in your library are skipped." = "支援 ProPresenter 7 和 6 的檔案與資料庫、Keynote、純文字或 SongSelect 歌詞、ChordPro 和 OpenLyrics，也可以搜尋 PraiseCharts。圖片會變成投影片：拖入一批圖片、圖片檔案夾或 zip（例如從 Canva 下載）或 PDF，就會依檔名順序匯入成一份簡報。從 Churchfront Screens 匯出的播放清單會連同歌曲和媒體一起匯入。資料庫中已有的歌曲會略過。";
 "ProPresenter didn't answer on port %@. Open ProPresenter and turn on Network in its settings." = "ProPresenter 在埠 %@ 沒有回應。請開啟 ProPresenter，並在設定中開啟 Network。";
+"ProPresenter doesn't say which text box is the main one, so check the picked one. Tick a box that holds the same words in another language, and leave titles and other text unticked." = "ProPresenter 的檔案沒有標明哪個是主要文字框，請確認這裡選的是否正確。內容相同但語言不同的文字框請打勾，標題和其他文字不用勾。";
 "ProPresenter isn't answering at %@" = "ProPresenter 在 %@ 沒有回應";
 "ProPresenter isn't answering on this Mac (its Settings, Network: Enable Network)" = "這台 Mac 上的 ProPresenter 沒有回應（請在它的 Settings > Network 開啟 Enable Network）";
 "ProPresenter keeps the room; Churchfront Screens shows the same song and slide on its own outputs (a stream, a stage display) when this library has the song. ProPresenter is only read, through its published network API, never changed." = "現場仍由 ProPresenter 負責；當這個資料庫有同一首歌時，Churchfront Screens 會在自己的輸出（直播、舞台螢幕）顯示相同的歌曲和投影片。只會透過 ProPresenter 公開的網路 API 讀取，絕不更改它。";
@@ -2234,6 +2236,8 @@
 "Text box" = "文字框";
 "Text box for %@" = "「%@」放進";
 "Text boxes" = "文字框";
+"Text boxes of %lld layouts" = "%lld 個版面的文字框";
+"Text boxes of 1 layout" = "1 個版面的文字框";
 "Text colour" = "文字顏色";
 "Text line" = "文字行";
 "Text shown" = "顯示的文字";
@@ -2548,6 +2552,7 @@
 "With playback: show the first words from the start of the track, or the blank intro until just before the singing. Automatic goes straight to words when the singing starts within 8 seconds." = "搭配播放：從音軌開始就顯示第一段歌詞，或在開唱前顯示空白前奏。「自動」會在 8 秒內就開唱時直接顯示歌詞。";
 "With the slide" = "隨投影片";
 "With the slide: it plays by itself. Each Next: every press of Next brings in the next piece before the slide moves on." = "「隨投影片」：自動播放。「每按一次下一個」：每按一次「下一個」帶出下一個部分，全部出現後才換投影片。";
+"Without a name" = "未命名";
 "Words" = "文字";
 "Words (lyrics, text)" = "文字（歌詞、內文）";
 "Words a slide" = "每張投影片字數";

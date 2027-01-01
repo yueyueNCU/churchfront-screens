@@ -100,7 +100,7 @@ enum ThemeImportSelfTest {
         check("themeImport.noBackground", words.background.a == 0 && words.media == nil)
         // A slide half the size is drawn at twice it.
         check("themeImport.scaled", all[1].text.size == 120 && all[1].background == RGBA(r: 1, g: 1, b: 1) && all[1].textBox.w == 3840 && all[1].boxes.map(\.name) == ["Text"])
-        check("themeImport.languages", all[2].boxName == "中文金句" && all[2].boxes.map(\.name) == ["英文金句", "中文標題"] && all[2].boxes.map(\.isLanguage) == [true, false])
+        check("themeImport.languagesAreAsked", all[2].boxName == "中文金句" && all[2].boxes.map(\.name) == ["英文金句", "中文標題"] && all[2].boxes.map(\.isLanguage) == [false, false])
         check("themeImport.pictureFromWindowsPath", all[2].media?.name == "Wood Floor.png" && all[2].media?.kind == .image)
         check("themeImport.pictureRenamedByCloud", all[3].media?.name == "Mother_s Hill.jpg")
         check("themeImport.alignment", all[3].text.hAlign == .trailing && all[3].text.vAlign == .top && all[1].text.hAlign == .leading)
@@ -115,6 +115,29 @@ enum ThemeImportSelfTest {
         var light = dark
         light.text.color = RGBA(r: 1, g: 1, b: 1)
         check("themeImport.darkWordsPreview", dark.needsLightPreview && !onWhite.needsLightPreview && !light.needsLightPreview)
+
+        // What the file doesn't say is chosen: which box is the main one, and which hold another language.
+        check("themeImport.choices", f.theme.layoutsToChoose.map(\.id) == [all[1].id, all[2].id] && words.wordBoxes.isEmpty)
+        var two = f.theme
+        let english = all[2].boxes[0]
+        two.eachLayout { if $0.id == all[2].id { $0.takeAsMain(english.id) } }
+        two.setLanguage(true, named: "中文金句")
+        let chosen = two.allLayouts[2]
+        check("themeImport.choices.main", chosen.boxName == "英文金句" && chosen.textBox == english.box && chosen.text == english.text
+              && chosen.boxes.map(\.name) == ["中文金句", "中文標題"] && chosen.boxes[0].box == all[2].textBox && chosen.boxes.map(\.isLanguage) == [true, false])
+        check("themeImport.choices.others", two.allLayouts[0] == all[0] && two.allLayouts[1] == all[1])
+        var back = chosen
+        back.takeAsMain(chosen.boxes[0].id)
+        check("themeImport.choices.back", back.boxName == all[2].boxName && back.textBox == all[2].textBox && back.boxes.map(\.name) == all[2].boxes.map(\.name))
+        var unnamed = all[1]
+        unnamed.takeAsMain(all[1].boxes[0].id)
+        check("themeImport.choices.noName", unnamed.boxName == "Text" && unnamed.boxes.map(\.name) == ["Text 2"] && unnamed.textBox == all[1].boxes[0].box)
+        var auto = words
+        auto.takeAsMain(words.boxes[0].id)
+        check("themeImport.choices.notAutoText", auto == words)
+        var newer = f.theme
+        newer.choose(as: two)
+        check("themeImport.choices.kept", newer.allLayouts[2].boxName == "英文金句" && newer.allLayouts[2].boxes.map(\.isLanguage) == [true, false] && newer.allLayouts[0] == all[0])
 
         // Bringing them in.
         let byEvent = store.undoManager.groupsByEvent
