@@ -81,7 +81,7 @@ Never read another app's private data or databases (inside its app bundle or san
 
 ### 發布可下載的版本
 
-- 推送版本標籤（例如 `v0.2.0-knc.2`）後，`.github/workflows/release.yml` 會建置 Intel 和 Apple 晶片通用的 App，放進草稿版本。下載檢查過再按發布。發布要使用者說了才做。
+- 推送版本標籤（例如 `v0.2.0-knc.2`）後，`.github/workflows/release.yml` 會建置 Apple 晶片專用的 App，放進草稿版本。下載檢查過再按發布。發布要使用者說了才做。
 - 先等 `main` 的 Build 成功再加標籤。不要用自己電腦做的 App 發布，裡面會有個人路徑。
 - 下載頁的安裝說明在 `.github/release-notes.md`。App 沒有 Apple 的開發者簽章，第一次要在系統設定裡允許。
 

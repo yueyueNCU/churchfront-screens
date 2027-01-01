@@ -13,17 +13,17 @@ permissions:
 
 jobs:
   release:
-    # The same SDK as the Build workflow. With Xcode the app is built for both Apple silicon and Intel.
+    # The same SDK as the Build workflow. The runner has Apple silicon, and the app is built for that only (FAST=1).
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Build the app
-        run: zsh Tools/make_app.sh release
+        run: FAST=1 zsh Tools/make_app.sh release
       - name: Check it
         run: |
           APP="Release/KNC Screens.app"
           codesign --verify --deep --strict "$APP"
-          lipo "$APP/Contents/MacOS/CueScreens" -verify_arch arm64 x86_64
+          lipo "$APP/Contents/MacOS/CueScreens" -verify_arch arm64
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = com.knc.screens
       - name: Zip it and make the draft
         env:
