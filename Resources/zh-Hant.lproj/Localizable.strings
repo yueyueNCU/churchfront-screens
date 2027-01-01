@@ -129,6 +129,7 @@
 "%@, look %@" = "%@，外觀 %@";
 "%@, slide %@" = "%@，投影片 %@";
 "%@, slide %@ goes up" = "播出 %@ 的投影片 %@";
+"%@, {next:%@}" = "%1$@，{next:%2$@}";
 "%@, {timer:%@}" = "%@, {timer:%@}";
 "%@. Drag onto another screen to reorder them, or right-click to move it." = "%@。拖曳到其他螢幕上可重新排序，或按右鍵移動。";
 "%@: %@ is already used by another screen." = "%@：%@ 已被其他螢幕使用。";
@@ -855,6 +856,7 @@
 "Extra light" = "特細";
 "F2 to F5" = "F2 到 F5";
 "FED BY" = "畫面來源";
+"Fills this box on every slide that has other words, such as the song's name at the top. Words in braces keep themselves current." = "只要投影片有其他文字，就會自動填入這個文字框，例如在上方顯示歌名。大括號裡的內容會自動更新。";
 "Fonts this Mac doesn't have: %@" = "這台 Mac 沒有的字體：%@";
 "For bringing in a newer version. Presentations that use the theme follow it." = "用來匯入較新的版本。使用這個主題的簡報會跟著更新。";
 "FORMAT" = "格式";
@@ -941,6 +943,7 @@
 "From the media bin" = "從媒體庫";
 "From the middle" = "從中間";
 "From the side" = "距側邊";
+"From this slide" = "來自這張投影片";
 "From verse" = "起始節";
 "Full" = "全畫面";
 "Full picture" = "完整畫面";
@@ -1237,6 +1240,7 @@
 "Lower thirds into a switcher: give the screen a look with only the slide and overlay layers and a lower third theme, then send it as fill and key. A card with a keyer (Fill + key) puts fill on its first connector and key on its second, frame locked. Without one, send the fill to one output and the key to the next. On an ATEM, use a luma key with Pre Multiplied on." = "將下方字幕送進切換器：為螢幕設定只有投影片和疊加圖層的外觀，並選用下方字幕主題，再以填色與去背輸出。內建去背器的卡（填色＋去背）會從第一個接頭輸出填色、第二個接頭輸出去背，且影格同步。若沒有，請把填色送到一個輸出、去背送到下一個。在 ATEM 上請使用亮度去背（luma key）並開啟 Pre Multiplied。";
 "MACRO" = "巨集";
 "MACROS" = "巨集";
+"Main text, {next}" = "主要文字，{next}";
 "MIDI" = "MIDI";
 "MIDI %@ ch %@ %@ %@" = "MIDI %@ 頻道 %@ %@ %@";
 "MIDI CC" = "MIDI CC";
@@ -1368,6 +1372,7 @@
 "NDI® at ndi.video" = "NDI®，請見 ndi.video";
 "Names other themes use" = "其他主題使用的名稱";
 "New Testament" = "新約";
+"Next slide's text" = "下一張投影片的文字";
 "No themes in this folder. Choose the one with Themes and Media in it." = "這個檔案夾裡沒有主題。請選擇裡面有 Themes 和 Media 的檔案夾。";
 "NOT ON A SHOW MODE PAGE" = "不在任何現場模式頁面";
 "NOT PATCHED" = "未配接";
@@ -1541,9 +1546,11 @@
 "Now: %@" = "目前：%@";
 "Now: the main media layer" = "目前：主媒體圖層";
 "Number" = "編號";
+"Number of slides, {slides}" = "總張數，{slides}";
 "OK" = "好";
 "Old Testament" = "舊約";
 "ON AIR" = "直播中";
+"On slides without this text, show" = "投影片沒有這項文字時顯示";
 "OSC" = "OSC";
 "OSC %@" = "OSC %@";
 "OSC %@:%@ %@" = "OSC %@:%@ %@";
@@ -1637,6 +1644,8 @@
 "Own style" = "自訂樣式";
 "PART %lld" = "第 %lld 部分";
 "PICTURE" = "圖片";
+"Playlist header, {header}" = "播放清單標題，{header}";
+"Playlist name, {playlist}" = "播放清單名稱，{playlist}";
 "PORT" = "埠";
 "Padding" = "內距";
 "Part" = "部分";
@@ -1744,6 +1753,7 @@
 "Presentation" = "簡報";
 "Presentation API" = "簡報 API";
 "Presentation API (for apps built to drive ProPresenter's published API)" = "簡報 API（供使用 ProPresenter 公開 API 的 App 使用）";
+"Presentation name, {title}" = "簡報名稱，{title}";
 "Presentation's own" = "簡報自己的";
 "Presentation's theme" = "簡報的主題";
 "Presentations move to the Trash and come out of any playlist they are in." = "簡報會移到垃圾桶，並從所在的播放清單移除。";
@@ -1891,6 +1901,7 @@
 "SHAPE: whole picture" = "形狀：完整畫面";
 "SIGNAL" = "訊號";
 "SLIDE %lld · %@" = "投影片 %lld · %@";
+"Slide number, {slide}" = "投影片編號，{slide}";
 "SLIDES COME UP" = "投影片出現時機";
 "STATUS" = "狀態";
 "Same as the whole %@, which uses %@. %@" = "與整份%@相同，使用%@。%@";
@@ -2296,7 +2307,6 @@
 "The service shown here. Choose another under Service on the left." = "這裡顯示的聚會。可在左側「聚會」下選擇其他場次。";
 "The show's %@ fade" = "節目的%@淡化";
 "The slide after it goes up on its own, as in an announcement loop" = "之後的投影片會自動播出，適合公告循環";
-"the slide number" = "投影片編號";
 "The slides play in the order the sections are written. Make an arrangement to sing them in another order, with repeats." = "投影片依段落撰寫的順序播放。建立編排，即可用其他順序演唱並重複段落。";
 "The slides: their words, and what each one does when it goes live" = "投影片：上面的文字，以及每張播出時會做什麼";
 "The song and its position move the slides" = "由歌曲及其位置帶動投影片";
@@ -2379,6 +2389,7 @@
 "Title" = "標題";
 "Title Case" = "每字首大寫";
 "Title Case, Sentence case or lowercase, whatever was typed" = "每字首大寫、句首大寫或全部小寫，不受原輸入影響";
+"Title, from the presentation's name" = "標題（自動顯示簡報名稱）";
 "To back" = "移到最下層";
 "To each other" = "互相對齊";
 "To front" = "移到最上層";
@@ -2464,6 +2475,7 @@
 "Uses the presentation's layout, and changes when that does" = "使用簡報的版面，簡報更改時會一起改變";
 "Usually the console's stream mix, over Dante or USB. The same choice is on Setup, Audio." = "通常是混音台的直播混音，經由 Dante 或 USB。「設備」>「音訊」也有相同選項。";
 "VIDEO" = "影片";
+"Video countdown, {video}" = "影片倒數，{video}";
 "VIDEO OUTPUTS" = "影像輸出";
 "Value" = "數值";
 "Verse numbers" = "節數";

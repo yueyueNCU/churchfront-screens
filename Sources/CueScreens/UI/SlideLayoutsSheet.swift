@@ -130,7 +130,7 @@ struct SlideLayoutsSheet: View {
     private func cell(_ s: Slide, number: Int, _ p: Presentation, _ theme: Theme) -> some View {
         let on = picks.ids.contains(s.id), l = theme.layout(of: p, slide: s), own = theme.ownLayout(of: s) != nil
         return VStack(alignment: .leading, spacing: 5) {
-            CanvasFit(transparent: true) { SlideCanvas(slide: s, theme: l, showsSlideMedia: true) }
+            CanvasFit(transparent: true) { SlideCanvas(slide: store.filled(s, of: p), theme: l, showsSlideMedia: true) }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 4))
             HStack(alignment: .firstTextBaseline, spacing: 5) {

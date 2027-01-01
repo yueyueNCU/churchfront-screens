@@ -269,6 +269,8 @@ struct ObjectInspector: View {
                 Button("Time with seconds, {time:seconds}") { element.text += "{time:seconds}" }
                 Button("Date, {date}") { element.text += "{date}" }
                 Button("Day, {day}") { element.text += "{day}" }
+                Button("Video countdown, {video}") { element.text += "{video}" }
+                if named { Section("From this slide") { SlideTokenButtons(text: $element.text) } }
                 if !store.show.timers.isEmpty {
                     Section("Timers") {
                         ForEach(store.show.timers) { t in Button("\(t.name), {timer:\(t.name)}") { element.text += "{timer:\(t.name)}" } }

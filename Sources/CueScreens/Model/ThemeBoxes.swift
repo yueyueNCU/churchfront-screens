@@ -18,9 +18,12 @@ struct ThemeBox: Codable, Hashable, Identifiable {
     var isLanguage = true
     var text = TextStyle()
     var box: Box = .safe
+    /// What it shows on a slide that has other words but nothing for it, such as {title} for the song's name
+    /// (SlideFacts.swift). Empty shows nothing.
+    var autoText = ""
 
-    init(id: UUID = UUID(), name: String, isLanguage: Bool = true, text: TextStyle = TextStyle(), box: Box = .safe) {
-        self.id = id; self.name = name; self.isLanguage = isLanguage; self.text = text; self.box = box
+    init(id: UUID = UUID(), name: String, isLanguage: Bool = true, text: TextStyle = TextStyle(), box: Box = .safe, autoText: String = "") {
+        self.id = id; self.name = name; self.isLanguage = isLanguage; self.text = text; self.box = box; self.autoText = autoText
     }
 
     init(from decoder: Decoder) throws {
@@ -30,6 +33,7 @@ struct ThemeBox: Codable, Hashable, Identifiable {
         isLanguage = (try? c.decode(Bool.self, forKey: .isLanguage)) ?? true
         text = (try? c.decode(TextStyle.self, forKey: .text)) ?? TextStyle()
         box = (try? c.decode(Box.self, forKey: .box)) ?? .safe
+        autoText = (try? c.decode(String.self, forKey: .autoText)) ?? ""
     }
 }
 
@@ -198,6 +202,19 @@ extension Slide {
             }
             return e
         }
+        // Boxes with words of their own, when the slide has none for them. Not on a slide without words, which is blank
+        // on purpose or is a picture.
+        if let facts, slots.contains(where: { !$0.isEmpty }) || (!replacing && elements.contains { $0.kind == .text && $0.box != .safe && !$0.text.isEmpty }) {
+            for (i, b) in theme.boxes.enumerated() where !b.autoText.isEmpty && slots[i + 1].isEmpty && !taken.contains(i + 1) {
+                let text = facts.fill(b.autoText)
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+                var e = SlideElement(id: b.id, text: text, box: b.box)
+                if e.box == .safe { e.box.h -= 1 }
+                e.style = e.textStyle(b.text)
+                out.elements.append(e)
+            }
+        }
+        out.facts = nil                                                      // so laying it out again adds nothing
         return (out, hidden.map { name($0) })
     }
 }
@@ -256,6 +273,7 @@ extension Store {
                 s.themes[i].eachLayout { t in
                     if TextBoxNames.key(t.boxName) == k { t.boxName = new }
                     for j in t.boxes.indices where TextBoxNames.key(t.boxes[j].name) == k { t.boxes[j].name = new }
+                    for j in t.boxes.indices { t.boxes[j].autoText = t.boxes[j].autoText.renamingNext(old, to: new) }
                     for j in t.languageOrder.indices where TextBoxNames.key(t.languageOrder[j]) == k { t.languageOrder[j] = new }
                 }
             }
@@ -265,6 +283,11 @@ extension Store {
             for g in p.groups.indices { for s in p.groups[g].slides.indices { for e in p.groups[g].slides[s].elements.indices {
                 let el = p.groups[g].slides[s].elements[e]
                 if el.kind == .text, TextBoxNames.key(el.name) == k { p.groups[g].slides[s].elements[e].name = new; changed = true }
+                let text = el.text.renamingNext(old, to: new)
+                if el.kind == .text, text != el.text {
+                    p.groups[g].slides[s].elements[e].text = text; changed = true
+                    p.groups[g].slides[s].elements[e].spans = el.spans.map { RichText.fit($0.map { sp in var sp = sp; sp.text = sp.text.renamingNext(old, to: new); return sp }, to: text) }
+                }
             } } }
             if changed { update(p) }
         }

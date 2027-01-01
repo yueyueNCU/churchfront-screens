@@ -38,6 +38,19 @@ enum ThemeImportPictures {
             picture(of: v, to: dir.appendingPathComponent("theme-\(t.name).png"))
             v.close()
         }
+        // The theme editor's text boxes, with one that fills itself in picked.
+        if let l = Store.shared.show.themes.flatMap(\.allLayouts).first(where: { $0.boxes.contains { $0.autoText == "{slides}" } }) {
+            DesignWindow.shared.box = l.boxes.first { $0.autoText == "{title}" }?.id
+            let v = NSWindow(contentRect: NSRect(x: 60, y: 60, width: 360, height: 420), styleMask: [.titled], backing: .buffered, defer: false)
+            v.isReleasedWhenClosed = false
+            v.contentView = NSHostingView(rootView: ThemeBoxesInspector(theme: .constant(l)).padding(14).frame(maxHeight: .infinity, alignment: .top)
+                .background(Signal.bg).foregroundStyle(Signal.ink).preferredColorScheme(.dark))
+            v.orderFront(nil)
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            picture(of: v, to: dir.appendingPathComponent("boxes.png"))
+            v.close()
+            DesignWindow.shared.box = nil
+        }
         return ["added": r.added, "skipped": r.skipped, "failed": r.failed, "layouts": r.layouts,
                 "notes": Dictionary(found.map { ($0.theme.name, $0.notes) }, uniquingKeysWith: { a, _ in a }),
                 "missing_fonts": ProPresenterThemes.missingFonts(found.map(\.theme))]

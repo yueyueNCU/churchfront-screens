@@ -31,12 +31,12 @@ enum ThemeImportSelfTest {
     private static func bounds(_ b: Box) -> PB { .msg([(1, .msg([(1, .dbl(b.x)), (2, .dbl(b.y))])), (2, .msg([(1, .dbl(b.w)), (2, .dbl(b.h))]))]) }
 
     private static func text(_ name: String, _ box: Box, size: Double, attributes: [(Int, PB)] = [], shadow: Bool = false, vertical: Int = 1,
-                             words: String = "", link: Int? = nil, filled: Bool = false) -> PB {
+                             words: String = "", link: Int? = nil, total: Bool = false, filled: Bool = false) -> PB {
         let t: [(Int, PB)] = [(3, .msg([(1, .msg([(1, .str("Helvetica-Bold")), (2, .dbl(size)), (9, .str("Helvetica"))])), (3, color(1, 0, 0))] + attributes)),
                               (4, .msg([(2, .dbl(315)), (3, .dbl(10)), (4, .dbl(6)), (5, color(0, 0, 1)), (6, .dbl(0.5)), (7, .int(shadow ? 1 : 0))])),
                               (5, .raw(Data("{\\rtf1\\ansi \(words)}".utf8))), (6, .int(vertical))]
         var e: [(Int, PB)] = [(1, .msg([(2, .str(name)), (3, bounds(box)), (9, .msg([(1, color(0, 1, 0)), (4, .int(filled ? 1 : 0))])), (13, .msg(t))])), (4, .int(3))]
-        if let link { e.append((6, .msg([(link, .msg([]))]))) }
+        if let link { e.append((6, .msg([(link, .msg(total ? [(1, .int(2))] : []))]))) }
         return .msg(e)
     }
 
@@ -70,7 +70,7 @@ enum ThemeImportSelfTest {
             slide("白字 130", [
                 text("歌曲名", top, size: 100, link: 24),
                 text("歌詞", main, size: 130, attributes: [(6, .msg([(1, .int(2)), (5, .dbl(1.5))])), (7, .dbl(6)), (11, .dbl(-5)), (12, color(0, 0, 1))], shadow: true),
-                text("count", top, size: 90, link: 22), text("line", top, size: 90, words: "/"),
+                text("count", top, size: 90, link: 22), text("", top, size: 90, link: 22, total: true), text("line", top, size: 90, words: "( / )"),
             ]),
             slide("白字 130", [text("", main, size: 60, filled: true), text("", top, size: 90)], size: (960, 540), background: color(1, 1, 1)),
             slide("兩種語言", [text("英文金句", Box(x: 40, y: 0, w: 1840, h: 560), size: 70), text("中文金句", Box(x: 40, y: 560, w: 1840, h: 520), size: 90),
@@ -91,7 +91,8 @@ enum ThemeImportSelfTest {
         guard all.count == 5 else { return }
 
         let words = all[0], st = words.text
-        check("themeImport.boxes", words.boxName == "歌詞" && words.textBox == main && words.boxes.map(\.name) == ["歌曲名"] && words.boxes[0].box == top && !words.boxes[0].isLanguage)
+        check("themeImport.boxes", words.boxName == "歌詞" && words.textBox == main && words.boxes.map(\.name) == ["歌曲名", "count", "Number of slides", "line"]
+              && words.boxes.map(\.autoText) == ["{title}", "{slide}", "{slides}", "( / )"] && words.boxes.allSatisfy { $0.box == top && !$0.isLanguage })
         check("themeImport.font", st.font == "Helvetica" && st.weight >= 700 && st.size == 130 && st.color == RGBA(r: 1, g: 0, b: 0))
         check("themeImport.paragraph", st.hAlign == .center && st.vAlign == .middle && st.lineSpacing == 78 && st.tracking == 6)
         check("themeImport.outline", abs(st.outline - 6.5) < 0.001 && st.outlineColor == RGBA(r: 0, g: 0, b: 1))
@@ -104,7 +105,7 @@ enum ThemeImportSelfTest {
         check("themeImport.pictureRenamedByCloud", all[3].media?.name == "Mother_s Hill.jpg")
         check("themeImport.alignment", all[3].text.hAlign == .trailing && all[3].text.vAlign == .top && all[1].text.hAlign == .leading)
         check("themeImport.neverGuessesBetweenTwo", all[4].media == nil)
-        check("themeImport.saysWhatIsMissing", f.notes.count == 5 && f.notes.contains { $0.hasPrefix("特效") } && f.notes.contains { $0.hasPrefix("認不出") })
+        check("themeImport.saysWhatIsMissing", f.notes.count == 4 && f.notes.contains { $0.hasPrefix("特效") } && f.notes.contains { $0.hasPrefix("認不出") })
 
         // Dark words on nothing are shown on gray in previews, and only those.
         var dark = words

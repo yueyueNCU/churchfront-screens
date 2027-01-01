@@ -490,7 +490,7 @@ struct ThemeCanvas: View {
         var s = slide(kind)
         s.elements[0].name = theme.boxName
         for b in theme.boxes where !(oneLanguage && b.isLanguage) {
-            var e = SlideElement(text: b.isLanguage ? tr("Words in \(b.name)") : b.name)
+            var e = SlideElement(text: b.isLanguage ? tr("Words in \(b.name)") : b.autoText.isEmpty ? b.name : SlideFacts.preview(b.autoText))
             e.name = b.name
             s.elements.append(e)
         }

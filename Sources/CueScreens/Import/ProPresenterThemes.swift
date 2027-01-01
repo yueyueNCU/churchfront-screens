@@ -10,7 +10,7 @@ import Foundation
 ///     Theme slide    1 base slide, 2 name, 3 actions (type 2 is the media behind it)
 ///     Base slide     1 elements, 4 draws its background color, 5 background color, 6 size
 ///     Slide element  1 graphics element, 4 what it is (bit 2 set for text), 6 what fills in its words
-///                    (22 a slide number, 24 the presentation's name)
+///                    (22 a slide number {1 is absent for this slide's, 2 for how many there are}, 24 the presentation's name)
 ///     Graphics       2 name, 3 bounds, 9 fill {1 color, 2 gradient, 3 media, 4 on, 5 effect}, 13 text
 ///     Text           3 attributes, 4 shadow {2 angle, 3 offset, 4 blur, 5 color, 6 opacity, 7 on}, 6 vertical alignment
 ///     Attributes     1 font, 3 color, 6 paragraph {1 alignment (0 left, 1 right, 2 center), 5 line height}, 7 letter
@@ -73,7 +73,7 @@ enum ProPresenterThemes {
         return Found(file: file, theme: t, notes: notes)
     }
 
-    private struct TextBox { var name: String; var isTitle: Bool; var style: TextStyle; var box: Box }
+    private struct TextBox { var name: String; var autoText: String; var style: TextStyle; var box: Box }
 
     private static func layout(_ slide: PBMessage, assets: URL, media: WorkspaceMedia, title: String, notes: inout [String]) -> Theme? {
         guard let base = slide.message(1) else { return nil }
@@ -81,7 +81,7 @@ enum ProPresenterThemes {
         let sw = ProPresenterImport.positive(size?.double(1)) ?? canvasSize.width, sh = ProPresenterImport.positive(size?.double(2)) ?? canvasSize.height
         let sx = canvasSize.width / sw, sy = canvasSize.height / sh
 
-        var texts: [TextBox] = [], picture: MediaRef?, lost: [String] = []
+        var texts: [TextBox] = [], numbers: [TextBox] = [], picture: MediaRef?, lost: [String] = []
         func lose(_ what: String) { if !lost.contains(what) { lost.append(what) } }
         for e in base.messages(1) {
             guard let g = e.message(1) else { continue }
@@ -99,13 +99,21 @@ enum ProPresenterThemes {
                 } else { lose(fill?.has(5) == true ? tr("a blur or color effect") : tr("a shape")) }
                 continue
             }
-            if e.message(6)?.has(22) == true { lose(tr("the slide number")); continue }
-            let fixed = t.data(5).map(RTF.plainText) ?? ""
-            // The line between two slide numbers, and the like.
-            if !fixed.isEmpty, !fixed.contains(where: { $0.isLetter || $0.isNumber }) { continue }
             if filled { lose(tr("the color behind a text box")) }
-            texts.append(TextBox(name: ProPresenterImport.nonEmpty(g.string(2))?.precomposedStringWithCanonicalMapping ?? "",
-                                 isTitle: e.message(6)?.has(24) == true, style: style(t, scale: min(sx, sy)), box: box))
+            var tb = TextBox(name: ProPresenterImport.nonEmpty(g.string(2))?.precomposedStringWithCanonicalMapping ?? "",
+                             autoText: "", style: style(t, scale: min(sx, sy)), box: box)
+            let fixed = t.data(5).map(RTF.plainText) ?? "", link = e.message(6)
+            if let n = link?.message(22) {
+                tb.autoText = n.int(1) == 2 ? "{slides}" : "{slide}"
+                if tb.name.isEmpty { tb.name = n.int(1) == 2 ? "Number of slides" : "Slide number" }
+                numbers.append(tb)
+            } else if fixed.contains(where: { !$0.isWhitespace }), !fixed.contains(where: { $0.isLetter || $0.isNumber }) {
+                tb.autoText = fixed                                          // the line between two numbers, a quotation mark
+                numbers.append(tb)
+            } else {
+                if link?.has(24) == true { tb.autoText = "{title}" }
+                texts.append(tb)
+            }
         }
         // The largest box takes the words; of two about as large, the one with the larger letters.
         guard let widest = texts.map({ $0.box.w * $0.box.h }).max(),
@@ -114,10 +122,10 @@ enum ProPresenterThemes {
         var l = Theme(name: title, text: texts[main].style, textBox: texts[main].box, background: .clear)
         l.boxName = texts[main].name
         if base.bool(4) == true, let c = base.message(5).flatMap(ProPresenterImport.color(from:)) { l.background = c }
-        for i in texts.indices where i != main {
-            let t = texts[i], name = t.name.isEmpty ? (t.isTitle ? "Title" : "Text") : t.name
+        for t in texts.indices.filter({ $0 != main }).map({ texts[$0] }) + numbers {
+            let name = t.name.isEmpty ? (t.autoText == "{title}" ? "Title" : "Text") : t.name
             let free = l.slot(name) == nil ? name : (2...).lazy.map { "\(name) \($0)" }.first { l.slot($0) == nil }!
-            l.boxes.append(ThemeBox(name: free, isLanguage: !t.isTitle && namesLanguage(name), text: t.style, box: t.box))
+            l.boxes.append(ThemeBox(name: free, isLanguage: t.autoText.isEmpty && namesLanguage(name), text: t.style, box: t.box, autoText: t.autoText))
         }
         for a in slide.messages(3) where a.int(9) == 2 {
             guard let m = a.at(20, 5, 2) else { continue }

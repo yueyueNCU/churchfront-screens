@@ -6,10 +6,16 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Words on a slide that fill themselves in: {title} (the presentation's name), {slide} and {slides} (its number and how many
+  there are), {playlist} (the playlist's name) and {header} (the playlist header it is under), and {next:Name}, the next
+  slide's text with that text box's name. {video} counts down the video playing, in any text. They are in the Insert menu
+  beside the time and timers. Renaming a song changes its title on every slide.
+- A theme's text box can show words of its own on slides that have nothing for it, such as {title} at the top of every song
+  slide. A slide without other words stays blank. ProPresenter themes come in with their linked names and slide numbers.
 - ProPresenter themes can be imported, from the import window, which shows every theme in the folder to pick from. Each
   comes in as one theme with all its layouts: their text boxes, fonts, sizes, colors, outlines, shadows, positions and
   backgrounds. Pictures are copied into the library, and found even if the themes were made on a Windows computer. What
-  couldn't come in (a camera, the slide number, a color behind a text box) and fonts this Mac doesn't have are listed
+  couldn't come in (a camera, a shape, a color behind a text box) and fonts this Mac doesn't have are listed
   before importing. A theme can be replaced by a newer version of itself, and what uses it stays on its layouts.
 - Dark words on a clear background are shown on gray in theme and layout previews. They couldn't be seen.
 - A theme can have more than one layout, such as a title page, one language and two. A presentation has the layout its
@@ -61,6 +67,7 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- A clock, date or timer in a slide's words ({time}) is filled in on stage text too. It showed the braces.
 - Saving could write over a presentation file that couldn't be read, or one of two files with the same id, when a
   presentation had the same name.
 - Entries that couldn't be read were lost at the next save. The files are copied to Backups first.

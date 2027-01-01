@@ -1,11 +1,11 @@
 import Foundation
 
 /// Live words inside any text: a clock, the date, a timer. Written in braces as
-/// text tokens: {time}, {time:seconds}, {date}, {timer:Countdown}. Message templates use braces for the
+/// text tokens: {time}, {time:seconds}, {date}, {video} (what is left of the video playing), {timer:Countdown}. Message templates use braces for the
 /// operator's own fields too; those are any name that isn't one of these.
 @MainActor
 enum TextTokens {
-    static let names = ["time", "time:seconds", "date", "day"]
+    static let names = ["time", "time:seconds", "date", "day", "video"]
 
     /// A live token, or a timer by name ({timer:Walk in}).
     static func isLive(_ token: String) -> Bool {
@@ -35,6 +35,7 @@ enum TextTokens {
         case "time:seconds": return timeSeconds.string(from: now)
         case "date": return date.string(from: now)
         case "day": return day.string(from: now)
+        case "video": return Live.shared.videoRemaining.map(Live.format(seconds:)) ?? ""      // nothing between videos
         default:
             let name = String(tok.dropFirst("timer:".count)).trimmingCharacters(in: .whitespaces)
             guard let def = Store.shared.show.timers.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else { return "--:--" }

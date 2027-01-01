@@ -99,6 +99,8 @@ struct LayoutGallery: View {
     var pick: (UUID?) -> Void
     var store = Store.shared
 
+    private var shown: Slide { store.filled(slide, of: presentation) }
+
     var body: some View {
         let theme = store.theme(for: presentation)
         ScrollViewReader { proxy in
@@ -107,7 +109,7 @@ struct LayoutGallery: View {
                     if canFollow { follow(theme) }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 108), spacing: 10, alignment: .top)], alignment: .leading, spacing: 12) {
                         ForEach(theme.allLayouts) { l in
-                            LayoutTile(title: theme.title(of: l.id), slide: slide, layout: l, on: picked.contains(l.id),
+                            LayoutTile(title: theme.title(of: l.id), slide: shown, layout: l, on: picked.contains(l.id),
                                        tag: l.id == theme.id ? tr("Main", meaning: "layout") : nil)
                                 .id(l.id)
                                 .onTapGesture { pick(l.id) }
@@ -124,7 +126,7 @@ struct LayoutGallery: View {
         let on = picked.contains(nil), l = theme.layout(of: presentation, slide: nil)
         return Button { pick(nil) } label: {
             HStack(spacing: 10) {
-                LayoutPicture(slide: slide, layout: l, on: on).frame(width: 96)
+                LayoutPicture(slide: shown, layout: l, on: on).frame(width: 96)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Follow the presentation").font(Signal.sans(12, .semibold)).foregroundStyle(on ? Signal.accent : Signal.ink)
                     Text("Now: \(theme.title(of: l.id))").font(Signal.sans(11)).foregroundStyle(Signal.inkMuted).lineLimit(2)

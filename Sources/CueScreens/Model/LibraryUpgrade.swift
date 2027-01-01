@@ -37,6 +37,8 @@ enum LibraryUpgrade {
         Step(what: "Themes can have more text boxes, with names.") { _ in },
         // The same for layouts, and for which one a presentation or slide uses.
         Step(what: "Themes can have more than one layout.") { _ in },
+        // The same for the words a text box shows by itself.
+        Step(what: "A theme's text box can fill itself in.") { _ in },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }

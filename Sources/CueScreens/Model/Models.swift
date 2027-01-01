@@ -316,6 +316,8 @@ struct Slide: Codable, Hashable, Identifiable {
     var layoutID: UUID? = nil            // which of the theme's layouts it uses (ThemeLayouts.swift); nil is the presentation's
     /// Who last set what it does when it goes live: "ai" (a connector call) or "you" (the operator).
     var cuesBy: String? = nil
+    /// Where it is being shown from (SlideFacts.swift): set on a copy made to be drawn, and never read from a file.
+    var facts: SlideFacts? = nil
 
     /// Text a stage display or remote shows: every text element joined.
     var plainText: String {
@@ -868,7 +870,7 @@ struct MessageDef: Codable, Hashable, Identifiable {
         return (raw[..<eq].trimmingCharacters(in: .whitespaces), String(raw[raw.index(after: eq)...]))
     }
 
-    static let liveTokens = ["time", "time:seconds", "date", "day"]
+    static let liveTokens = ["time", "time:seconds", "date", "day", "video"]
 
     func render(_ values: [String: String]) -> String {
         var s = template

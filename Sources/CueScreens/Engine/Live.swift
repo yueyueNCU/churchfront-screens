@@ -117,7 +117,12 @@ final class Live {
     func playSlide(_ cue: Cue?) -> PlaySlide? {
         guard let cue, let p = presentation(for: cue) else { return nil }
         let o = p.ordered()
-        return o.indices.contains(cue.index) ? o[cue.index] : nil
+        guard o.indices.contains(cue.index) else { return nil }
+        var ps = o[cue.index]
+        var facts = store.facts(of: p, index: cue.index, count: o.count, playlist: cue.playlistID, item: cue.itemIndex)
+        facts.next = store.nextTexts(after: cue, for: ps.slide)
+        ps.slide = facts.fill(ps.slide)
+        return ps
     }
 
     var currentSlide: PlaySlide? { playSlide(slide) }

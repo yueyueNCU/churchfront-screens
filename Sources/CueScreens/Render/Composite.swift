@@ -318,7 +318,8 @@ struct StageItemView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                 .padding(pad)
         } else {
-            text(words?.text ?? "")
+            let w = words?.text ?? ""
+            text(TextTokens.ticks(w) ? TextTokens.fill(w, now: live.now) : w)      // a clock or countdown in the words
         }
     }
 

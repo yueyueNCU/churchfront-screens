@@ -563,7 +563,8 @@ struct EditorView: View {
                 let slideW = max(320, geo.size.width - pad * 2)
                 let slideH = min(slideW * 9 / 16, max(180, geo.size.height - stripH - panelsMin - pad * 3))
                 VStack(spacing: 0) {
-                    SlideCanvasEditor(slide: s, theme: theme, selection: $selection, previewStart: previewStart, snapping: snapping, guides: guides)
+                    SlideCanvasEditor(slide: s, theme: theme, selection: $selection, previewStart: previewStart, snapping: snapping, guides: guides,
+                                      facts: store.facts(of: p.wrappedValue, slide: s.wrappedValue.id))
                         .background(Color.black)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .frame(maxWidth: .infinity)
@@ -632,7 +633,8 @@ struct EditorView: View {
                                   showBuild: { if let id = buildTarget(s.wrappedValue) { selection = [id]; buildScroll += 1 } })
                         .frame(maxWidth: 900)
                     SlideCanvasEditor(slide: s, theme: store.theme(for: p.wrappedValue, slide: s.wrappedValue), selection: $selection,
-                                      previewStart: previewStart, snapping: snapping, guides: guides)
+                                      previewStart: previewStart, snapping: snapping, guides: guides,
+                                      facts: store.facts(of: p.wrappedValue, slide: s.wrappedValue.id))
                         .background(Color.black)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .frame(maxWidth: 900)

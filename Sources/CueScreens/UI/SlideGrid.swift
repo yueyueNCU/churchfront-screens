@@ -288,11 +288,22 @@ struct SlideGrid: View {
         }
     }
 
+    /// A slide with the words that fill themselves in, for its picture only.
+    private func filled(_ ps: PlaySlide, _ p: Presentation, _ count: Int) -> PlaySlide {
+        let pl = playlistID ?? ui.playlistID, at = item ?? live.itemIndex(of: p.id, in: pl, near: ui.itemIndex)
+        var ps = ps
+        var facts = store.facts(of: p, index: ps.index, count: count, playlist: at == nil ? nil : pl, item: at)
+        facts.standsIn = true
+        facts.next = store.nextTexts(after: Live.Cue(presentationID: p.id, index: ps.index, playlistID: at == nil ? nil : pl, itemIndex: at), for: ps.slide)
+        ps.slide = facts.fill(ps.slide)
+        return ps
+    }
+
     /// The slides as cells, for the grid on its own or a playlist section.
     private func cells(_ p: Presentation, _ slides: [PlaySlide], _ times: [Int: Double]) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: ui.thumbSize), spacing: 14)], spacing: 16) {
             ForEach(slides) { ps in
-                SlideThumb(ps: ps, theme: store.theme(for: p, slide: ps.slide),
+                SlideThumb(ps: filled(ps, p, slides.count), theme: store.theme(for: p, slide: ps.slide),
                            isLive: isLive(p, ps), isAnnouncement: p.kind == .announcement,
                            isNext: false /* only the live slide is highlighted */, cueTime: times[ps.index], presentationID: p.id,
                            isSelected: ui.selectedSlideID == ps.slide.id, takesCommands: false)

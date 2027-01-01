@@ -27,6 +27,7 @@ struct ThemeBoxesInspector: View {
                     Button("Second language, below") { addLanguage(beside: false) }
                     Button("Second language, beside") { addLanguage(beside: true) }
                     Divider()
+                    Button("Title, from the presentation's name") { add("Title", Box(x: theme.textBox.x, y: 60, w: theme.textBox.w, h: 180), scale: 0.8, autoText: "{title}") }
                     Button("Title") { add("Title", Box(x: theme.textBox.x, y: 60, w: theme.textBox.w, h: 180), scale: 0.8) }
                     Button("Verse reference") { add("Reference", Box(x: theme.textBox.x, y: 940, w: theme.textBox.w, h: 90), scale: 0.5) }
                     Button("Other text") { add("Text", Box(x: 460, y: 390, w: 1000, h: 300), scale: 0.6) }
@@ -96,6 +97,10 @@ struct ThemeBoxesInspector: View {
              ? "The same words in one language. A screen without this box shows another language instead."
              : "Words of their own, such as a title. A screen without this box adds them to its main text.")
             .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle).fixedSize(horizontal: false, vertical: true)
+        if let i = theme.boxes.firstIndex(where: { $0.id == design.box }), !theme.boxes[i].isLanguage {
+            AutoTextRow(box: Binding(get: { theme.boxes.first { $0.id == design.box } ?? ThemeBox(name: "") },
+                                     set: { b in if let i = theme.boxes.firstIndex(where: { $0.id == b.id }) { theme.boxes[i] = b } }))
+        }
         // The other boxes only ever show text with their name.
         if picked == nil, !theme.boxName.isEmpty {
             Toggle("Only text with this name", isOn: $theme.onlyNamed).toggleStyle(.checkbox)
@@ -147,8 +152,8 @@ struct ThemeBoxesInspector: View {
         theme.slot(name) == nil ? name : (2...).lazy.map { "\(name) \($0)" }.first { theme.slot($0) == nil }!
     }
 
-    private func add(_ name: String, _ box: Box, scale: Double, isLanguage: Bool = false) {
-        var b = ThemeBox(name: free(name), isLanguage: isLanguage, text: theme.text, box: box)
+    private func add(_ name: String, _ box: Box, scale: Double, isLanguage: Bool = false, autoText: String = "") {
+        var b = ThemeBox(name: free(name), isLanguage: isLanguage, text: theme.text, box: box, autoText: autoText)
         b.text.size = (theme.text.size * scale).rounded()
         theme.boxes.append(b)
         design.oneLanguage = false
@@ -233,9 +238,9 @@ struct HiddenTextNotice: View {
 }
 
 extension Theme {
-    /// A new text for each named box of the theme that a slide has nothing for yet.
+    /// A new text for each named box of the theme that a slide has nothing for yet, and that stays empty without one.
     func missingTexts(on slide: Slide) -> [SlideElement] {
-        boxes.filter { b in !slide.elements.contains { $0.kind == .text && TextBoxNames.key($0.name) == TextBoxNames.key(b.name) } }
+        boxes.filter { b in b.autoText.isEmpty && !slide.elements.contains { $0.kind == .text && TextBoxNames.key($0.name) == TextBoxNames.key(b.name) } }
             .map { b in var e = SlideElement(text: b.name); e.name = b.name; return e }
     }
 }
