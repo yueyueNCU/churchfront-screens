@@ -94,6 +94,8 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   both and neither writes over the other. The library is in Documents/knc_screens and recordings in Movies/knc_screens.
   Settings, saved keys, working files, logs and the Claude connector are its own too. A library in Churchfront's folders is
   not opened by itself. Inside the app, it is still called Churchfront Screens.
+- KNC Screens has an icon of its own, an orange screen with a K whose stem is a cross, so it is easy to tell apart from
+  Churchfront Screens in the Dock and in Finder.
 - A comma separates Bible passages as a semicolon does ("Matthew 3:5,8", "John 3:16, Psalm 23"). What came after one
   was left out without a word.
 - When show.json is there but can't be read, nothing is saved, where before presentations still were.
