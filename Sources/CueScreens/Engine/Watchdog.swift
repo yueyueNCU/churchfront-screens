@@ -3,14 +3,14 @@ import AppKit
 /// Notices when the app stops responding. A background thread checks
 /// the main thread every two seconds; if it hasn't answered for eight, it
 /// records what every thread is doing with `sample`, once per freeze, to
-/// ~/Library/Logs/CueScreens, with what was on screen just before.
+/// ~/Library/Logs/knc_screens, with what was on screen just before.
 final class Watchdog: @unchecked Sendable {
     static let shared = Watchdog()
     private let lock = NSLock()
     private var lastSeen = "starting"
 
     static var folder: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/CueScreens")
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/" + AppPlaces.folder)
     }
 
     func start() {

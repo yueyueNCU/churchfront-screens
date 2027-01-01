@@ -38,14 +38,13 @@ final class Connector {
         c?.answer(ok)
     }
 
-    /// The Claude app is installed and has the Churchfront Screens connector
-    /// ("churchfront-screens", or "cuescreens" from before the rename).
+    /// The Claude app is installed and has this app's connector. Churchfront's own is another one.
     static var claudeAppReady: Bool {
         guard NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.anthropic.claudefordesktop") != nil else { return false }
         let ext = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/Claude/Claude Extensions")
         let names = (try? FileManager.default.contentsOfDirectory(atPath: ext.path)) ?? []
-        return names.contains { let n = $0.lowercased(); return n.contains("churchfront-screens") || n.contains("cuescreens") }
+        return names.contains { $0.lowercased().contains(AppPlaces.connector) }
     }
 
     static var connectorFile: URL? { Bundle.main.url(forResource: "CueScreens", withExtension: "mcpb") }

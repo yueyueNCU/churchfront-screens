@@ -84,6 +84,10 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   Playlist files now record the format too.
 
 ### Changed
+- This copy of the app is called KNC Screens and keeps everything it saves apart from Churchfront's own, so a Mac can have
+  both and neither writes over the other. The library is in Documents/knc_screens and recordings in Movies/knc_screens.
+  Settings, saved keys, working files, logs and the Claude connector are its own too. A library in Churchfront's folders is
+  not opened by itself. Inside the app, it is still called Churchfront Screens.
 - A comma separates Bible passages as a semicolon does ("Matthew 3:5,8", "John 3:16, Psalm 23"). What came after one
   was left out without a word.
 - When show.json is there but can't be read, nothing is saved, where before presentations still were.

@@ -3,10 +3,10 @@ import AppKit
 import Observation
 
 /// The library on disk:
-///   ~/Documents/CueScreens/Presentations/<name>.json one per presentation, named as in the app (
+///   ~/Documents/knc_screens/Presentations/<name>.json one per presentation, named as in the app (
 ///                                                    the id inside the file is what counts)
-///   ~/Documents/CueScreens/show.json                 everything else, and the version of the format (LibraryUpgrade)
-///   ~/Documents/CueScreens/Media/                    copied media, when asked
+///   ~/Documents/knc_screens/show.json                 everything else, and the version of the format (LibraryUpgrade)
+///   ~/Documents/knc_screens/Media/                    copied media, when asked
 /// The remote password is kept in UserDefaults, never in show.json.
 @Observable
 final class Store {

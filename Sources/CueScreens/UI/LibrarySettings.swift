@@ -147,9 +147,9 @@ struct LibrarySettings: View {
 
     private func openLibrary() {
         guard let folder = pickFolder(tr("Choose a folder with a Churchfront Screens library in it (or an empty folder for a new library)")) else { return }
-        // A library may be the folder itself or one inside it, under either name.
-        let inside = [LibraryLocation.folderName, LibraryLocation.earlierFolderName].map { folder.appendingPathComponent($0) }
-        let target = LibraryLocation.isLibrary(folder) ? folder : (inside.first(where: LibraryLocation.isLibrary) ?? folder)
+        // A library may be the folder itself or one inside it.
+        let inside = folder.appendingPathComponent(LibraryLocation.folderName)
+        let target = !LibraryLocation.isLibrary(folder) && LibraryLocation.isLibrary(inside) ? inside : folder
         switchTo(target, why: LibraryLocation.isLibrary(target) ? tr("open the library in \(target.path)") : tr("start a new library in \(target.path)"))
     }
 

@@ -37,7 +37,7 @@ It runs on Macs with Apple silicon (M1 or later), macOS 14 or later. Building fr
 
 ```sh
 swift build                      # debug build, self-tests included
-Tools/make_app.sh release        # makes "Release/Churchfront Screens.app"
+Tools/make_app.sh release        # makes "Release/KNC Screens.app"
 ```
 
 Blackmagic DeckLink output needs Blackmagic's Desktop Video SDK headers, which are not included. See
