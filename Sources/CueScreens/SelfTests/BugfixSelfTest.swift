@@ -31,6 +31,7 @@ enum BugfixSelfTest {
             LyricsSelfTest.run(check)
             ThemeBoxesSelfTest.run(check)
             ThemeLayoutsSelfTest.run(check)
+            ThemeImportSelfTest.run(check)
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)
             await usageTest1018(check)

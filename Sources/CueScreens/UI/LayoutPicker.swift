@@ -31,6 +31,16 @@ enum LayoutEdits {
 
 // MARK: - Pictures
 
+extension Theme {
+    /// Dark words with no background of their own, meant for a slide's picture. They can't be seen on the dark squares that
+    /// stand for a clear background, so a preview puts them on gray.
+    var needsLightPreview: Bool {
+        let c = text.color
+        return background.a == 0 && media == nil && 0.299 * c.r + 0.587 * c.g + 0.114 * c.b < 0.35
+    }
+    static let lightPreview = Color(white: 0.72)
+}
+
 /// A slide in one layout, small, with the layout's name under it.
 struct LayoutTile: View {
     var title: String
@@ -66,7 +76,7 @@ struct LayoutPicture: View {
     var hovering = false
 
     var body: some View {
-        CanvasFit(transparent: true) { SlideCanvas(slide: slide, theme: layout, showsSlideMedia: true) }
+        CanvasFit(background: Theme.lightPreview, transparent: !layout.needsLightPreview) { SlideCanvas(slide: slide, theme: layout, showsSlideMedia: true) }
             .aspectRatio(16 / 9, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(on ? Signal.accentStrong : (hovering ? Signal.lineStrong : Signal.line), lineWidth: on ? 3 : 1))

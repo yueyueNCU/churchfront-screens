@@ -137,6 +137,7 @@
 "%@: %@ slides" = "%@：%@ 張投影片";
 "%@: %@ was missing" = "%@：缺少 %@";
 "%@: DeckLink output is not built into this copy of Churchfront Screens. See Vendor/DeckLinkSDK/README.md." = "%@：這份 Churchfront Screens 未內建 DeckLink 輸出。請參閱 Vendor/DeckLinkSDK/README.md。";
+"%@: left out, it has no text box" = "%@：略過，沒有文字框";
 "%@: Run macro points at a macro no longer in the library." = "%@：「執行巨集」指向的巨集已不在資料庫中。";
 "%@: added the arrangement %@ so the playlist plays it as planned." = "%@：已加入編排 %@，讓播放清單照計畫播放。";
 "%@: an item's presentation is no longer in the library." = "%@：其中一個項目的簡報已不在資料庫中。";
@@ -149,9 +150,11 @@
 "%@: the show's default. A presentation or a slide can have its own, in the editor." = "%@：節目的預設值。簡報或投影片可在編輯器中各自設定。";
 "%@: the song here does not have every section the playlist plays, so the file's version came in as %@. The song here is unchanged." = "%1$@：這裡的歌曲缺少播放清單要用的某些段落，因此檔案中的版本以「%2$@」匯入。這裡原本的歌曲沒有變更。";
 "%@: the song here is used as it is, so the file's slide commands (%@) did not come in." = "%1$@：直接使用這裡的歌曲，因此檔案中的投影片指令（%2$@）沒有匯入。";
+"%@: without %@" = "%1$@：不含%2$@";
 "%lld AI change%@ today" = "今天有 %1$lld 項 AI 變更";
 "%lld BPM" = "%lld BPM";
 "%lld groups, %lld slides" = "%lld 個群組，%lld 張投影片";
+"%lld layouts" = "%lld 個版面";
 "%lld macro%@" = "%1$lld 個巨集";
 "%lld objects picked" = "已選取 %lld 個物件";
 "%lld objects selected. Use Align and Arrange above, or drag them together." = "已選取 %lld 個物件。使用上方的「對齊」和「排列」，或一起拖曳。";
@@ -189,6 +192,7 @@
 ". Check the words before Sunday." = "。主日前請檢查文字。";
 ". Drag onto a slide to clear it there." = "。拖曳到投影片上，可在該處清除。";
 ". Songs and slides are not touched." = "。歌曲和投影片不受影響。";
+"1 layout" = "1 個版面";
 "1 left · 2 right" = "1 左 · 2 右";
 "1 playlist" = "1 個播放清單";
 "1 presentation" = "1 份簡報";
@@ -201,7 +205,11 @@
 "4 · Out" = "4 · 輸出";
 "; not found: %@" = "；找不到：%@";
 "A Bible text file you have (TSV or JSON). It is kept in your library." = "你已有的聖經文字檔（TSV 或 JSON）。會存放在你的資料庫裡。";
+"a blur or color effect" = "模糊或顏色特效";
+"a camera or other live input" = "攝影機或其他即時畫面";
 "A MIDI note, a RossTalk GPI or custom control, a text line or an OSC address that runs an action. Learn listens for the next MIDI message." = "用 MIDI 音符、RossTalk GPI 或自訂控制、一行文字或 OSC 位址來執行動作。「學習」會等待下一個 MIDI 訊息。";
+"a picture" = "一張圖片";
+"a picture that wasn't found" = "一張找不到的圖片";
 "A ProPresenter 5 or older file (%@)" = "ProPresenter 5 或更早版本的檔案（%@）";
 "A ProPresenter 6 file (%@)" = "ProPresenter 6 檔案（%@）";
 "A backup of the library as it is now couldn't be made first. %@" = "無法先為目前的資料庫建立備份。%@";
@@ -240,6 +248,7 @@
 "A screen" = "某個螢幕";
 "A screen set to this theme may use it too." = "設定使用這個主題的螢幕也可能會用到它。";
 "A screen's own fade wins over the show's, the song's and the slide's. Stage screens always cut." = "螢幕自己的淡化設定優先於節目、歌曲和投影片的設定。舞台螢幕一律直接切換。";
+"a shape" = "一個圖形";
 "A slide without this text leaves the box empty, instead of showing another language, a title or a reference in it" = "投影片沒有這段文字時，文字框會留空，不會改放另一種語言、標題或出處";
 "A slide without this text shows nothing here, instead of another language" = "投影片沒有這段文字時，這裡不顯示任何內容，不會改用另一種語言";
 "A slide's text goes in the box with the same name, in whichever theme a screen uses" = "不論螢幕使用哪個主題，投影片的文字都會放進同名的文字框";
@@ -249,7 +258,9 @@
 "A track app's guide (cue) output, routed into this Mac. Churchfront Screens hears the section calls and puts up each section of the open song. When a section starts is set in Automation and Control." = "把音軌 App 的導引（cue）輸出接進這台 Mac。Churchfront Screens 會聽段落提示，並播出目前歌曲的各個段落。段落何時開始，請在「自動化與控制」中設定。";
 "A window on this Mac" = "這台 Mac 上的視窗";
 "AAC, 160 kbps, stereo" = "AAC，160 kbps，立體聲";
+"Added %lld, replaced %lld, passed over %lld already here. %lld could not be read." = "已加入 %1$lld 個，取代 %2$lld 個，略過已有的 %3$lld 個。%4$lld 個無法讀取。";
 "AI" = "AI";
+"Already in the library, so it is passed over." = "資料庫裡已經有了，所以會略過。";
 "ARRANGEMENT" = "編排";
 "AUDIO" = "音訊";
 "AUTOMATION AND CONTROL" = "自動化與控制";
@@ -468,6 +479,8 @@
 "CCLI song number" = "CCLI 歌曲編號";
 "Chapter" = "章";
 "Choose a Bible text file (TSV or JSON)" = "選擇聖經文字檔（TSV 或 JSON）";
+"Choose folder…" = "選擇檔案夾…";
+"Choose the ProPresenter folder to see its themes." = "選擇 ProPresenter 的檔案夾，查看裡面的主題。";
 "CHURCHFRONT LIGHTS" = "CHURCHFRONT LIGHTS";
 "Camera or capture input" = "攝影機或擷取輸入";
 "Cameras and capture cards" = "攝影機與擷取卡";
@@ -760,6 +773,7 @@
 "Duplicate" = "複製";
 "Duplicate %@" = "複製%@";
 "Duplicate slide" = "複製投影片";
+"Each theme comes in with all its layouts and a copy of its pictures. Nothing in ProPresenter changes." = "每個主題會連同所有版面一起匯入，並複製一份圖片。ProPresenter 裡的內容不會改變。";
 "EEE, MMM d" = "M月d日 EEE";
 "EEE, MMM d, yyyy" = "yyyy年M月d日 EEE";
 "END BROADCAST" = "結束直播";
@@ -841,6 +855,8 @@
 "Extra light" = "特細";
 "F2 to F5" = "F2 到 F5";
 "FED BY" = "畫面來源";
+"Fonts this Mac doesn't have: %@" = "這台 Mac 沒有的字體：%@";
+"For bringing in a newer version. Presentations that use the theme follow it." = "用來匯入較新的版本。使用這個主題的簡報會跟著更新。";
 "FORMAT" = "格式";
 "Facebook" = "Facebook";
 "Fade" = "淡化";
@@ -1036,6 +1052,8 @@
 "Image" = "圖片";
 "Image model" = "圖像模型";
 "Import" = "匯入";
+"Import %@" = "匯入 %@ 個";
+"Import ProPresenter themes" = "匯入 ProPresenter 主題";
 "Import ProPresenter, text, ChordPro or OpenLyrics files, pictures, PDFs and exported playlists" = "匯入 ProPresenter、文字、ChordPro 或 OpenLyrics 檔案、圖片、PDF，以及匯出的播放清單";
 "Import a ProPresenter library" = "匯入 ProPresenter 資料庫";
 "Import translation..." = "匯入譯本⋯";
@@ -1350,6 +1368,7 @@
 "NDI® at ndi.video" = "NDI®，請見 ndi.video";
 "Names other themes use" = "其他主題使用的名稱";
 "New Testament" = "新約";
+"No themes in this folder. Choose the one with Themes and Media in it." = "這個檔案夾裡沒有主題。請選擇裡面有 Themes 和 Media 的檔案夾。";
 "NOT ON A SHOW MODE PAGE" = "不在任何現場模式頁面";
 "NOT PATCHED" = "未配接";
 "NOTHING" = "無";
@@ -1815,6 +1834,7 @@
 "Rename…" = "重新命名…";
 "Reopen Output Windows" = "重新開啟輸出視窗";
 "Replace chord chart..." = "更換和弦譜⋯";
+"Replace themes with the same name" = "取代同名的主題";
 "Reset" = "重設";
 "Reset " = "重設 ";
 "Reset %@" = "重設 %@";
@@ -2173,6 +2193,7 @@
 "Sync" = "同步";
 "Sync and timecode" = "同步與時間碼";
 "System" = "系統";
+"Takes the place of the theme with this name." = "會取代同名的主題。";
 "TCP %@:%@ %@" = "TCP %@:%@ %@";
 "TCP text" = "TCP 文字";
 "TEXT" = "文字";
@@ -2221,6 +2242,7 @@
 "The %@ theme has no build, so these words appear with the slide. Choose Its own to give them one." = "「%@」主題沒有動畫，因此這些文字隨投影片一起出現。選擇「自訂」可為它們加上動畫。";
 "The %@ theme's build. %@" = "「%@」主題的動畫。%@";
 "The Claude app isn't installed. Get it at claude.com/download, then try again." = "尚未安裝 Claude App。請到 claude.com/download 取得，再試一次。";
+"the color behind a text box" = "文字框後面的底色";
 "The KJV is already built in." = "KJV 已經內建。";
 "The Lightkey page and cue names as Lightkey shows them. Lightkey listens for OSC on port 21600." = "Lightkey 中顯示的頁面和提示名稱。Lightkey 在埠 21600 監聽 OSC。";
 "The MIDI ports this app listens on and sends to, and what each note does." = "這個 App 監聽和傳送的 MIDI 埠，以及每個音符的作用。";
@@ -2264,6 +2286,7 @@
 "The phone remote asks for it." = "手機遙控會要求輸入。";
 "The phone remote works only on this Mac." = "手機遙控只能在這台 Mac 上使用。";
 "The presentation's" = "簡報的";
+"The ProPresenter folder, with Themes and Media in it" = "ProPresenter 的檔案夾，裡面有 Themes 和 Media";
 "The recording didn't line up with the stems, so it was left out" = "錄音無法與分軌對齊，因此未採用";
 "The same build, backwards, while the next slide comes in" = "下一張投影片進場時，以相同動畫反向離場";
 "The same words in one language. A screen without this box shows another language instead." = "相同內容的其中一種語言。沒有這個文字框的螢幕會改為顯示另一種語言。";
@@ -2273,6 +2296,7 @@
 "The service shown here. Choose another under Service on the left." = "這裡顯示的聚會。可在左側「聚會」下選擇其他場次。";
 "The show's %@ fade" = "節目的%@淡化";
 "The slide after it goes up on its own, as in an announcement loop" = "之後的投影片會自動播出，適合公告循環";
+"the slide number" = "投影片編號";
 "The slides play in the order the sections are written. Make an arrangement to sing them in another order, with repeats." = "投影片依段落撰寫的順序播放。建立編排，即可用其他順序演唱並重複段落。";
 "The slides: their words, and what each one does when it goes live" = "投影片：上面的文字，以及每張播出時會做什麼";
 "The song and its position move the slides" = "由歌曲及其位置帶動投影片";
@@ -2305,6 +2329,7 @@
 "There's no screen to send. Add one in Screen Setup." = "沒有可傳送的螢幕。請在「螢幕設定」中新增。";
 "These files were missing and are not in it:" = "以下檔案遺失，未包含在內：";
 "These presentation files" = "這些簡報檔案";
+"They are in Looks, Themes and Stage." = "可以在「外觀、主題與舞台」找到它們。";
 "They run in this order. Reorder them in the editor." = "依此順序執行。可在編輯器中重新排序。";
 "They're" = "它們";
 "Thickness" = "粗細";
@@ -2531,6 +2556,7 @@
 "Wrap it up" = "請準備收尾";
 "Yellow" = "黃色";
 "You" = "你";
+"Every theme in the folder, with its layouts, text boxes, fonts and backgrounds" = "檔案夾裡的每個主題，包含版面、文字框、字體和背景";
 "YouTube" = "YouTube";
 "Your Churchfront Screens library isn't where it was" = "Churchfront Screens 資料庫不在原本的位置";
 "Your PraiseCharts library doesn't have the Chords & Lyrics chart for %@. Add it on praisecharts.com first." = "你的 PraiseCharts 資料庫沒有 %@ 的「Chords & Lyrics」譜。請先在 praisecharts.com 加入。";

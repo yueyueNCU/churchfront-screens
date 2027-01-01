@@ -49,9 +49,9 @@ extension Theme {
     func layout(inPlaceOf other: Theme) -> Theme { layout(other.id) ?? layout(named: other.layoutName) ?? mainLayout }
 
     /// Changes every layout, the main one included.
-    mutating func eachLayout(_ change: (inout Theme) -> Void) {
-        change(&self)
-        for i in layouts.indices { change(&layouts[i]) }
+    mutating func eachLayout(_ change: (inout Theme) throws -> Void) rethrows {
+        try change(&self)
+        for i in layouts.indices { try change(&layouts[i]) }
     }
 
     /// What is stored has no layouts inside a layout, and no two with the same id, or a pick could mean either.

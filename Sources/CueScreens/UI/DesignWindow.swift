@@ -505,7 +505,7 @@ struct ThemeCanvas: View {
             let s = min(geo.size.width / canvasSize.width, geo.size.height / canvasSize.height)
             let current = shown.contains(picked) ? picked : nil
             ZStack(alignment: .topLeading) {
-                CanvasFit(transparent: true) {
+                CanvasFit(background: Theme.lightPreview, transparent: !theme.needsLightPreview) {
                     SlideCanvas(slide: Self.slide(sample, in: theme, oneLanguage: oneLanguage), theme: theme).environment(\.buildStart, previewStart)
                 }
                 // The picked box last, so it can be dragged where two overlap.
