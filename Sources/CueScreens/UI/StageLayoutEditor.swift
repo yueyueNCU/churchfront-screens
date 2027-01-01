@@ -8,9 +8,14 @@ struct StageLayoutEditor: View {
     @Binding var layout: StageLayout
     var store = Store.shared
     @State private var selection: UUID?
-    @State private var dragStart: Box?
+    /// The item being moved or sized, and where it is so far. Only the canvas knows until the mouse lets go: the layout
+    /// is part of the show, and writing that on every mouse move redraws the app and the stage screens each time.
+    @State private var drag: Drag?
+    /// Goes back to false by itself when a drag ends, also one that is cut short and never reports its end.
+    @GestureState private var dragging = false
     @State private var guides: [Guide] = []
 
+    struct Drag { var id: UUID; var start: Box; var box: Box }
     struct Guide: Hashable { var vertical: Bool; var at: Double }
 
     private let snap = 14.0          // canvas pixels
@@ -49,8 +54,8 @@ struct StageLayoutEditor: View {
                 layout.background.color
                     .contentShape(Rectangle())
                     .onTapGesture { selection = nil }
-                ForEach($layout.items) { $item in
-                    itemView($item, scale: s)
+                ForEach(layout.items) { it in
+                    itemView(it, scale: s)
                 }
                 ForEach(guides, id: \.self) { g in
                     Rectangle().fill(Signal.accent)
@@ -60,19 +65,38 @@ struct StageLayoutEditor: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .coordinateSpace(name: Self.space)
             .clipped()
             .overlay(RoundedRectangle(cornerRadius: Signal.rSM).stroke(Signal.lineStrong))
+            .onChange(of: dragging) { _, on in if !on { drop() } }
         }
     }
 
-    private func itemView(_ item: Binding<StageItem>, scale s: Double) -> some View {
-        let it = item.wrappedValue
+    private static let space = "stageCanvas"
+
+    /// Where an item is on the canvas: where the mouse has it, or where the layout says.
+    private func box(_ it: StageItem) -> Box { drag.flatMap { $0.id == it.id ? $0.box : nil } ?? it.box }
+
+    /// A drag measured on the canvas, which stays put. Measured on the item, which follows the mouse, the distance
+    /// would shrink as the item moved, and it would lag behind and shake.
+    private func dragGesture(_ change: @escaping (CGSize) -> Void) -> some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.space))
+            .updating($dragging) { _, on, _ in on = true }
+            .onChanged { change($0.translation) }
+            .onEnded { _ in drop() }
+    }
+
+    private func itemView(_ it: StageItem, scale s: Double) -> some View {
+        let b = box(it)
         let selected = selection == it.id
+        // What's drawn in the item depends on its size, never its place, so moving one doesn't draw it again.
+        var drawn = it
+        drawn.box.w = b.w; drawn.box.h = b.h
         return ZStack(alignment: .bottomTrailing) {
-            CanvasFit(canvas: CGSize(width: it.box.w, height: it.box.h), background: .clear) {
-                StageItemView(item: it, items: layout.items)
+            CanvasFit(canvas: CGSize(width: b.w, height: b.h), background: .clear) {
+                StageItemView(item: drawn, items: layout.items)
             }
-            .frame(width: it.box.w * s, height: it.box.h * s)
+            .frame(width: b.w * s, height: b.h * s)
             .overlay(alignment: .topLeading) {
                 LabelText(it.label, size: 9)
                     .foregroundStyle(selected ? Signal.accent : Signal.inkSubtle)
@@ -82,61 +106,69 @@ struct StageLayoutEditor: View {
             .overlay(Rectangle().stroke(selected ? Signal.accent : Signal.inkSubtle.opacity(0.5),
                                         style: StrokeStyle(lineWidth: selected ? 2 : 1, dash: selected ? [] : [5, 4])))
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 1)
-                .onChanged { v in move(item, by: v.translation, scale: s) }
-                .onEnded { _ in dragStart = nil; guides = [] })
+            .gesture(dragGesture { move(it, by: $0, scale: s) })
             .simultaneousGesture(TapGesture().onEnded { selection = it.id })
 
             if selected {
                 Rectangle().fill(Signal.accent)
                     .frame(width: 12, height: 12)
                     .offset(x: 6, y: 6)
-                    .gesture(DragGesture(minimumDistance: 1)
-                        .onChanged { v in resize(item, by: v.translation, scale: s) }
-                        .onEnded { _ in dragStart = nil; guides = [] })
+                    .gesture(dragGesture { resize(it, by: $0, scale: s) })
                     .onHover { inside in if inside { NSCursor.crosshair.push() } else { NSCursor.pop() } }
             }
         }
-        .offset(x: it.box.x * s, y: it.box.y * s)
+        .offset(x: b.x * s, y: b.y * s)
     }
 
     // MARK: Moving and sizing
 
     private var freehand: Bool { NSEvent.modifierFlags.contains(.option) }
 
-    private func move(_ item: Binding<StageItem>, by t: CGSize, scale s: Double) {
-        selection = item.wrappedValue.id
-        if dragStart == nil { dragStart = item.wrappedValue.box }
-        guard let start = dragStart else { return }
+    /// Where the drag of this item began, which is now if it just did.
+    private func start(_ it: StageItem) -> Box {
+        if let drag, drag.id == it.id { return drag.start }
+        drop()
+        return it.box
+    }
+
+    /// The end of a drag: the layout takes the box, as one change to the show.
+    private func drop() {
+        guard let d = drag else { return }
+        drag = nil; guides = []
+        if let i = layout.items.firstIndex(where: { $0.id == d.id }), layout.items[i].box != d.box { layout.items[i].box = d.box }
+    }
+
+    private func move(_ it: StageItem, by t: CGSize, scale s: Double) {
+        selection = it.id
+        let start = start(it)
         var b = start
         b.x = start.x + t.width / s
         b.y = start.y + t.height / s
         var found: [Guide] = []
         if !freehand {
-            b.x = snapped(b.x, b.w, vertical: true, id: item.wrappedValue.id, guides: &found)
-            b.y = snapped(b.y, b.h, vertical: false, id: item.wrappedValue.id, guides: &found)
+            b.x = snapped(b.x, b.w, vertical: true, id: it.id, guides: &found)
+            b.y = snapped(b.y, b.h, vertical: false, id: it.id, guides: &found)
         }
         b.x = min(max(b.x, -b.w + 40), canvasSize.width - 40)
         b.y = min(max(b.y, -b.h + 40), canvasSize.height - 40)
         guides = found
-        item.wrappedValue.box = b
+        drag = Drag(id: it.id, start: start, box: b)
     }
 
-    private func resize(_ item: Binding<StageItem>, by t: CGSize, scale s: Double) {
-        if dragStart == nil { dragStart = item.wrappedValue.box }
-        guard let start = dragStart else { return }
+    private func resize(_ it: StageItem, by t: CGSize, scale s: Double) {
+        let start = start(it)
         var b = start
         var right = start.x + start.w + t.width / s
         var bottom = start.y + start.h + t.height / s
         var found: [Guide] = []
         if !freehand {
-            right = snapEdge(right, vertical: true, id: item.wrappedValue.id, guides: &found)
-            bottom = snapEdge(bottom, vertical: false, id: item.wrappedValue.id, guides: &found)
+            right = snapEdge(right, vertical: true, id: it.id, guides: &found)
+            bottom = snapEdge(bottom, vertical: false, id: it.id, guides: &found)
         }
         b.w = max(60, right - b.x)
         b.h = max(40, bottom - b.y)
         guides = found
-        item.wrappedValue.box = b
+        drag = Drag(id: it.id, start: start, box: b)
     }
 
     /// Where edges can land: the canvas edges and centre, and every other
@@ -219,7 +251,7 @@ struct StageLayoutEditor: View {
                     ColorPicker("", selection: Binding(get: { item.wrappedValue.color.color }, set: { item.wrappedValue.color = RGBA($0) })).labelsHidden()
                 }
                 Caps(tr("Position"))
-                BoxEditor(box: item.box)
+                BoxEditor(box: Binding(get: { box(item.wrappedValue) }, set: { item.wrappedValue.box = $0 }))
                 HStack(spacing: 6) {
                     PillButton(title: tr("Centre")) { item.wrappedValue.box.x = (canvasSize.width - item.wrappedValue.box.w) / 2 }
                     PillButton(title: tr("Full width")) { item.wrappedValue.box.x = 40; item.wrappedValue.box.w = canvasSize.width - 80 }

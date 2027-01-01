@@ -106,6 +106,8 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- Moving and sizing items in a stage layout lagged behind the mouse and shook. They now follow it exactly. The stage
+  screens take the new place when the mouse lets go, and a whole drag is one change to the show.
 - A clock, date or timer in a slide's words ({time}) is filled in on stage text too. It showed the braces.
 - Saving could write over a presentation file that couldn't be read, or one of two files with the same id, when a
   presentation had the same name.
