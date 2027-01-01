@@ -49,13 +49,11 @@ struct CompositeOverlay: View {
                let p = live.presentation(for: live.announcement) {
                 OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), videosBehind: !includeMedia)
             }
-            if look.layers.contains(.props) {
-                ForEach(store.show.props.filter { live.props.contains($0.id) }) { prop in
-                    ZStack(alignment: .topLeading) {
-                        ForEach(prop.elements) { e in ElementView(element: e, theme: store.defaultTheme, useThemeBox: false, live: true) }
-                    }
-                    .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
+            ForEach(live.shownProps(look)) { prop in
+                ZStack(alignment: .topLeading) {
+                    ForEach(prop.elements) { e in ElementView(element: e, theme: store.defaultTheme, useThemeBox: false, live: true) }
                 }
+                .frame(width: canvasSize.width, height: canvasSize.height, alignment: .topLeading)
             }
             if look.layers.contains(.messages), let msg = live.message,
                let def = store.show.messages.first(where: { $0.id == msg.id }) {
@@ -164,7 +162,7 @@ struct OverlaySnapshot: Equatable {
             let own = store.theme(for: p, slide: ps.slide)
             s.announcement = ShownSlide(slide: store.laidOut(ps.slide, in: own), theme: own, start: live.announceShownAt)
         }
-        if look.layers.contains(.props) { s.props = store.show.props.filter { live.props.contains($0.id) } }
+        s.props = live.shownProps(look)
         if look.layers.contains(.messages), let msg = live.message, let def = store.show.messages.first(where: { $0.id == msg.id }) {
             s.message = SlideElement(text: msg.text, box: def.box, style: def.style, fill: def.fill)
         }

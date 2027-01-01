@@ -12,7 +12,7 @@ import Foundation
 ///     Base slide      1 elements, the one in front first
 ///     Slide element   6 what fills in its words (4 a clock, 22 a slide number, 24 the presentation's name)
 ///     Graphics        5 opacity, 8 shape {3 {1 its kind, 1 for a rectangle}}, 9 fill {2 gradient {4 stops {1 color}}}
-///     Action          9 type: 2 media, 6 prop, 11 slide, 23 macro
+///     Action          9 type: 2 media, 11 slide (5 clear, 6 prop and 23 macro are in `WorkspaceProps`)
 enum ProPresenterSongs {
     /// One library: a folder in Libraries.
     struct Folder: Identifiable, Hashable {
@@ -24,14 +24,14 @@ enum ProPresenterSongs {
 
     /// What doesn't come in from a file, or can't look the same.
     enum Loss: Hashable, Comparable {
-        case props, macros, actions, gradient, shape, effect, liveInput, link
-        case media(String)
+        case macros, actions, gradient, shape, effect, liveInput, link
+        case media(String), prop(String)
 
         var title: String {
             switch self {
             case .media(let name): tr("Not found: \(name)")
-            case .props: tr("Shows a prop, which isn't brought in")
-            case .macros: tr("Runs a macro, which isn't brought in")
+            case .prop(let name): tr("Prop not found: \(name)")
+            case .macros: tr("Runs a macro. What it does to props comes in, the rest doesn't.")
             case .actions: tr("Another action on a slide isn't brought in")
             case .gradient: tr("A gradient comes in as one color")
             case .shape: tr("A shape comes in as a rectangle")
@@ -46,6 +46,8 @@ enum ProPresenterSongs {
         var presentation: Presentation
         var losses: Set<Loss>
         var fonts: Set<String>
+        /// The overlays its slides show.
+        var props: [Prop] = []
     }
 
     struct Report {
@@ -53,6 +55,8 @@ enum ProPresenterSongs {
         /// The presentations each loss is in.
         var losses: [Loss: [String]] = [:]
         var fonts: [String] = []
+        /// The overlays that came in, and the workspace's props that nothing read here shows.
+        var props: [String] = [], unusedProps: [String] = []
         var stopped = false
     }
 
@@ -84,10 +88,10 @@ enum ProPresenterSongs {
     // MARK: Reading
 
     /// `copy` puts a file it uses in the library.
-    static func read(_ file: URL, media: WorkspaceMedia, copy: @escaping (MediaRef) throws -> MediaRef) throws -> Found {
+    static func read(_ file: URL, media: WorkspaceMedia, props: WorkspaceProps = WorkspaceProps(in: nil), copy: @escaping (MediaRef) throws -> MediaRef) throws -> Found {
         let data: Data
         do { data = try Data(contentsOf: file) } catch { throw ImportError.unreadable(file.lastPathComponent) }
-        var losses = Set<Loss>(), failure: Error?
+        var losses = Set<Loss>(), failure: Error?, overlays: [UUID: Prop?] = [:]
         func bring(_ url: PBMessage?) -> MediaRef? {
             guard let ref = media.find(url) else {
                 losses.insert(.media(WorkspaceMedia.names(url).first ?? tr("a file without a name")))
@@ -97,6 +101,14 @@ enum ProPresenterSongs {
         }
         var p = try ProPresenterImport.presentation(from: data, url: file) { cue, slide in
             slide.media = nil
+            let effect = props.effect(of: cue.messages(10))
+            losses.formUnion(effect.missing.map(Loss.prop))
+            if effect.otherMacros { losses.insert(.macros) }
+            if effect.clears { slide.actions.append(.clear(.props)) }
+            for id in effect.shows {
+                if overlays[id] == nil { overlays[id] = .some(props.overlay(id, losses: &losses, bring: bring)) }
+                if overlays[id] != .some(nil) { slide.actions.append(.showProp(id)) }
+            }
             for a in cue.messages(10) {
                 switch a.int(9) ?? 0 {
                 case 11:
@@ -106,20 +118,21 @@ enum ProPresenterSongs {
                 case 2:
                     guard let m = a.at(20, 5) else { continue }
                     if let url = m.message(2) { if slide.media == nil { slide.media = bring(url) } } else { losses.insert(.liveInput) }
-                case 6: losses.insert(.props)
-                case 23: losses.insert(.macros)
+                case 6, 23: break
+                case 5 where a.message(26)?.int(2) == 4: break
                 default: losses.insert(.actions)
                 }
             }
         }
         if let failure { throw failure }
         p.name = name(of: file)
-        let styles = p.groups.flatMap(\.slides).flatMap(\.elements)
+        let shown = overlays.values.compactMap { $0 }
+        let styles = p.groups.flatMap(\.slides).flatMap(\.elements) + shown.flatMap(\.elements)
         return Found(presentation: p, losses: losses,
-                     fonts: Set(styles.compactMap { $0.style?.font } + styles.flatMap { $0.spans ?? [] }.compactMap(\.font)))
+                     fonts: Set(styles.compactMap { $0.style?.font } + styles.flatMap { $0.spans ?? [] }.compactMap(\.font)), props: shown)
     }
 
-    private static func elements(of base: PBMessage, losses: inout Set<Loss>, bring: (PBMessage?) -> MediaRef?) -> [SlideElement] {
+    static func elements(of base: PBMessage, losses: inout Set<Loss>, bring: (PBMessage?) -> MediaRef?) -> [SlideElement] {
         let size = base.message(6)
         let sx = canvasSize.width / (ProPresenterImport.positive(size?.double(1)) ?? canvasSize.width)
         let sy = canvasSize.height / (ProPresenterImport.positive(size?.double(2)) ?? canvasSize.height)
@@ -298,6 +311,9 @@ enum ProPresenterSongs {
     /// Adds the presentations of each folder as the type chosen for it. One whose name is here already is passed over, or
     /// gets the file's slides and keeps the rest (its id, theme and transitions), so playlists still have it. `progress` is told how
     /// many files are done and says whether to go on.
+    ///
+    /// The props their slides show come in as overlays, once each. One that is here already stays as it is, or is made like
+    /// the file's when updating.
     @MainActor
     static func add(_ folders: [(Folder, PresentationKind)], updating: Bool, progress: (Int) -> Bool = { _ in true }) async -> Report {
         let store = Store.shared
@@ -305,13 +321,15 @@ enum ProPresenterSongs {
         for p in store.presentations { here[p.name.lowercased()] = p.id }
         guard let first = folders.first?.0.url else { return r }
         let media = await Task.detached { WorkspaceMedia(near: first) }.value, copies = Copies(store.mediaDir)
+        let workspace = await Task.detached { WorkspaceProps(in: media.root) }.value
+        var shown = Set<UUID>()
         for (folder, kind) in folders {
             for file in folder.files {
                 guard progress(done) else { r.stopped = true; break }
                 done += 1
                 let name = name(of: file), key = name.lowercased(), old = here[key]
                 if now.contains(key) || (old != nil && !updating) { r.skipped.append(name); continue }
-                let result = await Task.detached { Result { try read(file, media: media) { try copies.copy($0) } } }.value
+                let result = await Task.detached { Result { try read(file, media: media, props: workspace) { try copies.copy($0) } } }.value
                 switch result {
                 case .failure(let e): r.failed.append("\(file.lastPathComponent): \(e.localizedDescription)")
                 case .success(let f):
@@ -327,6 +345,16 @@ enum ProPresenterSongs {
                     }
                     p.kind = kind
                     store.endUndoBurst()
+                    for prop in f.props where shown.insert(prop.id).inserted {
+                        let at = store.show.props.firstIndex { $0.id == prop.id }
+                        guard at == nil || updating else { continue }
+                        r.props.append(prop.name)
+                        store.editShow { s in
+                            guard let at else { s.props.append(prop); return }
+                            s.props[at].name = prop.name; s.props[at].elements = prop.elements
+                        }
+                    }
+                    store.endUndoBurst()
                     store.update(p)
                     now.insert(key)
                     for l in f.losses { r.losses[l, default: []].append(name) }
@@ -335,6 +363,9 @@ enum ProPresenterSongs {
             }
         }
         _ = progress(done)
+        // Files passed over weren't read, so what they showed when they came in counts too.
+        let used = shown.union(store.show.props.map(\.id))
+        if !now.isEmpty { r.unusedProps = workspace.props.filter { !used.contains($0.key) }.map(\.value.name).sorted() }
         r.fonts = fonts.filter { !isHere($0) }.sorted()
         return r
     }

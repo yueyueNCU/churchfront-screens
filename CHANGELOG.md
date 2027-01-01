@@ -6,6 +6,13 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Props come in with a ProPresenter library. The props its slides show, such as a song's name over every slide, become
+  overlays with the same place, font, size and color, and go up and come down where they did, also when a macro did it.
+  Bringing in more songs doesn't make them twice and keeps what you changed, unless you choose to update. A prop that only
+  shows a camera, and props none of the presentations use, are listed and left out.
+- Words that fill themselves in, such as {title}, work in overlays too. They follow the slide on screen and go away with it. A
+  screen with a theme or lower third of its own, such as the stream, leaves them out, unless its theme has a text box with their name.
+- An action that shows an overlay and leaves it up when it already is, beside the one that turns it on and off.
 - A presentation that is set to a theme keeps the theme as it was then. Changing the theme later, or deleting it, no longer
   changes presentations already made. When the theme has changed since, Update to the theme appears beside the
   presentation's theme and uses it as it is now, and the theme's own page can update every presentation set to it at once.
@@ -22,7 +29,7 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   name, place, font, size, color, outline and shadow, pictures on slides, and a copy of each background in the library.
   Linked names and slide numbers still fill themselves in. You say what each library holds (songs, scripture and so on),
   since the files don't. Presentations already here are passed over, or updated and kept in their playlists. At the end it
-  lists files that weren't found, fonts this Mac doesn't have, and what isn't brought in, such as props and macros. Files
+  lists files that weren't found, fonts this Mac doesn't have, and what isn't brought in, such as macros. Files
   dropped on the window still follow the theme of their type.
 - A lower third, a stream theme and the stage leave out text that only fills itself in, such as the song's name over every
   verse, unless they have a text box for it.

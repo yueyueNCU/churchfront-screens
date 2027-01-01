@@ -41,6 +41,8 @@ enum LibraryUpgrade {
         Step(what: "A theme's text box can fill itself in.") { _ in },
         // And for a presentation's copy of its theme. `Store.load` makes the copies, once the themes are read.
         Step(what: "A presentation keeps a copy of the theme it is given.") { _ in },
+        // And for a kind of action an older app doesn't know.
+        Step(what: "An action can show an overlay that may be up already.") { _ in },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }
