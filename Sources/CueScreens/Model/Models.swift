@@ -567,6 +567,7 @@ struct Theme: Codable, Hashable, Identifiable {
     var boxes: [ThemeBox] = []           // the others
     var soloBox: Box? = nil              // where the main box sits when no second language is shown; nil is the same place
     var languageOrder: [String] = []     // which language the main box takes first when its own is missing
+    var onlyNamed: Bool = false          // the main box shows only text with its name, and is empty when a slide has none
     var hidesUnmatched: Bool = false     // leaves out titles and references it has no box for, instead of adding them to the main text
 
     init(id: UUID = UUID(), name: String, text: TextStyle = TextStyle(), textBox: Box = .safe, background: RGBA = .black, media: MediaRef? = nil) {
@@ -586,6 +587,7 @@ struct Theme: Codable, Hashable, Identifiable {
         boxes = c.decodeLossy([ThemeBox].self, forKey: .boxes) ?? []
         soloBox = try? c.decode(Box.self, forKey: .soloBox)
         languageOrder = c.decodeLossy([String].self, forKey: .languageOrder) ?? []
+        onlyNamed = (try? c.decode(Bool.self, forKey: .onlyNamed)) ?? false
         hidesUnmatched = (try? c.decode(Bool.self, forKey: .hidesUnmatched)) ?? false
     }
 }
@@ -750,6 +752,7 @@ struct StageItem: Codable, Hashable, Identifiable {
     var prefix: String? = nil            // before the words, e.g. the next group's "Next: "
     var showKey: Bool? = nil             // the song's key beside the group name; nil shows it
     var textBox: String? = nil           // current and next text: which of the slide's texts; nil all, "" the main one, or a text box's name
+    var onlyNamed: Bool = false          // with a `textBox` name: shows nothing on a slide without that text, instead of another language
     var clockFormat: String? = nil       // e.g. "h:mm", "HH:mm:ss"; nil is "h:mm:ss"
 
     init(id: UUID = UUID(), kind: StageItemKind, box: Box, size: Double = 60, color: RGBA = .white,
@@ -788,6 +791,7 @@ struct StageItem: Codable, Hashable, Identifiable {
         prefix = try? c.decode(String.self, forKey: .prefix)
         showKey = try? c.decode(Bool.self, forKey: .showKey)
         textBox = try? c.decode(String.self, forKey: .textBox)
+        onlyNamed = (try? c.decode(Bool.self, forKey: .onlyNamed)) ?? false
         clockFormat = try? c.decode(String.self, forKey: .clockFormat)
     }
 }

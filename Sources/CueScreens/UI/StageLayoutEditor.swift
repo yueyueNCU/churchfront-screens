@@ -208,7 +208,7 @@ struct StageLayoutEditor: View {
                         .font(Signal.bodySm).foregroundStyle(Signal.inkMuted)
                 }
                 if item.wrappedValue.kind == .currentText || item.wrappedValue.kind == .nextText {
-                    TextBoxPicker(pick: item.textBox)
+                    TextBoxPicker(pick: item.textBox, onlyNamed: item.onlyNamed)
                     Toggle("Chords above the words", isOn: item.showChords).toggleStyle(.checkbox)
                     Toggle("Nashville numbers", isOn: item.numbers).toggleStyle(.checkbox)
                 }

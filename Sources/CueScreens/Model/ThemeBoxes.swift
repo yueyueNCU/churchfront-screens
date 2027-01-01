@@ -7,7 +7,8 @@ import Foundation
 //
 // What a theme has no box for depends on what it is. Languages say the same thing, so one of them is enough: the main
 // box is never left empty while another language could fill it, and the rest are left out. Anything else (a title, a
-// verse's reference) says something of its own, so it joins the main text.
+// verse's reference) says something of its own, so it joins the main text. A theme can also say that its main box shows
+// only text with its name (`Theme.onlyNamed`): then nothing stands in and nothing joins, and the box can be empty.
 
 /// A named text box of a theme, beside its main one.
 struct ThemeBox: Codable, Hashable, Identifiable {
@@ -89,6 +90,9 @@ extension Theme {
         return Box(x: all.x, y: all.y + h + gap, w: all.w, h: all.h - h - gap)
     }
 
+    /// The main box takes only text with its name. A box without a name has nothing to match.
+    var showsOnlyNamed: Bool { onlyNamed && !TextBoxNames.key(boxName).isEmpty }
+
     /// This theme as one text object meets it: its box's style and place as the main ones. The editors show and change
     /// an object's look through it.
     func facing(_ e: SlideElement) -> Theme {
@@ -104,11 +108,12 @@ extension Slide {
     /// style of its own. `replacing` is for a screen whose look puts its theme over the presentation's: only the words
     /// are kept, as `flattened` does. `hidden` is the names of what isn't shown. Laying the result out again changes nothing.
     func laidOut(in theme: Theme, replacing: Bool = false, names: () -> TextBoxNames) -> (slide: Slide, hidden: [String]) {
-        guard !theme.boxes.isEmpty || elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else {
+        let strict = theme.showsOnlyNamed
+        guard strict || !theme.boxes.isEmpty || elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else {
             return (replacing ? flattened : self, [])
         }
         let names = names()
-        guard !theme.boxes.isEmpty || elements.contains(where: { $0.kind == .text && names.isLanguage($0.name) != nil }) else {
+        guard strict || !theme.boxes.isEmpty || elements.contains(where: { $0.kind == .text && names.isLanguage($0.name) != nil }) else {
             return (replacing ? flattened : self, [])
         }
         /// What a text goes by: a name no theme has is only a label in the object list.
@@ -146,7 +151,9 @@ extension Slide {
                 .map { TextBoxNames.key(name($0)) }
         }
         var mainEmpty: Bool { slots[0].isEmpty && !taken.contains(0) }
-        if mainEmpty || !languageShown, let pick = best(spare) {
+        if strict {
+            // Nothing stands in.
+        } else if mainEmpty || !languageShown, let pick = best(spare) {
             slots[0] += spare.filter { TextBoxNames.key(name($0)) == pick }
             spare.removeAll { TextBoxNames.key(name($0)) == pick }
         } else if mainEmpty, theme.boxIsLanguage,
@@ -155,7 +162,7 @@ extension Slide {
             slots[0] = slots[from]; slots[from] = []
         }
         var hidden = spare
-        if theme.hidesUnmatched { hidden += others } else { slots[0] = (slots[0] + others).sorted() }
+        if strict || theme.hidesUnmatched { hidden += others } else { slots[0] = (slots[0] + others).sorted() }
 
         // Alone, the main language has its own place, when the theme gives it one.
         let paired = theme.boxes.indices.contains { theme.boxes[$0].isLanguage && (!slots[$0 + 1].isEmpty || taken.contains($0 + 1)) }
@@ -204,11 +211,16 @@ extension Store {
     /// A slide as a look shows it: in the theme the look puts on that screen, else its presentation's own. Nil when
     /// the look's theme leaves nothing to show.
     func shown(_ s: Slide, of p: Presentation, look: ScreenLook) -> (slide: Slide, theme: Theme, hidden: [String])? {
+        let r = arranged(s, of: p, look: look)
+        return look.themeID != nil && r.slide.elements.isEmpty ? nil : r
+    }
+
+    /// `shown`, with a slide that has nothing left to show too, to say what is missing from it.
+    func arranged(_ s: Slide, of p: Presentation, look: ScreenLook) -> (slide: Slide, theme: Theme, hidden: [String]) {
         let own = theme(for: p)
         // A screen whose look sets a theme (the stream's lower third) uses the presentation's own stream theme when it has one.
         let t = look.themeID == nil ? own : theme(p.streamThemeID) ?? theme(look.themeID).map { withBuild($0, of: p) } ?? own
         let r = s.laidOut(in: t, replacing: look.themeID != nil) { textBoxNames(own: own) }
-        if look.themeID != nil, r.slide.elements.isEmpty { return nil }
         return (r.slide, t, r.hidden)
     }
 

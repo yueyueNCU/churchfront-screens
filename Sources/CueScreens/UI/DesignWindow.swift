@@ -658,7 +658,7 @@ struct LookEditor: View {
                     let song = store.typeTheme(.song) ?? store.defaultTheme
                     let sample = ThemeCanvas.slide(.song, in: song), of = Presentation(name: "", kind: .song)
                     if let lt = store.show.lowerThirds.first(where: { $0.id == sl.wrappedValue.lowerThirdID }) {
-                        LowerThirdView(design: lt, lines: store.shown(sample, of: of, in: lt, start: nil).lines)
+                        if let shown = store.shown(sample, of: of, in: lt, start: nil) { LowerThirdView(design: lt, lines: shown.lines) }
                     } else {
                         if let shown = store.shown(sample, of: of, look: sl.wrappedValue) { SlideCanvas(slide: shown.slide, theme: shown.theme) }
                     }

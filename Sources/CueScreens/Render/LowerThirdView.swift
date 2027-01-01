@@ -100,7 +100,7 @@ struct LowerThirdView: View {
                 }
                 VStack(alignment: textAlign, spacing: design.lineGap) {
                     // Each line keeps its own alignment (line 2 used to follow line 1).
-                    line(l1, design.line1).frame(maxWidth: .infinity, alignment: Self.edge(design.line1.hAlign))
+                    if !l1.isEmpty || l2.isEmpty { line(l1, design.line1).frame(maxWidth: .infinity, alignment: Self.edge(design.line1.hAlign)) }
                     if !l2.isEmpty { line(l2, design.line2).frame(maxWidth: .infinity, alignment: Self.edge(design.line2.hAlign)) }
                 }
                 .frame(maxWidth: .infinity, alignment: Alignment(horizontal: textAlign, vertical: .center))

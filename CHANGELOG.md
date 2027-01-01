@@ -15,6 +15,8 @@ All notable changes to Churchfront Screens are recorded here. The format follows
   one item for each. A slide without the language shows the one it has, once.
 - The Bible window can put a second translation on the same slides. Both are cut at the same verses, each goes in its own
   text box, and the reference, in the first translation's language, in another. It can make a theme for them.
+- "Only text with this name" on a theme's main text box, a lower third or a stage layout's text: a slide without that text
+  leaves it empty, instead of showing another language, a title or a reference there.
 - Lyrics coming in (text files, pasted, Planning Center) can name their sections in Chinese (主歌, 副歌 2, 第一節), in 【】
   or with a full-width colon, and number their verses (1. 2.). The sections get the colors the English ones have.
 - Text files in Big5 are read. They came in as the wrong characters.

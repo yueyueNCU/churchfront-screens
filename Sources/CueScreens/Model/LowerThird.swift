@@ -44,6 +44,7 @@ struct LowerThird: Codable, Hashable, Identifiable {
     // The words
     var textBox: String? = nil            // which of a slide's texts: nil all of them, "" the main one, or a text box's name
     var secondBox: String? = nil          // the text box for the second line, instead of splitting the first one's words
+    var onlyNamed = false                 // with a `textBox` name: no other language stands in for it
     var split: Split = .firstLine
     var line1: TextStyle = LowerThird.defaultLine1
     var line2: TextStyle = LowerThird.defaultLine2
@@ -87,6 +88,7 @@ struct LowerThird: Codable, Hashable, Identifiable {
         logoPath = try? c.decode(String.self, forKey: .logoPath)
         textBox = try? c.decode(String.self, forKey: .textBox)
         secondBox = try? c.decode(String.self, forKey: .secondBox)
+        onlyNamed = (try? c.decode(Bool.self, forKey: .onlyNamed)) ?? d.onlyNamed
         split = (try? c.decode(Split.self, forKey: .split)) ?? d.split
         line1 = (try? c.decode(TextStyle.self, forKey: .line1)) ?? d.line1
         line2 = (try? c.decode(TextStyle.self, forKey: .line2)) ?? d.line2

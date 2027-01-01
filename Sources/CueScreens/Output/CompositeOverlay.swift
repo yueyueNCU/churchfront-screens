@@ -39,8 +39,8 @@ struct CompositeOverlay: View {
                 }
             }
             if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
-               let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }), !ps.slide.flattened.elements.isEmpty {
-                LowerThirdView(design: lt, lines: store.shown(ps.slide, of: p, in: lt, start: nil).lines)
+               let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }) {
+                if let shown = store.shown(ps.slide, of: p, in: lt, start: nil) { LowerThirdView(design: lt, lines: shown.lines) }
             } else if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
                let shown = store.shown(ps.slide, of: p, look: look) {
                 OverlaySlideCanvas(slide: shown.slide, theme: shown.theme, videosBehind: !includeMedia)
@@ -145,7 +145,7 @@ struct OverlaySnapshot: Equatable {
         let shownMedia = canvas.map { live.media(onCanvas: $0) } ?? (live.media ?? (live.logo ? store.show.logo : nil))
         s.themeBackground = !(look.layers.contains(.media) && shownMedia != nil)
         if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
-           let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }), !ps.slide.flattened.elements.isEmpty {
+           let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }) {
             s.slide = store.shown(ps.slide, of: p, in: lt, start: live.slideShownAt)
         } else if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
            look.lowerThirdID == nil, let shown = store.shown(ps.slide, of: p, look: look) {
@@ -156,7 +156,7 @@ struct OverlaySnapshot: Equatable {
             let own = store.theme(for: p)
             let gone = lt.map { store.shown(ps.slide, of: p, in: $0, start: live.leftSlideShownAt) }
                 ?? ShownSlide(slide: store.laidOut(ps.slide, in: own), theme: own, start: live.leftSlideShownAt)
-            if gone.outLength > 0, Date().timeIntervalSince(live.slideLeftAt) < gone.outLength, gone.slide.id != s.slide?.slide.id {
+            if let gone, gone.outLength > 0, Date().timeIntervalSince(live.slideLeftAt) < gone.outLength, gone.slide.id != s.slide?.slide.id {
                 s.leaving = gone; s.leftAt = live.slideLeftAt
             }
         }

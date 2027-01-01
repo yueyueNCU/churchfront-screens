@@ -235,6 +235,8 @@
 "A presentation or a single slide can have its own, in the editor." = "簡報或單張投影片可在編輯器中各自設定。";
 "A screen" = "某個螢幕";
 "A screen's own fade wins over the show's, the song's and the slide's. Stage screens always cut." = "螢幕自己的淡化設定優先於節目、歌曲和投影片的設定。舞台螢幕一律直接切換。";
+"A slide without this text leaves the box empty, instead of showing another language, a title or a reference in it" = "投影片沒有這段文字時，文字框會留空，不會改放另一種語言、標題或出處";
+"A slide without this text shows nothing here, instead of another language" = "投影片沒有這段文字時，這裡不顯示任何內容，不會改用另一種語言";
 "A slide's text goes in the box with the same name, in whichever theme a screen uses" = "不論螢幕使用哪個主題，投影片的文字都會放進同名的文字框";
 "A slot to fill later. Drop a presentation here from the Library." = "留待稍後填入的空位。從資料庫把簡報拖到這裡。";
 "A switcher's GPI and custom controls" = "切換器的 GPI 與自訂控制";
@@ -1044,6 +1046,7 @@
 "Intro: auto" = "前奏：自動";
 "Intro: blank" = "前奏：空白";
 "Intro: words" = "前奏：歌詞";
+"Isn't shown: the main box takes only text called %@." = "不會顯示：主要文字框只顯示名稱為「%@」的文字。";
 "It comes out of %@ everywhere that group is used. There is no undo." = "所有使用這個群組的地方都會從 %@ 移除它。此動作無法還原。";
 "It doesn't have all 66 books." = "檔案沒有完整的 66 卷書。";
 "It goes out the way it came in, as the words leave or the next slide comes." = "文字離開或下一張投影片出現時，以進場的方式反向離場。";
@@ -1524,6 +1527,7 @@
 "Only apps on this Mac can control it." = "只有這台 Mac 上的 App 能控制。";
 "Only in this theme" = "只改這個主題";
 "Only its Show mode button, or a person running it here." = "只有現場模式的按鈕，或有人在這裡執行。";
+"Only text with this name" = "只顯示同名文字";
 "Only the listed addresses." = "僅限列出的位址。";
 "Only when Churchfront Tracks is on a network Bonjour doesn't reach, such as another VLAN: its IP address." = "只有在 Churchfront Tracks 位於 Bonjour 到不了的網路（例如另一個 VLAN）時才需要：填入它的 IP 位址。";
 "Opacity" = "不透明度";

@@ -70,6 +70,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 主題多文字框 | `theme-text-boxes` | 文字依名稱放進同名的文字框，規則集中在 `Model/ThemeBoxes.swift`。語言互相替代（同名優先、空位遞補），其他文字併入主要文字。所有畫面都經過 `Slide.laidOut` 或 `Store.shown`，合併官方更新時，新的繪製路徑也要經過它。資料庫格式升為第 2 版，舊版 App 只能唯讀開啟。 |
 | 下方字幕與舞台螢幕選語言 | `lower-third-stage-languages`（疊在 `theme-text-boxes` 上） | 各自選要顯示哪個文字框，規則集中在 `Model/WordsPick.swift`，選單在 `UI/WordsPickers.swift`。沒選時跟官方版一樣顯示全部文字。 |
 | 雙語聖經 | `bilingual-bible`（疊在 `lower-third-stage-languages` 上） | 聖經視窗可選第二譯本。逐節對齊、文字框和主題的規則在 `Bible/BibleParallel.swift`，選單在 `UI/SecondTranslationRow.swift`。只選一種譯本時走原本的程式。改了 `bible` 工具的說明後，要用 `CUESCREENS_WRITE_CATALOG=1` 跑一次自動測試來更新 `Connector/catalog.json`。 |
+| 只顯示同名文字 | `only-matching-text`（疊在 `bilingual-bible` 上） | `onlyNamed` 欄位，主題、下方字幕和舞台項目各有一個，預設關閉。開啟後不遞補語言也不併入其他文字，所以畫面可能空白，字幕條沒有文字時整條不出現。 |
 
 ### 已知限制
 

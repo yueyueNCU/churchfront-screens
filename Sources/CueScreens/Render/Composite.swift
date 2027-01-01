@@ -99,8 +99,7 @@ struct ScreenComposite: View {
     private var ownMedia: Transition? { store.show.screens.first { $0.id == screenID }?.mediaTransition }
 
     private func slideItem(_ look: ScreenLook) -> ShownSlide? {
-        guard look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
-              look.lowerThirdID == nil || !ps.slide.flattened.elements.isEmpty else { return nil }   // no empty lower third bar
+        guard look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide) else { return nil }
         if let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }) {
             return store.shown(ps.slide, of: p, in: lt, start: live.slideShownAt)
         }

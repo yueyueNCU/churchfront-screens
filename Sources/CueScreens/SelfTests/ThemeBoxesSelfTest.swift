@@ -55,6 +55,18 @@ enum ThemeBoxesSelfTest {
         var englishOnly = plain; englishOnly.boxName = "English"
         check("boxes.stream.englishTheme", show(both, englishOnly, own: room) == "a@600 -中文")
 
+        // A main box for only its own text: nothing stands in for it or joins it, and it can be empty.
+        var only = plain; only.boxName = "中文"; only.onlyNamed = true
+        check("boxes.only.stream", show(both, only, own: room) == "甲@600 -English" && show(english, only, own: room) == " -English"
+              && show(slide(("中文", "甲"), ("出處", "r")), only, own: room) == "甲@600 -出處" && show(slide(("標題", "t"), ("重點", "p")), only, own: talk) == " -標題,重點")
+        var onlyRoom = room; onlyRoom.onlyNamed = true
+        check("boxes.only.room", show(both, onlyRoom) == "甲@50 a@600" && show(english, onlyRoom) == "a@600" && show(three, onlyRoom) == "a@600 -台語")
+        check("boxes.only.unnamed", show(slide(("", "甲")), only, own: plain) == "甲@600" && show(slide(("", "甲")), only, own: room) == "甲@600" && show(slide(("", "甲")), only) == "甲@600"
+              && show(slide(("", "a")), only, own: { var t = plain; t.boxName = "English"; return t }()) == " -English")
+        // Without a name there is nothing to keep to.
+        var nameless = plain; nameless.onlyNamed = true
+        check("boxes.only.needsName", show(english, nameless, own: room) == "a@600")
+
         // Text with no name is the main text of its own theme, so songs made before names need no work.
         check("boxes.unnamed", show(slide(("", "甲"), ("English", "a")), room) == "甲@50 a@600"
               && show(slide(("", "甲"), ("English", "a")), plain, own: room) == "甲@600 -English"
@@ -96,6 +108,10 @@ enum ThemeBoxesSelfTest {
         check("boxes.look", store.shown(both, of: song, look: stream)?.slide.plainText == "甲" && store.shown(both, of: song, look: ScreenLook())?.slide.elements.count == 2
               && store.shown(Slide(elements: []), of: song, look: stream) == nil)
         check("boxes.uses", store.usesOfBoxName("English", besides: room.id) == (1, 0) && store.unusedBoxNames(in: plain).contains("English"))
+        var onlyChinese = plain; onlyChinese.id = UUID(); onlyChinese.boxName = "中文"; onlyChinese.onlyNamed = true
+        store.editShow { $0.themes.append(onlyChinese) }
+        check("boxes.only.look", store.shown(english, of: song, look: ScreenLook(themeID: onlyChinese.id)) == nil
+              && store.arranged(english, of: song, look: ScreenLook(themeID: onlyChinese.id)).hidden == ["English"])
         store.renameTextBox("English", to: "英文")
         let renamed = store.presentation(song.id)
         check("boxes.rename", store.theme(room.id)?.boxes[0].name == "英文" && renamed?.groups[0].slides[0].elements[1].name == "英文"
