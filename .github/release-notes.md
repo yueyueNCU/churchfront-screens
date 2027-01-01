@@ -1,4 +1,4 @@
-教會現場投影用的 Mac App。需要 macOS 14 以上，Apple 晶片和 Intel 都可以用。
+教會現場投影用的 Mac App。需要 Apple 晶片（M1 或更新）的 Mac，macOS 14 以上。Intel 的 Mac 不能用。
 
 ## 安裝
 
