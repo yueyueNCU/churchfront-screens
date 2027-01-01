@@ -1,8 +1,8 @@
-// cuescreens-mcp: the Claude connector for Churchfront Screens (named "churchfront-screens" in Claude).
+// cuescreens-mcp: the Claude connector for Churchfront Screens (named "knc-screens" in Claude).
 //
 // The Claude app starts this over stdio (MCP, newline-delimited JSON-RPC 2.0).
 // It forwards every tool call to the running CueScreens through the
-// local bridge described in ~/Library/Application Support/CueScreens/bridge.json,
+// local bridge described in ~/Library/Application Support/knc_screens/bridge.json,
 // starting the app first if it is not open.
 //
 // Claude starts this server for every new chat and asks for its tools right
@@ -18,7 +18,7 @@ import Foundation
 import AppKit
 
 let supportedVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
-let bundleID = "com.churchfront.cuescreens"
+let bundleID = "com.knc.screens"   // the app's names, from AppPlaces
 
 func log(_ s: String) { FileHandle.standardError.write(Data("cuescreens-mcp: \(s)\n".utf8)) }
 
@@ -44,7 +44,7 @@ struct Bridge {
     static var infoFile: URL {
         if let testFile { return URL(fileURLWithPath: testFile) }
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CueScreens/bridge.json")
+            .appendingPathComponent("knc_screens/bridge.json")
     }
 
     static func read() -> Bridge? {
@@ -185,7 +185,7 @@ while let line = readLine(strippingNewline: true) {
         var result: [String: Any] = [
             "protocolVersion": version,
             "capabilities": ["tools": ["listChanged": false]],
-            "serverInfo": ["name": "churchfront-screens", "version": "0.2.2"],
+            "serverInfo": ["name": "knc-screens", "version": "0.2.2"],
         ]
         if let ins = Catalog.current()?["instructions"] as? String {
             result["instructions"] = ins

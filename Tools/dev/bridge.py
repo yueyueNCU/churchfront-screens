@@ -5,7 +5,7 @@
   python3 Tools/dev/bridge.py playback '{"action":"status"}'
 """
 import json, os, socket, sys
-b = json.load(open(os.path.expanduser("~/Library/Application Support/CueScreens/bridge.json")))
+b = json.load(open(os.path.expanduser("~/Library/Application Support/knc_screens/bridge.json")))
 req = {"token": b["token"], "op": "call", "name": sys.argv[1], "input": json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}}
 s = socket.create_connection(("127.0.0.1", b["port"]), timeout=120)
 s.sendall((json.dumps(req) + "\n").encode())

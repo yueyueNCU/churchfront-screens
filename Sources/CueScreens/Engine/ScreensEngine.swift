@@ -18,7 +18,7 @@ enum EnginePaths {
     /// CUESCREENS_ENGINE_DIR gives a test run its own engine, leaving one already running alone.
     static let dir: URL = {
         let u = ProcessInfo.processInfo.environment["CUESCREENS_ENGINE_DIR"].map { URL(fileURLWithPath: $0) }
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CueScreens Engine")
+            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(AppPlaces.folder + " engine")
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         return u
     }()

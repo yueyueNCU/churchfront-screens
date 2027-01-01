@@ -8,7 +8,7 @@ import Observation
 /// frames a second, with sound from an audio input (the console's USB, Dante
 /// Virtual Soundcard, a capture card).
 ///
-/// Recording is built in (H.264 and AAC in a .mov, in ~/Movies/CueScreens).
+/// Recording is built in (H.264 and AAC in a .mov, in ~/Movies/knc_screens).
 /// Streaming sends the same picture to YouTube, Facebook, Resi or any RTMP
 /// address through ffmpeg (Homebrew's, or one placed beside the app). Stream
 /// keys live in the keychain.

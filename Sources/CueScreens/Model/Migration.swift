@@ -5,10 +5,12 @@ import Foundation
 /// preferences are copied across: copied, never moved, so an earlier copy of the app still in use keeps working.
 /// Keychain entries come over one at a time, the first time each is read (`Keychain.get`). Nothing under an earlier
 /// name is changed or deleted.
+///
+/// This copy of the app has no earlier builds, and those belong to Churchfront's: the lists are empty, so nothing is copied.
 enum Migration {
     /// Newest first: the first one found on disk wins.
-    static let oldNames = ["CueScreen"]
-    static let oldBundleIDs = ["com.churchfront.cuescreen"]
+    static let oldNames: [String] = []
+    static let oldBundleIDs: [String] = []
     private static let doneKey = "migratedToCueScreens"
 
     static func runOnce() {

@@ -4,7 +4,7 @@ import Network
 /// The private line between the Claude connector (the `cuescreens-mcp` helper,
 /// started by the Claude app) and this app. It listens on 127.0.0.1 only, on
 /// a port the system picks, and answers only callers holding the token in
-/// ~/Library/Application Support/CueScreens/bridge.json (owner only).
+/// ~/Library/Application Support/knc_screens/bridge.json (owner only).
 ///
 /// One JSON object per line each way:
 ///   {"token": "...", "op": "list"}                         -> {"tools": [...], "instructions": "..."}
@@ -18,8 +18,7 @@ final class MCPBridge {
     private(set) var port: UInt16 = 0
 
     static var infoFile: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CueScreens/bridge.json")
+        AppPlaces.support.appendingPathComponent("bridge.json")
     }
 
     func start() {

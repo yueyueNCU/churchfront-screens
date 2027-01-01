@@ -540,6 +540,11 @@ enum BugfixSelfTest {
         try? Data("{}".utf8).write(to: src.appendingPathComponent("show.json"))
         try? Data("{}".utf8).write(to: src.appendingPathComponent("Presentations/Song.json"))
         try? Data([1]).write(to: busy.appendingPathComponent("other file.txt"))
+        // Beside Churchfront's own app, neither uses the other's folders, also when its folders are there already.
+        for name in ["Churchfront Screens", "CueScreens", "CueScreen"] { try? fm.createDirectory(at: busy.appendingPathComponent(name), withIntermediateDirectories: true) }
+        check("places.folder", LibraryLocation.appFolder(in: busy).lastPathComponent == "knc_screens" && LibraryLocation.defaultName == "Documents/knc_screens")
+        check("places.apart", ([LibraryLocation.defaultRoot, LibraryLocation.recordingsFolder, MCPBridge.infoFile, SoftLoop.cacheDirectory(), Watchdog.folder])
+            .allSatisfy { $0.path.contains("/knc_screens") && !$0.path.contains("CueScreen") } && Migration.oldNames.isEmpty && Migration.oldBundleIDs.isEmpty)
         check("214.isLibrary", LibraryLocation.isLibrary(src) && !LibraryLocation.isLibrary(empty))
         check("214.target.empty", LibraryLocation.moveTarget(in: empty) == empty)
         check("214.target.busy", LibraryLocation.moveTarget(in: busy) == busy.appendingPathComponent(LibraryLocation.folderName))

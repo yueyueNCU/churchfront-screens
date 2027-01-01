@@ -5,7 +5,7 @@ import Foundation
 /// Soft loops, for footage that has no loop built into its edit, which usually needs a 2 second fade between
 /// the end and the beginning of the clip. A file with soft loop on (`ShowConfig.softLoops`, right-click it in the media bin) plays, wherever it
 /// loops, from a copy whose last 2 s crossfade into its start, so the jump back is invisible. The copy is made once,
-/// in the background, and kept in Application Support/CueScreens/Soft Loops (keyed on the file, its size and date, so
+/// in the background, and kept in Application Support/knc_screens/Soft Loops (keyed on the file, its size and date, so
 /// an edited file is made again). Until it is ready the file plays as it is. The copy has no sound and is 2 s shorter.
 final class SoftLoop: @unchecked Sendable {
     static let shared = SoftLoop()
@@ -91,8 +91,7 @@ final class SoftLoop: @unchecked Sendable {
     }
 
     static func cacheDirectory() -> URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("CueScreens/Soft Loops", isDirectory: true)
+        AppPlaces.support.appendingPathComponent("Soft Loops", isDirectory: true)
     }
 
     static func cacheURL(for path: String) -> URL? {
