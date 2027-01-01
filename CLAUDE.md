@@ -69,6 +69,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 中文歌詞匯入 | `chinese-lyrics` | 認得中文段落名稱、【】、全形冒號和「1.」節數，並能讀 Big5 檔。規則集中在 `Import/ChineseLyrics.swift`。數字節數只用在匯入和貼上，不用在「以文字編輯」，否則講道的條列重點會被拆開。 |
 | 主題多文字框 | `theme-text-boxes` | 文字依名稱放進同名的文字框，規則集中在 `Model/ThemeBoxes.swift`。語言互相替代（同名優先、空位遞補），其他文字併入主要文字。所有畫面都經過 `Slide.laidOut` 或 `Store.shown`，合併官方更新時，新的繪製路徑也要經過它。資料庫格式升為第 2 版，舊版 App 只能唯讀開啟。 |
 | 下方字幕與舞台螢幕選語言 | `lower-third-stage-languages`（疊在 `theme-text-boxes` 上） | 各自選要顯示哪個文字框，規則集中在 `Model/WordsPick.swift`，選單在 `UI/WordsPickers.swift`。沒選時跟官方版一樣顯示全部文字。 |
+| 雙語聖經 | `bilingual-bible`（疊在 `lower-third-stage-languages` 上） | 聖經視窗可選第二譯本。逐節對齊、文字框和主題的規則在 `Bible/BibleParallel.swift`，選單在 `UI/SecondTranslationRow.swift`。只選一種譯本時走原本的程式。改了 `bible` 工具的說明後，要用 `CUESCREENS_WRITE_CATALOG=1` 跑一次自動測試來更新 `Connector/catalog.json`。 |
 
 ### 已知限制
 

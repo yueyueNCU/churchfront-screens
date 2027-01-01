@@ -9,6 +9,7 @@ struct BibleSheet: View {
     @State private var maxChars = 220.0
     @State private var note: String?
     @State private var bible = BibleLibrary.current
+    @State private var second = BibleLibrary.second
     @FocusState private var focused: Bool
     var store = Store.shared
 
@@ -33,6 +34,7 @@ struct BibleSheet: View {
                 Button("Import translation...") { importTranslation() }.disabled(Store.openedWithoutSaving)
                     .help("A Bible text file you have (TSV or JSON). It is kept in your library.")
             }
+            if BibleLibrary.all.count > 1 { SecondTranslationRow(first: bible, second: $second) }
             TextField(text: $reference, prompt: Text(verbatim: bible.examples.long)) { Text("Bible") }
                 .textFieldStyle(.roundedBorder).font(Signal.sans(16)).focused($focused)
                 .onSubmit { make(addToService: false, show: false) }
@@ -79,7 +81,8 @@ struct BibleSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array(passages.enumerated()), id: \.offset) { _, p in
-                            let slides = bible.slides(for: p, maxChars: Int(maxChars), verseNumbers: verseNumbers)
+                            let slides = second.map { bible.slides(for: p, with: $0, maxChars: Int(maxChars), verseNumbers: verseNumbers) }
+                                ?? bible.slides(for: p, maxChars: Int(maxChars), verseNumbers: verseNumbers).map { ParallelSlide(first: $0.text, second: "", label: $0.label) }
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
                                     LabelText(p.reference, size: 11).foregroundStyle(Signal.accent)
@@ -90,7 +93,10 @@ struct BibleSheet: View {
                                 ForEach(Array(slides.enumerated()), id: \.offset) { i, s in
                                     HStack(alignment: .top, spacing: 8) {
                                         Text("\(i + 1)").font(Signal.mono(11)).foregroundStyle(Signal.inkSubtle).frame(width: 18, alignment: .trailing)
-                                        Text(s.text).font(Signal.sans(13)).fixedSize(horizontal: false, vertical: true)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            if !s.first.isEmpty { Text(s.first).font(Signal.sans(13)).fixedSize(horizontal: false, vertical: true) }
+                                            if !s.second.isEmpty { Text(s.second).font(Signal.sans(12)).foregroundStyle(Signal.inkMuted).fixedSize(horizontal: false, vertical: true) }
+                                        }
                                     }
                                 }
                             }
@@ -104,8 +110,11 @@ struct BibleSheet: View {
     }
 
     private func pick(_ abbreviation: String) {
+        // Picking the second one as the first swaps them.
+        if second?.abbreviation == abbreviation { BibleLibrary.pickSecond(bible.abbreviation) }
         BibleLibrary.pick(abbreviation)
         bible = BibleLibrary.current
+        second = BibleLibrary.second
     }
 
     private func importTranslation() {
@@ -124,7 +133,7 @@ struct BibleSheet: View {
 
     private func make(addToService: Bool, show: Bool) {
         guard case .success(let passages) = lookup else { return }
-        let p = bible.presentation(passages, maxChars: Int(maxChars), verseNumbers: verseNumbers)
+        let p = BibleTools.make(passages, in: bible, with: second, maxChars: Int(maxChars), verseNumbers: verseNumbers)
         let saved = BibleTools.save(p, addToService: addToService)
         if show { Live.shared.perform(.triggerSlide(presentation: saved.id, index: 0)) }
         UIState.shared.presentationID = saved.id
@@ -159,12 +168,14 @@ enum BibleTools {
             The King James Version is built in (public domain in most countries). lookup returns the verses for a reference \
             ("John 3:16", "Psalm 23", "1 Cor 13:4-7; Matthew 11:28-30"). slides makes a scripture presentation \
             (a slide per screenful, the reference on each), optionally added to the upcoming service or shown now. \
-            translation picks another one the church has imported, by its abbreviation; without it, the one picked in the app is used.
+            translation picks another one the church has imported, by its abbreviation; without it, the one picked in the app is used. \
+            second_translation puts another one on the same slides, verse by verse, in a text box of its own.
             """,
         "input_schema": ["type": "object", "properties": [
             "action": ["type": "string", "enum": ["lookup", "slides"]],
             "reference": ["type": "string"],
             "translation": ["type": "string", "description": "Abbreviation, such as KJV; defaults to the one picked in the app"],
+            "second_translation": ["type": "string", "description": "For slides: abbreviation of a translation to show with it, or none. Left out, it is the second one picked in the app, unless translation is given"],
             "name": ["type": "string", "description": "Presentation name; defaults to the reference"],
             "verse_numbers": ["type": "boolean"],
             "max_chars": ["type": "integer", "description": "About how many characters a slide holds; 220 by default"],
@@ -175,17 +186,21 @@ enum BibleTools {
 
     static func run(_ input: [String: Any]) throws -> Outcome {
         let ref = input["reference"] as? String ?? ""
-        var bible = BibleLibrary.current
-        if let t = input["translation"] as? String, !t.isEmpty {
+        func named(_ t: String) throws -> Bible {
             guard let b = BibleLibrary.named(t) else {
                 throw Bible.Problem(message: "There's no translation called \(t). There are: \(BibleLibrary.all.map(\.abbreviation).joined(separator: ", ")).")
             }
-            bible = b
+            return b
         }
+        var bible = BibleLibrary.current, second = BibleLibrary.second
+        if let t = input["translation"] as? String, !t.isEmpty {
+            bible = try named(t); second = nil
+        }
+        if let t = input["second_translation"] as? String, !t.isEmpty { second = t.lowercased() == "none" ? nil : try named(t) }
         let passages = try bible.passages(ref)
         if input["action"] as? String == "slides" {
-            let p = bible.presentation(passages, name: input["name"] as? String, maxChars: input["max_chars"] as? Int ?? 220,
-                                           verseNumbers: input["verse_numbers"] as? Bool ?? false)
+            let p = make(passages, in: bible, with: second, name: input["name"] as? String, maxChars: input["max_chars"] as? Int ?? 220,
+                         verseNumbers: input["verse_numbers"] as? Bool ?? false)
             let saved = save(p, addToService: input["add_to_service"] as? Bool ?? false)
             if input["show"] as? Bool ?? false { Live.shared.perform(.triggerSlide(presentation: saved.id, index: 0), source: "assistant") }
             let n = saved.groups.reduce(0) { $0 + $1.slides.count }

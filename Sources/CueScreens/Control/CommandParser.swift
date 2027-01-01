@@ -83,7 +83,7 @@ enum CommandParser {
         case "bible", "scripture", "verse":
             // bible John 3:16: make the passage's slides and show the first
             guard let passages = try? BibleLibrary.current.passages(rest) else { return [] }
-            let p = BibleTools.save(BibleLibrary.current.presentation(passages), addToService: false)
+            let p = BibleTools.save(BibleTools.make(passages, in: BibleLibrary.current, with: BibleLibrary.second), addToService: false)
             return [.triggerSlide(presentation: p.id, index: 0)]
         case "music", "audio":
             // music <playlist> | music next | music stop

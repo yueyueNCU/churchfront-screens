@@ -1178,7 +1178,7 @@
       "name" : "slide_actions"
     },
     {
-      "description" : "The King James Version is built in (public domain in most countries). lookup returns the verses for a reference (\"John 3:16\", \"Psalm 23\", \"1 Cor 13:4-7; Matthew 11:28-30\"). slides makes a scripture presentation (a slide per screenful, the reference on each), optionally added to the upcoming service or shown now. translation picks another one the church has imported, by its abbreviation; without it, the one picked in the app is used.",
+      "description" : "The King James Version is built in (public domain in most countries). lookup returns the verses for a reference (\"John 3:16\", \"Psalm 23\", \"1 Cor 13:4-7; Matthew 11:28-30\"). slides makes a scripture presentation (a slide per screenful, the reference on each), optionally added to the upcoming service or shown now. translation picks another one the church has imported, by its abbreviation; without it, the one picked in the app is used. second_translation puts another one on the same slides, verse by verse, in a text box of its own.",
       "inputSchema" : {
         "properties" : {
           "action" : {
@@ -1200,6 +1200,10 @@
             "type" : "string"
           },
           "reference" : {
+            "type" : "string"
+          },
+          "second_translation" : {
+            "description" : "For slides: abbreviation of a translation to show with it, or none. Left out, it is the second one picked in the app, unless translation is given",
             "type" : "string"
           },
           "show" : {

@@ -13,6 +13,8 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A lower third, and the current and next text on a stage layout, can show one of a slide's texts instead of all of them,
   such as one language of two. A lower third can have a second language on its second line, and a stage layout can have
   one item for each. A slide without the language shows the one it has, once.
+- The Bible window can put a second translation on the same slides. Both are cut at the same verses, each goes in its own
+  text box, and the reference, in the first translation's language, in another. It can make a theme for them.
 - Lyrics coming in (text files, pasted, Planning Center) can name their sections in Chinese (主歌, 副歌 2, 第一節), in 【】
   or with a full-width colon, and number their verses (1. 2.). The sections get the colors the English ones have.
 - Text files in Big5 are read. They came in as the wrong characters.

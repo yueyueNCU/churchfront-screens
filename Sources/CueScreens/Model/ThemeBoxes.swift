@@ -73,6 +73,22 @@ extension Theme {
         return k.isEmpty ? nil : boxes.firstIndex { TextBoxNames.key($0.name) == k }.map { $0 + 1 }
     }
 
+    /// The main box gives up part of its place for a second language, and has all of it again for a language alone.
+    /// The place that is free.
+    mutating func splitMain(beside: Bool) -> Box {
+        let all = textBox, gap = 20.0
+        if soloBox == nil { soloBox = all }
+        boxIsLanguage = true
+        if beside {
+            let w = ((all.w - gap) / 2).rounded()
+            textBox.w = w
+            return Box(x: all.x + w + gap, y: all.y, w: w, h: all.h)
+        }
+        let h = ((all.h - gap) * 0.58).rounded()
+        textBox.h = h
+        return Box(x: all.x, y: all.y + h + gap, w: all.w, h: all.h - h - gap)
+    }
+
     /// This theme as one text object meets it: its box's style and place as the main ones. The editors show and change
     /// an object's look through it.
     func facing(_ e: SlideElement) -> Theme {

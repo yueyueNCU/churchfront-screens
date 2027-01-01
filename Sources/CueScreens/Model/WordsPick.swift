@@ -87,10 +87,11 @@ extension Store {
         return ShownSlide(slide: s.flattened, theme: own, start: start, lowerThird: lt, lines: [l.first, l.second])
     }
 
-    /// Gives lower thirds and stage items the new name of a text box they show.
+    /// Gives lower thirds, stage items and Bible translations the new name of their text box.
     static func renamePicks(_ old: String, to new: String, in s: inout ShowConfig) {
         let k = TextBoxNames.key(old)
         func renamed(_ name: String?) -> String? { name.map { TextBoxNames.key($0) == k ? new : $0 } }
+        s.bibleBoxes = s.bibleBoxes.compactMapValues(renamed)
         for i in s.lowerThirds.indices {
             s.lowerThirds[i].textBox = renamed(s.lowerThirds[i].textBox)
             s.lowerThirds[i].secondBox = renamed(s.lowerThirds[i].secondBox)
