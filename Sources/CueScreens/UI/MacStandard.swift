@@ -46,7 +46,9 @@ final class EditorHooks {
     var redo: (() -> Void)?
     var selectAll: (() -> Void)?
     var duplicate: (() -> Void)?
-    func clear() { undo = nil; redo = nil; selectAll = nil; duplicate = nil }
+    /// The next change is an undo step of its own in the editor.
+    var endBurst: (() -> Void)?
+    func clear() { undo = nil; redo = nil; selectAll = nil; duplicate = nil; endBurst = nil }
 }
 
 @MainActor

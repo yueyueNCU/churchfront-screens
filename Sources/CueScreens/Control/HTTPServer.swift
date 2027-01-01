@@ -277,7 +277,7 @@ enum RemoteAPI {
             list.map { ["name": $0.name, "items": $0.items.compactMap { names[$0] }] }
         }
         func slides(_ p: Presentation) -> [[String: Any]] {
-            p.ordered().map { ps in
+            store.filledOrder(p).map { ps in
                 let first = ps.slide.plainText.split(separator: "\n").first.map(String.init) ?? ""
                 return ["number": ps.index + 1, "group": ps.group.name, "label": ps.slide.label, "text": first] as [String: Any]
             }
@@ -377,7 +377,7 @@ enum RemoteAPI {
     static func presentation(_ p: Presentation) -> [String: Any] {
         // When each slide plays in the song's track (Director sync), for apps that follow the music (CueLights).
         let times = Dictionary(p.timedOrder().map { ($0.index, $0.time) }, uniquingKeysWith: { a, _ in a })
-        let slides = p.ordered().map { s -> [String: Any] in
+        let slides = Store.shared.filledOrder(p).map { s -> [String: Any] in
             var d: [String: Any] = ["index": s.index, "number": s.index + 1, "group": s.group.name, "color": hex(s.group.color),
              "label": s.slide.label, "text": s.slide.plainText, "enabled": s.slide.enabled]
             if let t = times[s.index] { d["time"] = t }

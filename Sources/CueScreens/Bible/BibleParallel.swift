@@ -139,6 +139,7 @@ extension BibleTools {
         var t = store.typeTheme(.scripture) ?? store.defaultTheme
         t.id = UUID(); t.name = tr("Two translations")
         t.boxName = b.first; t.boxes = []; t.soloBox = nil; t.languageOrder = []
+        t.layoutName = ""; t.layouts = []
         let all = t.textBox, foot = (all.h * 0.1).rounded()
         t.textBox.h = all.h - foot - 20
         var small = t.text; small.size = (t.text.size * 0.5).rounded(); small.hAlign = .trailing; small.vAlign = .middle

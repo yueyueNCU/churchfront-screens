@@ -56,7 +56,8 @@ enum ProPresenterImport {
         return urls.map { u in (u, Result { try presentation(from: u) }) }
     }
 
-    static func presentation(from data: Data, url: URL? = nil) throws -> Presentation {
+    /// `reading` sees each cue as it was read and can take more from it (ProPresenterSongs.swift).
+    static func presentation(from data: Data, url: URL? = nil, reading: ((PBMessage, inout Slide) -> Void)? = nil) throws -> Presentation {
         let fileName = cleanTitle(url?.deletingPathExtension().lastPathComponent ?? "Untitled")
         if data.starts(with: Array("<?xml".utf8)) || data.starts(with: Array("<RVPresentationDocument".utf8)) {
             throw ImportError.unsupported(tr("A ProPresenter 6 file (\(url?.lastPathComponent ?? "XML"))"))
@@ -88,7 +89,9 @@ enum ProPresenterImport {
         var cues: [(key: String, slide: Slide)] = []
         for (i, c) in m.messages(13).enumerated() {
             let key = c.message(1)?.string(1) ?? "cue-\(i)"
-            cues.append((key, slide(from: c, key: key, ids: &ids, media: media)))
+            var s = slide(from: c, key: key, ids: &ids, media: media)
+            reading?(c, &s)
+            cues.append((key, s))
         }
         var cueByKey: [String: Slide] = [:]
         for c in cues where cueByKey[c.key] == nil { cueByKey[c.key] = c.slide }

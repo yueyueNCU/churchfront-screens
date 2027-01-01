@@ -174,7 +174,7 @@ enum PresentationAPI {
     static func json(_ p: Presentation) -> [String: Any] {
         var groups: [[String: Any]] = []
         var lastGroup: UUID? = nil
-        for s in p.ordered() {
+        for s in Store.shared.filledOrder(p) {
             let slide: [String: Any] = ["enabled": s.slide.enabled, "notes": s.slide.notes, "text": s.slide.plainText, "label": s.slide.label]
             if s.group.id == lastGroup, var g = groups.popLast() {
                 g["slides"] = (g["slides"] as? [[String: Any]] ?? []) + [slide]

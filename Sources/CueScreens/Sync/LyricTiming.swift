@@ -166,7 +166,7 @@ enum LyricTiming {
         let order = p.ordered()
         let heard = words.map { norm($0.text) }
         var lyric: [String] = [], owner: [Int] = [], place: [Int] = []
-        let slideWords = order.map { ps in ps.slide.plainText.split(whereSeparator: { $0.isWhitespace }).map { norm(String($0)) }.filter { !$0.isEmpty } }
+        let slideWords = order.map { ps in ps.slide.spokenText.split(whereSeparator: { $0.isWhitespace }).map { norm(String($0)) }.filter { !$0.isEmpty } }
         for (si, ws) in slideWords.enumerated() { for (k, w) in ws.enumerated() { lyric.append(w); owner.append(si); place.append(k) } }
         let match = alignWords(lyric, heard)
 

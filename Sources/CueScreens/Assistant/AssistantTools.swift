@@ -264,7 +264,7 @@ enum AssistantTools {
                 var p = try presentation(input["presentation"])
                 if let n = input["name"] as? String { p.name = n }
                 if let k = input["kind"] as? String, let kind = PresentationKind(rawValue: k) { p.kind = kind }
-                if let t = input["theme"], let th = theme(t) { p.themeID = th.id }
+                if let t = input["theme"], let th = theme(t) { p.themeID = th.id; Store.shared.keepTheme(in: &p, again: true) }   // as it is now
                 let before = p
                 var notes: [String] = []
                 if input["groups"] != nil {
@@ -540,7 +540,7 @@ enum AssistantTools {
                     return slide
                 }
                 var slide = prior.slides[i]
-                if let t = slide.elements.firstIndex(where: { $0.kind == .text }) {
+                if let t = slide.wordsIndex {
                     if slide.elements[t].text != words {
                         if words.isEmpty, slide.elements[t].box == .safe, slide.elements[t].style == nil {
                             slide.elements.remove(at: t)
@@ -808,7 +808,13 @@ enum AssistantTools {
         store.editShow { s in
             if let i = s.themes.firstIndex(where: { $0.id == saved.id }) { s.themes[i] = saved } else { s.themes.append(saved) }
         }
-        return Outcome(text: json(["id": t.id.uuidString]), summary: "Saved theme \(t.name)")
+        var d: [String: Any] = ["id": t.id.uuidString]
+        let behind = Store.shared.presentations(setTo: t.id).behind.map(\.name)
+        if !behind.isEmpty {
+            d["unchanged_presentations"] = behind
+            d["note"] = "These were set to this theme earlier and keep their copy of it. To give one the new look, send update_presentation with this theme."
+        }
+        return Outcome(text: json(d), summary: "Saved theme \(t.name)")
     }
 
     static func generate(_ input: [String: Any]) async throws -> Outcome {

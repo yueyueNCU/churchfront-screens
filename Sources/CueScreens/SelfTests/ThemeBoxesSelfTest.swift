@@ -107,7 +107,7 @@ enum ThemeBoxesSelfTest {
         let stream = ScreenLook(themeID: plain.id)
         check("boxes.look", store.shown(both, of: song, look: stream)?.slide.plainText == "甲" && store.shown(both, of: song, look: ScreenLook())?.slide.elements.count == 2
               && store.shown(Slide(elements: []), of: song, look: stream) == nil)
-        check("boxes.uses", store.usesOfBoxName("English", besides: room.id) == (1, 0) && store.unusedBoxNames(in: plain).contains("English"))
+        check("boxes.uses", store.usesOfBoxName("English", besides: room.id) == (1, 0, 0) && store.unusedBoxNames(in: plain).contains("English"))
         var onlyChinese = plain; onlyChinese.id = UUID(); onlyChinese.boxName = "中文"; onlyChinese.onlyNamed = true
         store.editShow { $0.themes.append(onlyChinese) }
         check("boxes.only.look", store.shown(english, of: song, look: ScreenLook(themeID: onlyChinese.id)) == nil

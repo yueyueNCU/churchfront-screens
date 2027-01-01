@@ -117,7 +117,12 @@ final class Live {
     func playSlide(_ cue: Cue?) -> PlaySlide? {
         guard let cue, let p = presentation(for: cue) else { return nil }
         let o = p.ordered()
-        return o.indices.contains(cue.index) ? o[cue.index] : nil
+        guard o.indices.contains(cue.index) else { return nil }
+        var ps = o[cue.index]
+        var facts = store.facts(of: p, index: cue.index, count: o.count, playlist: cue.playlistID, item: cue.itemIndex)
+        facts.next = store.nextTexts(after: cue, for: ps.slide)
+        ps.slide = facts.fill(ps.slide)
+        return ps
     }
 
     var currentSlide: PlaySlide? { playSlide(slide) }
@@ -174,7 +179,7 @@ final class Live {
         switch action {
         case .next:
             // A slide with On Each Next builds takes a Next for each step before it moves on.
-            if let ps = currentSlide, let p = presentation(for: slide), slideClicks.count < Self.clickSteps(ps.slide, theme: store.theme(for: p)) {
+            if let ps = currentSlide, let p = presentation(for: slide), slideClicks.count < Self.clickSteps(ps.slide, theme: store.theme(for: p, slide: ps.slide)) {
                 slideClicks.append(Date())
             } else {
                 go(by: 1)

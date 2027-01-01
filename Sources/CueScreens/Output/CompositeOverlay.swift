@@ -47,7 +47,7 @@ struct CompositeOverlay: View {
             }
             if look.layers.contains(.announcements), let ps = live.playSlide(live.announcement),
                let p = live.presentation(for: live.announcement) {
-                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p), videosBehind: !includeMedia)
+                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), videosBehind: !includeMedia)
             }
             if look.layers.contains(.props) {
                 ForEach(store.show.props.filter { live.props.contains($0.id) }) { prop in
@@ -153,7 +153,7 @@ struct OverlaySnapshot: Equatable {
         }
         if look.layers.contains(.slide), look.themeID == nil, let cue = live.leftSlide, let ps = live.playSlide(cue), let p = live.presentation(for: cue) {
             let lt = store.show.lowerThirds.first { $0.id == look.lowerThirdID }
-            let own = store.theme(for: p)
+            let own = store.theme(for: p, slide: ps.slide)
             let gone = lt.map { store.shown(ps.slide, of: p, in: $0, start: live.leftSlideShownAt) }
                 ?? ShownSlide(slide: store.laidOut(ps.slide, in: own), theme: own, start: live.leftSlideShownAt)
             if let gone, gone.outLength > 0, Date().timeIntervalSince(live.slideLeftAt) < gone.outLength, gone.slide.id != s.slide?.slide.id {
@@ -161,7 +161,7 @@ struct OverlaySnapshot: Equatable {
             }
         }
         if look.layers.contains(.announcements), let ps = live.playSlide(live.announcement), let p = live.presentation(for: live.announcement) {
-            let own = store.theme(for: p)
+            let own = store.theme(for: p, slide: ps.slide)
             s.announcement = ShownSlide(slide: store.laidOut(ps.slide, in: own), theme: own, start: live.announceShownAt)
         }
         if look.layers.contains(.props) { s.props = store.show.props.filter { live.props.contains($0.id) } }
@@ -343,7 +343,7 @@ struct OverlayStageItem: View {
                 if let pic {
                     Image(decorative: pic, scale: 1).resizable().frame(width: canvasSize.width * s, height: canvasSize.height * s)
                 }
-                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p))
+                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide))
                     .scaleEffect(s, anchor: .topLeading)
                     .frame(width: canvasSize.width * s, height: canvasSize.height * s, alignment: .topLeading)
                     .clipped()

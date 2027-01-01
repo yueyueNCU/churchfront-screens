@@ -18,9 +18,12 @@ struct ThemeBox: Codable, Hashable, Identifiable {
     var isLanguage = true
     var text = TextStyle()
     var box: Box = .safe
+    /// What it shows on a slide that has other words but nothing for it, such as {title} for the song's name
+    /// (SlideFacts.swift). Empty shows nothing.
+    var autoText = ""
 
-    init(id: UUID = UUID(), name: String, isLanguage: Bool = true, text: TextStyle = TextStyle(), box: Box = .safe) {
-        self.id = id; self.name = name; self.isLanguage = isLanguage; self.text = text; self.box = box
+    init(id: UUID = UUID(), name: String, isLanguage: Bool = true, text: TextStyle = TextStyle(), box: Box = .safe, autoText: String = "") {
+        self.id = id; self.name = name; self.isLanguage = isLanguage; self.text = text; self.box = box; self.autoText = autoText
     }
 
     init(from decoder: Decoder) throws {
@@ -30,6 +33,7 @@ struct ThemeBox: Codable, Hashable, Identifiable {
         isLanguage = (try? c.decode(Bool.self, forKey: .isLanguage)) ?? true
         text = (try? c.decode(TextStyle.self, forKey: .text)) ?? TextStyle()
         box = (try? c.decode(Box.self, forKey: .box)) ?? .safe
+        autoText = (try? c.decode(String.self, forKey: .autoText)) ?? ""
     }
 }
 
@@ -46,8 +50,9 @@ struct TextBoxNames {
     /// `own` is the presentation's own theme.
     init(own: Theme, others: [Theme]) {
         main = own.boxName
-        for t in [own] + others {
-            for (name, isLanguage) in [(t.boxName, t.boxIsLanguage)] + t.boxes.map({ ($0.name, $0.isLanguage) }) {
+        var seen = Set<String>()                                             // layouts of a theme mostly repeat its names
+        for t in ([own] + others).flatMap({ [$0] + $0.layouts }) {
+            for (name, isLanguage) in [(t.boxName, t.boxIsLanguage)] + t.boxes.map({ ($0.name, $0.isLanguage) }) where seen.insert(name).inserted {
                 let k = Self.key(name)
                 if !k.isEmpty, language[k] == nil { language[k] = isLanguage; order.append(name) }
             }
@@ -108,6 +113,10 @@ extension Slide {
     /// style of its own. `replacing` is for a screen whose look puts its theme over the presentation's: only the words
     /// are kept, as `flattened` does. `hidden` is the names of what isn't shown. Laying the result out again changes nothing.
     func laidOut(in theme: Theme, replacing: Bool = false, names: () -> TextBoxNames) -> (slide: Slide, hidden: [String]) {
+        if replacing {
+            let words = withoutFillIns { theme.slot($0.name) != nil && !TextBoxNames.key($0.name).isEmpty }
+            if words.elements.count < elements.count { return words.laidOut(in: theme, replacing: true, names: names) }
+        }
         let strict = theme.showsOnlyNamed
         guard strict || !theme.boxes.isEmpty || elements.contains(where: { $0.kind == .text && !$0.name.isEmpty }) else {
             return (replacing ? flattened : self, [])
@@ -197,15 +206,30 @@ extension Slide {
             }
             return e
         }
+        // Boxes with words of their own, when the slide has none for them. Not on a slide without words, which is blank
+        // on purpose or is a picture.
+        if let facts, slots.contains(where: { !$0.isEmpty }) || (!replacing && elements.contains { $0.kind == .text && $0.box != .safe && !$0.text.isEmpty }) {
+            for (i, b) in theme.boxes.enumerated() where !b.autoText.isEmpty && slots[i + 1].isEmpty && !taken.contains(i + 1) {
+                let text = facts.fill(b.autoText)
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+                var e = SlideElement(id: b.id, text: text, box: b.box)
+                if e.box == .safe { e.box.h -= 1 }
+                e.style = e.textStyle(b.text)
+                out.elements.append(e)
+            }
+        }
+        out.facts = nil                                                      // so laying it out again adds nothing
         return (out, hidden.map { name($0) })
     }
 }
 
 extension Store {
-    /// The text box names a presentation's slides are read with.
-    func textBoxNames(own: Theme) -> TextBoxNames { TextBoxNames(own: own, others: show.themes) }
+    /// The text box names a slide is read with. `own` is its layout; the other layouts of the same theme come next.
+    func textBoxNames(own: Theme) -> TextBoxNames {
+        TextBoxNames(own: own, others: (themeHolding(own.id).map { [$0] } ?? []) + show.themes)
+    }
 
-    /// A slide laid out in its presentation's own theme.
+    /// A slide laid out in its own layout.
     func laidOut(_ s: Slide, in theme: Theme) -> Slide { s.laidOut(in: theme) { textBoxNames(own: theme) }.slide }
 
     /// A slide as a look shows it: in the theme the look puts on that screen, else its presentation's own. Nil when
@@ -217,44 +241,50 @@ extension Store {
 
     /// `shown`, with a slide that has nothing left to show too, to say what is missing from it.
     func arranged(_ s: Slide, of p: Presentation, look: ScreenLook) -> (slide: Slide, theme: Theme, hidden: [String]) {
-        let own = theme(for: p)
+        let own = theme(for: p, slide: s)
         // A screen whose look sets a theme (the stream's lower third) uses the presentation's own stream theme when it has one.
-        let t = look.themeID == nil ? own : theme(p.streamThemeID) ?? theme(look.themeID).map { withBuild($0, of: p) } ?? own
+        // That theme doesn't know the slide's layout, so its layout with the same name is used.
+        let over = look.themeID == nil ? nil : theme(p.streamThemeID) ?? theme(look.themeID).map { withBuild($0, of: p) }
+        let t = over?.layout(inPlaceOf: own) ?? own
         let r = s.laidOut(in: t, replacing: look.themeID != nil) { textBoxNames(own: own) }
         return (r.slide, t, r.hidden)
     }
 
     /// The names a theme could use that it doesn't have yet.
     func unusedBoxNames(in t: Theme) -> [String] {
-        TextBoxNames(own: t, others: show.themes).order.filter { t.slot($0) == nil }
+        textBoxNames(own: t).order.filter { t.slot($0) == nil }
     }
 
-    /// How many slides and other themes use a text box name.
-    func usesOfBoxName(_ name: String, besides theme: UUID) -> (slides: Int, themes: Int) {
+    /// How many slides, other themes and other layouts of the same theme use a text box name. `layout` is the one
+    /// left out: a theme's own id is its main layout.
+    func usesOfBoxName(_ name: String, besides layout: UUID) -> (slides: Int, themes: Int, layouts: Int) {
         let k = TextBoxNames.key(name)
-        guard !k.isEmpty else { return (0, 0) }
+        guard !k.isEmpty else { return (0, 0, 0) }
+        let holder = themeHolding(layout)
         let slides = presentations.flatMap(\.groups).flatMap(\.slides)
             .filter { $0.elements.contains { $0.kind == .text && TextBoxNames.key($0.name) == k } }.count
-        return (slides, show.themes.filter { $0.id != theme && $0.slot(name) != nil }.count)
+        return (slides, show.themes.filter { $0.id != holder?.id && ([$0] + $0.layouts).contains { $0.slot(name) != nil } }.count,
+                holder?.allLayouts.filter { $0.id != layout && $0.slot(name) != nil }.count ?? 0)
     }
 
-    /// Gives a text box name a new one in every theme and on every slide, so what matched still does.
+    /// Gives a text box name a new one in every layout of every theme and on every slide, so what matched still does.
     func renameTextBox(_ old: String, to new: String) {
         let k = TextBoxNames.key(old)
         guard !k.isEmpty else { return }
         editShow { s in
             Store.renamePicks(old, to: new, in: &s)
-            for i in s.themes.indices {
-                if TextBoxNames.key(s.themes[i].boxName) == k { s.themes[i].boxName = new }
-                for j in s.themes[i].boxes.indices where TextBoxNames.key(s.themes[i].boxes[j].name) == k { s.themes[i].boxes[j].name = new }
-                for j in s.themes[i].languageOrder.indices where TextBoxNames.key(s.themes[i].languageOrder[j]) == k { s.themes[i].languageOrder[j] = new }
-            }
+            for i in s.themes.indices { s.themes[i].renameBox(old, to: new) }
         }
         for var p in presentations {
-            var changed = false
+            var changed = p.keptTheme?.renameBox(old, to: new) ?? false
             for g in p.groups.indices { for s in p.groups[g].slides.indices { for e in p.groups[g].slides[s].elements.indices {
                 let el = p.groups[g].slides[s].elements[e]
                 if el.kind == .text, TextBoxNames.key(el.name) == k { p.groups[g].slides[s].elements[e].name = new; changed = true }
+                let text = el.text.renamingNext(old, to: new)
+                if el.kind == .text, text != el.text {
+                    p.groups[g].slides[s].elements[e].text = text; changed = true
+                    p.groups[g].slides[s].elements[e].spans = el.spans.map { RichText.fit($0.map { sp in var sp = sp; sp.text = sp.text.renamingNext(old, to: new); return sp }, to: text) }
+                }
             } } }
             if changed { update(p) }
         }

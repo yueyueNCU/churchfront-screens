@@ -118,6 +118,8 @@ struct SlideCanvasEditor: View {
     var snapping = true
     /// A grid every 120 points, the middle and the 5% safe area.
     var guides = false
+    /// What the words that fill themselves in show here.
+    var facts: SlideFacts? = nil
     var store = Store.shared
 
     @State private var dragStart: [UUID: Box] = [:]
@@ -152,7 +154,7 @@ struct SlideCanvasEditor: View {
             let w = canvasSize.width * s, h = canvasSize.height * s
             ZStack(alignment: .topLeading) {
                 CanvasFit(transparent: true) {
-                    SlideCanvas(slide: slide, theme: theme, showsSlideMedia: true).environment(\.buildStart, previewStart)
+                    SlideCanvas(slide: facts?.fill(slide) ?? slide, theme: theme, showsSlideMedia: true).environment(\.buildStart, previewStart)
                 }
                 .frame(width: w, height: h)
                 .allowsHitTesting(false)

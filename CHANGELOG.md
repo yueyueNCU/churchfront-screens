@@ -6,6 +6,41 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- A presentation that is set to a theme keeps the theme as it was then. Changing the theme later, or deleting it, no longer
+  changes presentations already made. When the theme has changed since, Update to the theme appears beside the
+  presentation's theme and uses it as it is now, and the theme's own page can update every presentation set to it at once.
+  A layout picked later comes in as it is when it is picked, and picking one keeps the theme too. Presentations that were
+  never given a theme still follow the one chosen for their type, and a lower third or stream theme still changes
+  everywhere. Presentations from before keep the theme as it is when this version first opens the library.
+- Words on a slide that fill themselves in: {title} (the presentation's name), {slide} and {slides} (its number and how many
+  there are), {playlist} (the playlist's name) and {header} (the playlist header it is under), and {next:Name}, the next
+  slide's text with that text box's name. {video} counts down the video playing, in any text. They are in the Insert menu
+  beside the time and timers. Renaming a song changes its title on every slide.
+- A theme's text box can show words of its own on slides that have nothing for it, such as {title} at the top of every song
+  slide. A slide without other words stays blank. ProPresenter themes come in with their linked names and slide numbers.
+- Import a ProPresenter library, in the import window, brings presentations in as they look there: every text box with its
+  name, place, font, size, color, outline and shadow, pictures on slides, and a copy of each background in the library.
+  Linked names and slide numbers still fill themselves in. You say what each library holds (songs, scripture and so on),
+  since the files don't. Presentations already here are passed over, or updated and kept in their playlists. At the end it
+  lists files that weren't found, fonts this Mac doesn't have, and what isn't brought in, such as props and macros. Files
+  dropped on the window still follow the theme of their type.
+- A lower third, a stream theme and the stage leave out text that only fills itself in, such as the song's name over every
+  verse, unless they have a text box for it.
+- ProPresenter themes can be imported, from the import window, which shows every theme in the folder to pick from. Each
+  comes in as one theme with all its layouts: their text boxes, fonts, sizes, colors, outlines, shadows, positions and
+  backgrounds. Pictures are copied into the library, and found even if the themes were made on a Windows computer. What
+  couldn't come in (a camera, a shape, a color behind a text box) and fonts this Mac doesn't have are listed
+  before importing. Which text box takes the words, and which hold another language, isn't in ProPresenter's files: the
+  window shows its guess for the first, asks for the second, and remembers both for next time. A theme can be replaced by
+  a newer version of itself, and what uses it stays on its layouts.
+- Dark words on a clear background are shown on gray in theme and layout previews. They couldn't be seen.
+- A theme can have more than one layout, such as a title page, one language and two. A presentation has the layout its
+  slides use, and a slide can use another, each with its own text boxes, style and background. A screen with a theme of its
+  own uses its layout with the same name, or its main one. Playlist files carry them. Themes, songs and slides made
+  before look as they did. Layouts are added, named, ordered and deleted under the preview in Looks, Themes and Stage.
+  The presentation's layout is beside its theme. A slide's is in the editor and on its right-click menu, and Slide
+  layouts… sets several slides at once. These are there once a theme has a second layout, and show each layout with the
+  slide's own words. Changing a presentation's theme keeps its layouts where the new theme has the same names.
 - A theme can have more than one text box, each with a name. A slide's text goes in the box with the same name, in
   whichever theme a screen uses, so the room can show two languages while the stream shows one. When a slide lacks the
   main language, another takes the main box. Titles and references without a box join the main text, or are left out if
@@ -48,6 +83,7 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- A clock, date or timer in a slide's words ({time}) is filled in on stage text too. It showed the braces.
 - Saving could write over a presentation file that couldn't be read, or one of two files with the same id, when a
   presentation had the same name.
 - Entries that couldn't be read were lost at the next save. The files are copied to Backups first.

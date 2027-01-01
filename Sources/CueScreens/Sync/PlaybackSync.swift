@@ -469,7 +469,7 @@ final class PlaybackSync {
                 // Only while it plays, or just loaded: a Stop that rewinds the same song clears the screen instead of
                 // putting the opening verse back up (A6).
                 if playing || openingNewSong, p.introMode != "blank", let first = cues.first, let opening = p.ordered().first, first.index == opening.index,
-                   !opening.slide.plainText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                   !opening.slide.spokenText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     fire(first.index, in: p)
                 } else if let s = Live.shared.slide, s.presentationID == p.id, s.index != (cues.first?.index ?? -1) {
                     // A slide from later in this same song (another version of it, or the song started again from
@@ -512,7 +512,7 @@ final class PlaybackSync {
     static let shortIntro = 8.0
     static func firstWorded(_ p: Presentation, cues: [(index: Int, time: Double)]) -> (index: Int, time: Double)? {
         let o = p.ordered()
-        return cues.first { o.indices.contains($0.index) && !o[$0.index].slide.plainText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return cues.first { o.indices.contains($0.index) && !o[$0.index].slide.spokenText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
     /// Whether this song's first words are up from the top of its track (see `follow`).
     static func wordsFromTop(_ p: Presentation, cues: [(index: Int, time: Double)]) -> Bool {
@@ -520,7 +520,7 @@ final class PlaybackSync {
         case "words": return true
         case "blank": return false
         default:
-            let opensOnWords = p.ordered().first.map { !$0.slide.plainText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
+            let opensOnWords = p.ordered().first.map { !$0.slide.spokenText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
             return opensOnWords || (firstWorded(p, cues: cues).map { $0.time <= shortIntro } ?? false)
         }
     }

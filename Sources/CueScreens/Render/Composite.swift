@@ -111,7 +111,7 @@ struct ScreenComposite: View {
     private func announcementItem(_ look: ScreenLook) -> ShownSlide? {
         guard look.layers.contains(.announcements), let ps = live.playSlide(live.announcement),
               let p = live.presentation(for: live.announcement) else { return nil }
-        let t = store.theme(for: p)
+        let t = store.theme(for: p, slide: ps.slide)
         return ShownSlide(slide: store.laidOut(ps.slide, in: t), theme: t, start: live.announceShownAt)
     }
 }
@@ -307,7 +307,7 @@ struct StageItemView: View {
     /// Words, with chords above them when the slide has a chart and the item shows chords.
     @ViewBuilder private func lyrics(_ ps: PlaySlide?) -> some View {
         let p = live.presentation(for: live.slide)
-        let words = ps.map { ps in item.words(of: ps.slide, among: items) { store.textBoxNames(own: p.map { store.theme(for: $0) } ?? store.defaultTheme) } }
+        let words = ps.map { ps in item.words(of: ps.slide, among: items) { store.textBoxNames(own: p.map { store.theme(for: $0, slide: ps.slide) } ?? store.defaultTheme) } }
         if item.showChords, let chords = ps?.slide.chords, words?.chords == true {
             let shown = chords.components(separatedBy: "\n").map {
                 Transpose.line($0, from: p?.chartKey, to: p?.playKey ?? p?.chartKey, numbers: item.numbers)
@@ -318,7 +318,8 @@ struct StageItemView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                 .padding(pad)
         } else {
-            text(words?.text ?? "")
+            let w = words?.text ?? ""
+            text(TextTokens.ticks(w) ? TextTokens.fill(w, now: live.now) : w)      // a clock or countdown in the words
         }
     }
 
@@ -344,7 +345,7 @@ struct StageItemView: View {
                 if let m = ps.slide.media, let img = StagePicture.image(m) {
                     Image(nsImage: img).resizable().aspectRatio(16 / 9, contentMode: .fit)
                 }
-                CanvasFit(background: .clear) { SlideCanvas(slide: ps.slide, theme: store.theme(for: p)) }   // CanvasFit fills black by default, which hid the picture
+                CanvasFit(background: .clear) { SlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide)) }   // CanvasFit fills black by default, which hid the picture
             }
             .aspectRatio(16 / 9, contentMode: .fit)
             .overlay(edge.stroke(border, lineWidth: item.borderWidth ?? 1))

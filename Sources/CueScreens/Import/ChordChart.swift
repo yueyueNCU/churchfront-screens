@@ -113,7 +113,7 @@ enum ChordChart {
         var matched = 0, total = 0
         for gi in out.groups.indices {
             for si in out.groups[gi].slides.indices {
-                guard let ei = out.groups[gi].slides[si].elements.firstIndex(where: { $0.kind == .text }) else { continue }
+                guard let ei = out.groups[gi].slides[si].wordsIndex else { continue }
                 let text = out.groups[gi].slides[si].elements[ei].text
                 var marked: [String] = []
                 var any = false

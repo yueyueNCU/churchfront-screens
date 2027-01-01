@@ -21,6 +21,8 @@ final class DesignWindow {
     var sample: PresentationKind = .song
     /// When Preview was pressed: the theme preview plays its build from then.
     var previewStart: Date? = nil
+    /// The layout of the open theme being changed. One the theme doesn't have, or nil, is its main one.
+    var layout: UUID? = nil
     /// The theme's text box being changed; nil is the main one.
     var box: UUID? = nil
     /// The theme preview has only the main language, as on slides without a second one.
@@ -28,6 +30,7 @@ final class DesignWindow {
     @ObservationIgnored var opener: OpenWindowAction?
 
     static func open(_ pick: Pick? = nil) {
+        if case .themes(let id?) = pick { shared.layout = id }
         if let pick { shared.pick = pick.resolved }
         shared.opener?(id: "design")
     }
@@ -40,6 +43,7 @@ extension DesignWindow.Pick {
         switch self {
         case .look(nil): return .look(Store.shared.currentLook.id)
         case .themes(nil): return .themes(s.themes.first?.id)
+        case .themes(let id?): return .themes(Store.shared.themeHolding(id)?.id ?? id)     // a layout's id opens its theme
         case .stage(nil): return .stage(s.stageLayouts.first?.id)
         case .lowerThird(nil): return .lowerThird(s.lowerThirds.first?.id)
         default: return self
@@ -62,7 +66,7 @@ struct DesignView: View {
                     } else { empty(tr("Choose a look, or add one with +")) }
                 case .themes(let id):
                     if let i = store.show.themes.firstIndex(where: { $0.id == id }) {
-                        ThemeEditor(theme: store.showBinding.themes[i])
+                        ThemeEditor(whole: store.showBinding.themes[i], theme: store.showBinding.themes[i].openLayout(design.layout))
                     } else { empty(tr("Choose a theme, or add one with +")) }
                 case .stage(let id):
                     if let i = store.show.stageLayouts.firstIndex(where: { $0.id == id }) {
@@ -235,14 +239,14 @@ struct DesignSidebar: View {
     }
     private func addTheme() {
         // A new theme starts from the one open, so a change is one step away.
-        var t: Theme
-        if case .themes(let id) = design.pick, let open = store.theme(id) { t = open; t.id = UUID(); t.name = open.name + " copy" }
+        let t: Theme
+        if case .themes(let id) = design.pick, let open = store.theme(id) { t = open.copied(as: open.name + " copy") }
         else { t = Theme(name: "New Theme") }
         store.editShow { $0.themes.append(t) }
         design.pick = .themes(t.id)
     }
     private func duplicateTheme(_ t: Theme) {
-        var c = t; c.id = UUID(); c.name += " copy"
+        let c = t.copied(as: t.name + " copy")
         store.editShow { $0.themes.append(c) }
         design.pick = .themes(c.id)
     }
@@ -273,7 +277,7 @@ struct DesignSidebar: View {
             let own = store.presentations.filter { $0.themeID == id }.count
             let types = PresentationKind.allCases.filter { store.show.typeThemes?[$0.rawValue] == id }.map(\.plural)
             var parts: [String] = []
-            if own > 0 { parts.append(tr("\(own) presentation\(own == 1 ? "" : "s") picked it and will follow their type instead")) }
+            if own > 0 { parts.append(tr("\(own) presentation\(own == 1 ? "" : "s") set to it keep\(own == 1 ? "s" : "") the look they have")) }
             if !types.isEmpty { parts.append(tr("\(types.joined(separator: ", ")) will use the first theme until you choose another")) }
             return parts.isEmpty ? tr("Nothing uses it.") : parts.joined(separator: ". ") + "."
         case .stage: return tr("Stage screens and looks that use it go back to their own layout.")
@@ -288,13 +292,14 @@ struct DesignSidebar: View {
             store.editShow { s in s.looks.removeAll { $0.id == id }; if s.lookID == id { s.lookID = s.looks.first?.id } }
             design.pick = .look(nil).resolved
         case .themes(let id?):
+            let gone = store.theme(id)
             store.editShow { s in
                 s.themes.removeAll { $0.id == id }
                 if var m = s.typeThemes { for (k, v) in m where v == id { m[k] = nil }; s.typeThemes = m }
                 for i in s.looks.indices { for (sid, var sl) in s.looks[i].screens where sl.themeID == id { sl.themeID = nil; s.looks[i].screens[sid] = sl } }
             }
-            for var p in store.presentations where p.themeID == id || p.streamThemeID == id {
-                if p.themeID == id { p.themeID = nil }
+            for var p in store.presentations where (p.themeID == id && p.keptTheme == nil) || p.streamThemeID == id {
+                if p.themeID == id && p.keptTheme == nil { p.themeID = nil; if let gone { p.matchLayoutPicks(from: gone, to: store.baseTheme(for: p)) } }
                 if p.streamThemeID == id { p.streamThemeID = nil }
                 store.update(p)
             }
@@ -330,6 +335,9 @@ enum ThemeDrag {
 /// A theme on a big preview: drag the text box to move it, its corner to size
 /// it; type, font, color and background on the right.
 struct ThemeEditor: View {
+    @State private var updating = false
+    /// The theme, and the layout of it that is open: the theme itself for its main one.
+    @Binding var whole: Theme
     @Binding var theme: Theme
     @Bindable var design = DesignWindow.shared
     var store = Store.shared
@@ -339,7 +347,7 @@ struct ThemeEditor: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    TextField("Name", text: $theme.name).textFieldStyle(.plain).font(Signal.sans(20, .bold))
+                    TextField("Name", text: $whole.name).textFieldStyle(.plain).font(Signal.sans(20, .bold))
                         .frame(minWidth: 180).layoutPriority(1)
                     Spacer()
                     Picker("Preview", selection: $design.sample) {
@@ -351,6 +359,8 @@ struct ThemeEditor: View {
                 ThemeCanvas(theme: $theme, sample: design.sample, previewStart: design.previewStart, picked: $design.box, oneLanguage: design.oneLanguage)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .frame(maxWidth: .infinity)
+                    .layoutPriority(1)
+                ThemeLayoutsView(theme: $whole, open: theme.id, sample: design.sample)
                 usedBy
                 Spacer(minLength: 0)
             }
@@ -392,9 +402,9 @@ struct ThemeEditor: View {
             Caps(tr("Default theme for"))
             FlowRow(spacing: 6) {
                 ForEach(PresentationKind.allCases, id: \.self) { k in
-                    let on = store.show.typeThemes?[k.rawValue] == theme.id
+                    let on = store.show.typeThemes?[k.rawValue] == whole.id
                     Button {
-                        store.setTypeTheme(k, on ? nil : theme.id)
+                        store.setTypeTheme(k, on ? nil : whole.id)
                     } label: {
                         Label(k.plural, systemImage: on ? "checkmark" : k.icon)
                             .font(Signal.sans(12, .semibold))
@@ -406,11 +416,19 @@ struct ThemeEditor: View {
                     .help(on ? "\(k.plural) use this theme. Click to stop." : "Use this theme for \(k.plural.lowercased())")
                 }
             }
-            let own = store.presentations.filter { $0.themeID == theme.id }.count
-            let looks = store.show.looks.filter { $0.screens.values.contains { $0.themeID == theme.id } }.map(\.name)
-            Text([own > 0 ? tr("\(own) presentation\(own == 1 ? "" : "s") picked it on their own") : nil,
+            let (own, behind) = store.presentations(setTo: whole.id)
+            let looks = store.show.looks.filter { $0.screens.values.contains { $0.themeID == whole.id } }.map(\.name)
+            Text([own.isEmpty ? nil : tr("\(own.count) presentation\(own.count == 1 ? "" : "s") set to it, each with a copy that changes here don't reach"),
                   looks.isEmpty ? nil : tr("Looks: \(looks.joined(separator: ", "))")].compactMap { $0 }.joined(separator: ". "))
-                .font(Signal.bodySm).foregroundStyle(Signal.inkMuted)
+                .font(Signal.bodySm).foregroundStyle(Signal.inkMuted).fixedSize(horizontal: false, vertical: true)
+            if !behind.isEmpty {
+                PillButton(title: tr("Update \(behind.count) to the theme as it is now…")) { updating = true }
+                    .confirmationDialog(tr("Update \(behind.count) presentations?"), isPresented: $updating) {
+                        Button("Update") { LayoutEdits.takeThemeAgain(behind.map(\.id)) }
+                    } message: {
+                        Text("They were set to this theme before it was changed: \(behind.prefix(8).map(\.name).joined(separator: ", "))\(behind.count > 8 ? "…" : "")")
+                    }
+            }
         }
     }
 
@@ -481,7 +499,7 @@ struct ThemeCanvas: View {
         var s = slide(kind)
         s.elements[0].name = theme.boxName
         for b in theme.boxes where !(oneLanguage && b.isLanguage) {
-            var e = SlideElement(text: b.isLanguage ? tr("Words in \(b.name)") : b.name)
+            var e = SlideElement(text: b.isLanguage ? tr("Words in \(b.name)") : b.autoText.isEmpty ? b.name : SlideFacts.preview(b.autoText))
             e.name = b.name
             s.elements.append(e)
         }
@@ -496,7 +514,7 @@ struct ThemeCanvas: View {
             let s = min(geo.size.width / canvasSize.width, geo.size.height / canvasSize.height)
             let current = shown.contains(picked) ? picked : nil
             ZStack(alignment: .topLeading) {
-                CanvasFit(transparent: true) {
+                CanvasFit(background: Theme.lightPreview, transparent: !theme.needsLightPreview) {
                     SlideCanvas(slide: Self.slide(sample, in: theme, oneLanguage: oneLanguage), theme: theme).environment(\.buildStart, previewStart)
                 }
                 // The picked box last, so it can be dragged where two overlap.

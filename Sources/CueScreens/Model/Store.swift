@@ -192,6 +192,11 @@ final class Store {
         }
         list = list.map(Self.muteOldColors)
         if !show.themes.isEmpty { seedTypeThemes(&list) }
+        // From before presentations kept a copy of their theme.
+        for i in list.indices where list[i].themeID != nil && list[i].keptTheme == nil {
+            keepTheme(in: &list[i])
+            if list[i].keptTheme != nil { dirty.insert(list[i].id) }
+        }
         presentations = list.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         // Files still named by id (or by an old name) are renamed after their presentation by the save below.
         for p in presentations where fileNames[p.id] != fileName(for: p) { dirty.insert(p.id) }
@@ -224,13 +229,15 @@ final class Store {
     var defaultTheme: Theme { show.themes.first ?? Theme(name: "Default") }
     /// The theme a type of presentation is drawn with unless it picks its own.
     func typeTheme(_ kind: PresentationKind) -> Theme? { theme(show.typeThemes?[kind.rawValue]) }
-    /// The theme a presentation is drawn with: its own override, else its type's, else the first.
+    /// The theme a presentation is drawn with: its own override, else its type's, else the first. Its slides can use
+    /// different layouts of it: what draws one takes `theme(for:slide:)`.
     func theme(for p: Presentation) -> Theme { withBuild(baseTheme(for: p), of: p) }
     /// The theme as chosen, before the presentation's own build is put on it.
-    func baseTheme(for p: Presentation) -> Theme { theme(p.themeID) ?? typeTheme(p.kind) ?? defaultTheme }
+    func baseTheme(for p: Presentation) -> Theme { keptTheme(of: p) ?? theme(p.themeID) ?? typeTheme(p.kind) ?? defaultTheme }
     /// A theme with the presentation's build for every slide in place of the theme's.
     func withBuild(_ t: Theme, of p: Presentation) -> Theme {
         var t = t
+        t.layouts = t.layouts.map { withBuild($0, of: p) }
         switch p.build {
         case nil, .theme?: break
         case .off?:
@@ -332,6 +339,9 @@ final class Store {
     func update(_ p: Presentation) {
         var p = p
         p.modified = Date()
+        // Made again by an import or a tool that left its copy out: it still has it.
+        if p.keptTheme == nil, let was = presentation(p.id), was.themeID == p.themeID { p.keptTheme = was.keptTheme }
+        keepTheme(in: &p)
         if let i = presentations.firstIndex(where: { $0.id == p.id }) {
             let old = presentations[i]
             if undoPaused == 0 { Self.stampCues(&p, from: old) }
@@ -425,6 +435,9 @@ final class Store {
         defer { undoPaused -= 1 }
         body()
     }
+
+    /// The next change is a step of its own, even right after one to the same thing.
+    func endUndoBurst() { lastUndoKey = "" }
 
     private func recordUndo(_ key: String, name: @autoclosure () -> String = "", before: @autoclosure () -> Snapshot? = nil, _ inverse: @escaping (Store) -> Void) {
         guard Thread.isMainThread, !Store.readOnly, undoPaused == 0 else { return }

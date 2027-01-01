@@ -336,12 +336,12 @@ final class VocalFollow {
             follower = nil; followingID = nil; state = tr("Waiting for a song"); return false
         }
         if followingID != p.id || follower == nil {
-            let slides = p.ordered().map { VocalFollower.normalise($0.slide.plainText) }
+            let slides = p.ordered().map { VocalFollower.normalise($0.slide.spokenText) }
             follower = VocalFollower(slides: slides, index: cue.index, flipWords: settings.vocalFlipWords)
             follower?.pace = wordGap
             followingID = p.id; expected = nil
             if #available(macOS 26, *), let h = hearing as? GuideHearing {
-                let vocab = Array(Set(p.ordered().flatMap { $0.slide.plainText.components(separatedBy: .newlines) }))
+                let vocab = Array(Set(p.ordered().flatMap { $0.slide.spokenText.components(separatedBy: .newlines) }))
                 Task { await h.setVocabulary(vocab) }
             }
         } else if let f = follower, cue.index != f.index, cue.index != expected {
@@ -425,7 +425,7 @@ final class VocalFollow {
             guard case .presentation(let id) = it.kind, let p = store.presentation(id), p.kind == .song else { continue }
             if hits.contains(where: { pl.items[$0.item].kind == it.kind }) { continue }   // the same song twice: its first place
             for (si, ps) in p.ordered().enumerated() {
-                let w = VocalFollower.normalise(ps.slide.plainText)
+                let w = VocalFollower.normalise(ps.slide.spokenText)
                 guard w.count >= 4 else { continue }
                 if let k = (0...(w.count - 4)).first(where: { k in zip(t, w[k..<k + 4]).allSatisfy { VocalFollower.same($0, $1) } }) {
                     hits.append((i, si, k + 4)); break
