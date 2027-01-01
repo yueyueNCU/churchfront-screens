@@ -39,6 +39,8 @@ enum LibraryUpgrade {
         Step(what: "Themes can have more than one layout.") { _ in },
         // The same for the words a text box shows by itself.
         Step(what: "A theme's text box can fill itself in.") { _ in },
+        // And for a presentation's copy of its theme. `Store.load` makes the copies, once the themes are read.
+        Step(what: "A presentation keeps a copy of the theme it is given.") { _ in },
     ]
     /// The version this copy of the app reads and writes.
     static var current: Int { steps.count }

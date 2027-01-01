@@ -293,12 +293,16 @@ struct FormatBar: View {
         let st = style
         // The layout this slide uses, which may not be the theme's main one.
         let layout = store.baseTheme(for: presentation, slide: slide).id
-        store.editLayout(layout, of: store.baseTheme(for: presentation).id) { t in
+        func save(_ t: inout Theme) {
             // The box the first of these texts sits in.
             func keep(_ t: inout TextStyle) { t.outline = st.outline; t.outlineColor = st.outlineColor; t.lineBox = st.lineBox; t.shadow = st.shadow }
             if let e = slide.elements.first(where: { textTargets.contains($0.id) }), let n = t.slot(e.name), n > 0 { keep(&t.boxes[n - 1].text) }
             else { keep(&t.text) }
         }
+        let theme = store.baseTheme(for: presentation).id
+        store.editLayout(layout, of: theme, save)
+        // This presentation's own copy of it too.
+        presentation.keptTheme?.eachLayout { if $0.id == layout { save(&$0) } }
         note = tr("Saved to \(store.baseTheme(for: presentation).name)")
     }
 

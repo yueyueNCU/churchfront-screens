@@ -131,7 +131,7 @@ enum LibraryBundle {
         for p in payload.presentations {
             if let t = store.theme(p.themeID) { takeTheme(t) }
             if let t = store.theme(p.streamThemeID) { takeTheme(t) }
-            if store.theme(p.themeID) == nil {
+            if store.theme(p.themeID) == nil, p.keptTheme == nil {
                 let t = store.baseTheme(for: p)
                 takeTheme(t)
                 payload.inheritedThemes[p.id.uuidString] = t.id
@@ -313,8 +313,12 @@ enum LibraryBundle {
         for i in added.indices {
             let src = sourceOf[added[i].id] ?? added[i].id
             let theirs = [added[i].themeID, payload.inheritedThemes[src.uuidString]].lazy.compactMap { id in payload.themes.first { $0.id == id } }.first
-            if let t = added[i].themeID {
-                added[i].themeID = themeHere(t)
+            // One with its own copy of the theme needs no other version of it: the one here stays what it can be updated to.
+            let copied = added[i].themeID != nil && added[i].keptTheme?.id == added[i].themeID
+            let stays = copied && store.theme(added[i].themeID) != nil
+            if let t = added[i].themeID, !stays {
+                // A theme deleted there is only in the copy.
+                added[i].themeID = themeHere(t) ?? (copied ? t : nil)
                 if added[i].themeID == nil { r.notes.append(tr("\(added[i].name): its theme was not in the file; it follows this library's \(added[i].kind.title) theme.")) }
             }
             if added[i].themeID == nil, let inherited = payload.inheritedThemes[src.uuidString],
@@ -323,7 +327,7 @@ enum LibraryBundle {
                 added[i].themeID = themeHere(inherited)
             }
             // Its theme may have other ids here, for its layouts too: a copy, or the same design made here.
-            if let theirs { added[i].moveLayoutPicks(from: theirs, to: store.baseTheme(for: added[i])) }
+            if let theirs, !stays { added[i].moveLayoutPicks(from: theirs, to: store.baseTheme(for: added[i])) }
             if let t = added[i].streamThemeID { added[i].streamThemeID = themeHere(t) }
         }
 
@@ -669,5 +673,6 @@ extension Slide {
 extension Presentation {
     mutating func mapPaths(_ f: (String) -> String) {
         for g in groups.indices { for s in groups[g].slides.indices { groups[g].slides[s].mapPaths(f) } }
+        keptTheme?.mapPaths(f)
     }
 }

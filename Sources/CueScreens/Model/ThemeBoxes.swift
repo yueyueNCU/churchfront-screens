@@ -273,17 +273,10 @@ extension Store {
         guard !k.isEmpty else { return }
         editShow { s in
             Store.renamePicks(old, to: new, in: &s)
-            for i in s.themes.indices {
-                s.themes[i].eachLayout { t in
-                    if TextBoxNames.key(t.boxName) == k { t.boxName = new }
-                    for j in t.boxes.indices where TextBoxNames.key(t.boxes[j].name) == k { t.boxes[j].name = new }
-                    for j in t.boxes.indices { t.boxes[j].autoText = t.boxes[j].autoText.renamingNext(old, to: new) }
-                    for j in t.languageOrder.indices where TextBoxNames.key(t.languageOrder[j]) == k { t.languageOrder[j] = new }
-                }
-            }
+            for i in s.themes.indices { s.themes[i].renameBox(old, to: new) }
         }
         for var p in presentations {
-            var changed = false
+            var changed = p.keptTheme?.renameBox(old, to: new) ?? false
             for g in p.groups.indices { for s in p.groups[g].slides.indices { for e in p.groups[g].slides[s].elements.indices {
                 let el = p.groups[g].slides[s].elements[e]
                 if el.kind == .text, TextBoxNames.key(el.name) == k { p.groups[g].slides[s].elements[e].name = new; changed = true }

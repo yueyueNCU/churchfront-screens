@@ -6,6 +6,12 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- A presentation that is set to a theme keeps the theme as it was then. Changing the theme later, or deleting it, no longer
+  changes presentations already made. When the theme has changed since, Update to the theme appears beside the
+  presentation's theme and uses it as it is now, and the theme's own page can update every presentation set to it at once.
+  A layout picked later comes in as it is when it is picked, and picking one keeps the theme too. Presentations that were
+  never given a theme still follow the one chosen for their type, and a lower third or stream theme still changes
+  everywhere. Presentations from before keep the theme as it is when this version first opens the library.
 - Words on a slide that fill themselves in: {title} (the presentation's name), {slide} and {slides} (its number and how many
   there are), {playlist} (the playlist's name) and {header} (the playlist header it is under), and {next:Name}, the next
   slide's text with that text box's name. {video} counts down the video playing, in any text. They are in the Insert menu

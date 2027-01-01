@@ -206,7 +206,9 @@ struct EditorView: View {
                 Text("\(pr.kind.plural) theme (\(store.typeTheme(pr.kind)?.name ?? store.defaultTheme.name))").tag(UUID?.none)
                 Divider()
                 ForEach(store.show.themes) { Text($0.name).tag(Optional($0.id)) }
+                DeletedTheme(presentation: pr)
             }
+            if store.themeHasChanged(since: pr) { Button("Update to the theme") { LayoutEdits.takeThemeAgain([pr.id]) } }
             PresentationLayoutMenu(presentation: pr)
             if !pr.arrangements.isEmpty {
                 Picker("Arrangement", selection: p.arrangementID) {
@@ -237,6 +239,7 @@ struct EditorView: View {
     }
 
     @ViewBuilder private var headerSettings: some View {
+        ThemeUpdateButton(presentation: p.wrappedValue)
         PresentationLayoutButton(presentation: p.wrappedValue)
         // The header asks only what this type uses.
         if p.wrappedValue.kind == .announcement || p.wrappedValue.loops {
@@ -1054,9 +1057,21 @@ struct ThemePicker: View {
             Text("\(presentation.kind.plural) theme (\(store.typeTheme(presentation.kind)?.name ?? store.defaultTheme.name))").tag(UUID?.none)
             Divider()
             ForEach(store.show.themes) { Text($0.name).tag(Optional($0.id)) }
+            DeletedTheme(presentation: presentation)
         }
         .labelsHidden()
-        .help("Theme. Leave it on the \(presentation.kind.plural.lowercased()) theme to follow the type; pick another to override it for this one.")
+        .help("Theme. Leave it on the \(presentation.kind.plural.lowercased()) theme to follow the type. One picked here is kept as it is now, whatever is changed in the theme later.")
+    }
+}
+
+/// The picker's line for a theme that is no longer in the library, which a presentation set to it still has.
+private struct DeletedTheme: View {
+    var presentation: Presentation
+
+    var body: some View {
+        if let id = presentation.themeID, let kept = presentation.keptTheme, Store.shared.theme(id) == nil {
+            Text("\(kept.name) (deleted)").tag(Optional(id))
+        }
     }
 }
 

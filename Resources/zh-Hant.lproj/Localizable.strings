@@ -51,6 +51,7 @@
 "%@ %@ has %@ verses." = "%1$@ 第 %2$@ 章有 %3$@ 節。";
 "%@ %lld shows %@; %@ %lld shows %@" = "%1$@ %2$lld 顯示%3$@；%4$@ %5$lld 顯示%6$@";
 "%@ (%@ channels)" = "%@（%@ 個聲道）";
+"%@ (deleted)" = "%@（已刪除）";
 "%@ (not connected)" = "%@（未連接）";
 "%@ (not in this library)" = "%@（不在這個資料庫中）";
 "%@ Click to change it." = "%@ 按一下即可更改。";
@@ -103,8 +104,9 @@
 "%@ plays in %@." = "%@ 以 %@ 調演奏。";
 "%@ plays in its chart's key." = "%@ 以譜上的調演奏。";
 "%@ plays…" = "%@ 播放…";
-"%@ presentation%@ picked it and will follow their type instead" = "有 %1$@ 份簡報單獨選用了它，之後會改用所屬類型的主題";
-"%@ presentation%@ picked it on their own" = "有 %1$@ 份簡報單獨選用了它";
+"%@ presentation%@ set to it keep%@ the look they have" = "有 %1$@ 份簡報指定了這個主題，會保留現在的樣子";
+"%@ presentation%@ set to it, each with a copy that changes here don't reach" = "有 %1$@ 份簡報指定了這個主題，各自保留一份，不受這裡的修改影響";
+"%@ presentation%@ set to this theme keep%@ a copy of it." = "有 %1$@ 份指定這個主題的簡報保留了它的複本。";
 "%@ presentations" = "%@ 份簡報";
 "%@ s a slide" = "每張 %@ 秒";
 "%@ sends to another device; check it reaches the right one here before the service." = "%@會傳送到其他裝置；聚會前請確認這裡會送到正確的裝置。";
@@ -220,6 +222,7 @@
 "Backgrounds are copied too, so large videos take a while." = "背景也會一起複製，影片較大時需要一點時間。";
 "Choose the ProPresenter folder to see its libraries." = "請選擇 ProPresenter 檔案夾，就會列出裡面的資料庫。";
 "Don't import" = "不匯入";
+"For bringing in a newer version. Presentations already set to the theme stay as they are until you update them." = "用來匯入新版。已經指定這個主題的簡報維持原樣，要等你按更新才會改變。";
 "No presentations in this folder. Choose the one with Libraries and Media in it." = "這個檔案夾裡沒有簡報。請選擇含有 Libraries 和 Media 的檔案夾。";
 "Not found: %@" = "找不到：%@";
 "Passed over" = "已略過";
@@ -230,9 +233,15 @@
 "Songs, readings and other presentations, with their fonts, places and backgrounds" = "詩歌、經文和其他簡報，連同字型、位置和背景";
 "Stopped before the end. What came in is in the library." = "已中途停止。停止前匯入的都在資料庫裡。";
 "The ProPresenter folder, with Libraries and Media in it" = "含有 Libraries 和 Media 的 ProPresenter 檔案夾";
+"The theme %@ has changed since this presentation was set to it. This uses it as it is now." = "這份簡報指定主題之後，「%@」又改過了。按這裡會改用它現在的樣子。";
 "Their slides become the file's, and changes made to them here are lost. Playlists keep them." = "投影片會換成檔案裡的內容，在這裡做過的修改會消失。流程裡仍然保留這些簡報。";
+"Theme. Leave it on the %@ theme to follow the type. One picked here is kept as it is now, whatever is changed in the theme later." = "主題。停在「%@」的主題就會跟著類型。在這裡選的主題會照現在的樣子保留，之後修改主題也不會影響這份簡報。";
+"They were set to this theme before it was changed: %@%@" = "這些簡報指定主題之後，主題又改過了：%1$@%2$@";
 "To check" = "需要檢查";
+"Update %@ presentations?" = "要更新 %@ 份簡報嗎？";
+"Update %@ to the theme as it is now…" = "把 %@ 份更新成主題現在的樣子…";
 "Update presentations with the same name" = "更新同名的簡報";
+"Update to the theme" = "更新成主題現在的樣子";
 "Updated" = "已更新";
 "Words that fill themselves in come in as they were last" = "自動填入的文字只帶進最後顯示的內容";
 "a blur or color effect" = "模糊或顏色特效";
@@ -888,7 +897,6 @@
 "FED BY" = "畫面來源";
 "Fills this box on every slide that has other words, such as the song's name at the top. Words in braces keep themselves current." = "只要投影片有其他文字，就會自動填入這個文字框，例如在上方顯示歌名。大括號裡的內容會自動更新。";
 "Fonts this Mac doesn't have: %@" = "這台 Mac 沒有的字體：%@";
-"For bringing in a newer version. Presentations that use the theme follow it." = "用來匯入較新的版本。使用這個主題的簡報會跟著更新。";
 "FORMAT" = "格式";
 "Facebook" = "Facebook";
 "Fade" = "淡化";
@@ -2366,7 +2374,6 @@
 "Theme for %@" = "%@的主題";
 "Theme's" = "主題的";
 "Theme's (%@)" = "主題的（%@）";
-"Theme. Leave it on the %@ theme to follow the type; pick another to override it for this one." = "主題。保留「%@」主題就會跟隨類型；選擇其他主題則只套用到這一份。";
 "Themes" = "主題";
 "There's no book called %@." = "沒有名為 %@ 的書卷。";
 "There's no screen to send. Add one in Screen Setup." = "沒有可傳送的螢幕。請在「螢幕設定」中新增。";

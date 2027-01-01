@@ -14,12 +14,24 @@ enum LayoutEdits {
 
     /// The layout its slides use unless they pick another. Nil is the main one.
     static func setLayout(_ layout: UUID?, of presentation: UUID) {
-        change(presentation) { $0.layoutID = layout }
+        change(presentation) { pin(&$0, for: layout); $0.layoutID = layout }
     }
 
     /// Nil follows the presentation.
     static func setLayout(_ layout: UUID?, ofSlides slides: Set<UUID>, in presentation: UUID) {
-        change(presentation) { $0.setLayout(layout, ofSlides: slides) }
+        change(presentation) { pin(&$0, for: layout); $0.setLayout(layout, ofSlides: slides) }
+    }
+
+    /// Takes the theme as it is now, for presentations that have it as it was. One undo step for them all.
+    static func takeThemeAgain(_ presentations: [UUID]) {
+        guard UIState.shared.allows(.editSlides) else { return }
+        EditorHooks.shared.endBurst?()
+        for id in presentations { Store.shared.updateAsOneStep(id) { Store.shared.keepTheme(in: &$0, again: true) } }
+    }
+
+    /// Picking a layout is giving the presentation that theme, so one that followed its type's keeps it from then on.
+    private static func pin(_ p: inout Presentation, for layout: UUID?) {
+        if layout != nil, p.themeID == nil { p.themeID = Store.shared.baseTheme(for: p).id }
     }
 
     private static func change(_ id: UUID, _ body: (inout Presentation) -> Void) {
@@ -194,6 +206,24 @@ private struct LayoutButtonLabel: View {
 }
 
 // MARK: - For a presentation
+
+/// Beside a presentation's theme when that has been changed since: the presentation stays as it is until this is pressed.
+struct ThemeUpdateButton: View {
+    var presentation: Presentation
+    var store = Store.shared
+
+    var body: some View {
+        if store.themeHasChanged(since: presentation) {
+            Button { LayoutEdits.takeThemeAgain([presentation.id]) } label: {
+                Label("Update to the theme", systemImage: "arrow.triangle.2.circlepath").font(Signal.sans(12)).foregroundStyle(Signal.accent)
+                    .padding(.horizontal, 8).frame(height: 24)
+                    .background(RoundedRectangle(cornerRadius: Signal.rSM).fill(Signal.accentSoft))
+            }
+            .buttonStyle(.plain).fixedSize()
+            .help("The theme \(store.baseTheme(for: presentation).name) has changed since this presentation was set to it. This uses it as it is now.")
+        }
+    }
+}
 
 /// The layout a presentation's slides use, beside its theme.
 struct PresentationLayoutButton: View {

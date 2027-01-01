@@ -31,6 +31,7 @@ enum BugfixSelfTest {
             LyricsSelfTest.run(check)
             ThemeBoxesSelfTest.run(check)
             ThemeLayoutsSelfTest.run(check)
+            ThemeCopySelfTest.run(check)
             ThemeImportSelfTest.run(check)
             await SongImportSelfTest.run(check)
             SlideFactsSelfTest.run(check)

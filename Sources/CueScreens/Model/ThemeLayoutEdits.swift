@@ -96,10 +96,11 @@ extension Store {
         endUndoBurst()
     }
 
-    /// How many slides are drawn with a layout, in how many presentations, by their own pick or their presentation's.
+    /// How many slides are drawn with a layout as it is now, in how many presentations, by their own pick or their
+    /// presentation's. Presentations with a copy of the theme aren't among them: nothing done to the layout reaches those.
     func usesOfLayout(_ id: UUID) -> (slides: Int, presentations: Int) {
         guard let theme = themeHolding(id) else { return (0, 0) }
-        let counts = presentations.filter { baseTheme(for: $0).id == theme.id }.map { p in
+        let counts = presentations.filter { $0.keptTheme == nil && baseTheme(for: $0).id == theme.id }.map { p in
             p.groups.flatMap(\.slides).filter { theme.layout(of: p, slide: $0).id == id }.count
         }
         return (counts.reduce(0, +), counts.filter { $0 > 0 }.count)

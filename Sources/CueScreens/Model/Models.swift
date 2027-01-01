@@ -443,6 +443,7 @@ struct Presentation: Codable, Hashable, Identifiable {
     var arrangements: [Arrangement] = []
     var arrangementID: UUID? = nil
     var themeID: UUID? = nil             // an override; nil follows its type's theme
+    var keptTheme: Theme? = nil          // its own copy of that theme, as it was when it was given it (KeptTheme.swift)
     var layoutID: UUID? = nil            // which of the theme's layouts its slides use; nil is the main one
     var build: ElementBuild? = nil       // the build for every slide; nil or.theme follows the theme
     var ccli = CCLIInfo()
@@ -493,6 +494,7 @@ struct Presentation: Codable, Hashable, Identifiable {
         arrangementID = try? c.decode(UUID.self, forKey: .arrangementID)
         build = try? c.decode(ElementBuild.self, forKey: .build)
         themeID = try? c.decode(UUID.self, forKey: .themeID)
+        keptTheme = try? c.decode(Theme.self, forKey: .keptTheme)
         layoutID = try? c.decode(UUID.self, forKey: .layoutID)
         ccli = (try? c.decode(CCLIInfo.self, forKey: .ccli)) ?? CCLIInfo()
         loops = (try? c.decode(Bool.self, forKey: .loops)) ?? false

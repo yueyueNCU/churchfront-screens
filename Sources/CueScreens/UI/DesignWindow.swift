@@ -277,7 +277,7 @@ struct DesignSidebar: View {
             let own = store.presentations.filter { $0.themeID == id }.count
             let types = PresentationKind.allCases.filter { store.show.typeThemes?[$0.rawValue] == id }.map(\.plural)
             var parts: [String] = []
-            if own > 0 { parts.append(tr("\(own) presentation\(own == 1 ? "" : "s") picked it and will follow their type instead")) }
+            if own > 0 { parts.append(tr("\(own) presentation\(own == 1 ? "" : "s") set to it keep\(own == 1 ? "s" : "") the look they have")) }
             if !types.isEmpty { parts.append(tr("\(types.joined(separator: ", ")) will use the first theme until you choose another")) }
             return parts.isEmpty ? tr("Nothing uses it.") : parts.joined(separator: ". ") + "."
         case .stage: return tr("Stage screens and looks that use it go back to their own layout.")
@@ -298,8 +298,8 @@ struct DesignSidebar: View {
                 if var m = s.typeThemes { for (k, v) in m where v == id { m[k] = nil }; s.typeThemes = m }
                 for i in s.looks.indices { for (sid, var sl) in s.looks[i].screens where sl.themeID == id { sl.themeID = nil; s.looks[i].screens[sid] = sl } }
             }
-            for var p in store.presentations where p.themeID == id || p.streamThemeID == id {
-                if p.themeID == id { p.themeID = nil; if let gone { p.matchLayoutPicks(from: gone, to: store.baseTheme(for: p)) } }
+            for var p in store.presentations where (p.themeID == id && p.keptTheme == nil) || p.streamThemeID == id {
+                if p.themeID == id && p.keptTheme == nil { p.themeID = nil; if let gone { p.matchLayoutPicks(from: gone, to: store.baseTheme(for: p)) } }
                 if p.streamThemeID == id { p.streamThemeID = nil }
                 store.update(p)
             }
@@ -335,6 +335,7 @@ enum ThemeDrag {
 /// A theme on a big preview: drag the text box to move it, its corner to size
 /// it; type, font, color and background on the right.
 struct ThemeEditor: View {
+    @State private var updating = false
     /// The theme, and the layout of it that is open: the theme itself for its main one.
     @Binding var whole: Theme
     @Binding var theme: Theme
@@ -415,11 +416,19 @@ struct ThemeEditor: View {
                     .help(on ? "\(k.plural) use this theme. Click to stop." : "Use this theme for \(k.plural.lowercased())")
                 }
             }
-            let own = store.presentations.filter { $0.themeID == whole.id }.count
+            let (own, behind) = store.presentations(setTo: whole.id)
             let looks = store.show.looks.filter { $0.screens.values.contains { $0.themeID == whole.id } }.map(\.name)
-            Text([own > 0 ? tr("\(own) presentation\(own == 1 ? "" : "s") picked it on their own") : nil,
+            Text([own.isEmpty ? nil : tr("\(own.count) presentation\(own.count == 1 ? "" : "s") set to it, each with a copy that changes here don't reach"),
                   looks.isEmpty ? nil : tr("Looks: \(looks.joined(separator: ", "))")].compactMap { $0 }.joined(separator: ". "))
-                .font(Signal.bodySm).foregroundStyle(Signal.inkMuted)
+                .font(Signal.bodySm).foregroundStyle(Signal.inkMuted).fixedSize(horizontal: false, vertical: true)
+            if !behind.isEmpty {
+                PillButton(title: tr("Update \(behind.count) to the theme as it is now…")) { updating = true }
+                    .confirmationDialog(tr("Update \(behind.count) presentations?"), isPresented: $updating) {
+                        Button("Update") { LayoutEdits.takeThemeAgain(behind.map(\.id)) }
+                    } message: {
+                        Text("They were set to this theme before it was changed: \(behind.prefix(8).map(\.name).joined(separator: ", "))\(behind.count > 8 ? "…" : "")")
+                    }
+            }
         }
     }
 

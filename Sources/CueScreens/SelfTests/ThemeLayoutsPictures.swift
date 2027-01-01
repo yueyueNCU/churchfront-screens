@@ -193,6 +193,34 @@ enum ThemeLayoutsPictures {
         SlideLayouts.shared.request = nil
         await wait(0.5)
 
+        // A theme changed after presentations were set to it: they stay as they were until they are updated.
+        var own = p, other = p
+        own.themeID = theme.id; other.themeID = theme.id; other.id = UUID(); other.name = p.name + " 2"
+        store.update(own); store.update(other)
+        store.editShow { s in for i in s.themes.indices where s.themes[i].id == theme.id { s.themes[i].eachLayout { $0.background = RGBA(r: 0.6, g: 0.1, b: 0.1); $0.media = nil } } }
+        func behind() -> Set<UUID> { Set(store.presentations(setTo: theme.id).behind.map(\.id)) }
+        ui.mode = .program; ui.presentationID = p.id
+        await wait(1.5)
+        r["copy: both behind"] = behind() == [own.id, other.id]
+        picture(main.contentView, "14-copy-behind")
+        main.makeKeyAndOrderFront(nil)
+        _ = await click(tr("Update to the theme"), in: main)
+        r["copy: one updated"] = behind() == [other.id]
+        picture(main.contentView, "15-copy-updated")
+        store.undo()
+        await wait(0.3)
+        r["copy: undone"] = behind() == [own.id, other.id]
+        design.pick = .themes(theme.id); design.layout = nil; design.box = nil
+        await inWindow(DesignView(), size) { w in
+            picture(w.contentView, "16-copy-theme-editor")
+            _ = await click(tr("Update \(2) to the theme as it is now…"), in: w)
+            await wait(0.6)
+            r["dialog: update"] = words(w.attachedSheet?.contentView)
+            _ = await click(tr("Update"), in: w.attachedSheet)
+            r["copy: all updated"] = behind().isEmpty
+        }
+        store.delete(other.id)
+
         store.restoreLibrary(before, name: "")
         ui.mode = wasMode
         return r

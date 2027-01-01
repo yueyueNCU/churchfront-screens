@@ -611,6 +611,7 @@ struct SlideGrid: View {
             LayoutEdits.setTheme(v, of: p.id)
         }
         .fixedSize()
+        ThemeUpdateButton(presentation: p)
         PresentationLayoutButton(presentation: p)
         chordsMenu(p)
     }

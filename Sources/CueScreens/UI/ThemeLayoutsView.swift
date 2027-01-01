@@ -165,6 +165,8 @@ struct ThemeLayoutsView: View {
         let uses = store.usesOfLayout(id)
         var parts = [uses.slides == 0 ? tr("No slides use it.")
             : tr("\(uses.slides) slide\(uses.slides == 1 ? "" : "s") in \(uses.presentations) presentation\(uses.presentations == 1 ? "" : "s") use it. They go back to their presentation's layout, or to the main one.")]
+        let copies = store.presentations.filter { $0.keptTheme?.allLayouts.contains { $0.id == id } == true }.count
+        if copies > 0 { parts.append(tr("\(copies) presentation\(copies == 1 ? "" : "s") set to this theme keep\(copies == 1 ? "s" : "") a copy of it.")) }
         // A screen with this theme over every presentation finds the layout by name, for slides counted nowhere here.
         if store.show.looks.contains(where: { $0.screens.values.contains { $0.themeID == theme.id } }) || store.presentations.contains(where: { $0.streamThemeID == theme.id }) {
             parts.append(tr("A screen set to this theme may use it too."))

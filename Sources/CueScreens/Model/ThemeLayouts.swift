@@ -81,6 +81,7 @@ extension Presentation {
         let ids = Dictionary(zip([old.id] + old.layouts.map(\.id), [new.id] + new.layouts.map(\.id)), uniquingKeysWith: { a, _ in a })
         func moved(_ id: UUID?) -> UUID? { id.map { ids[$0] ?? $0 } }
         layoutID = moved(layoutID)
+        keptTheme?.eachLayout { $0.id = moved($0.id) ?? $0.id }
         for g in groups.indices { for s in groups[g].slides.indices { groups[g].slides[s].layoutID = moved(groups[g].slides[s].layoutID) } }
     }
 }

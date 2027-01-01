@@ -126,7 +126,7 @@ struct ThemeImportSheet: View {
         HStack(spacing: 10) {
             if report == nil {
                 Toggle("Replace themes with the same name", isOn: $replacing).toggleStyle(.checkbox)
-                    .help("For bringing in a newer version. Presentations that use the theme follow it.")
+                    .help("For bringing in a newer version. Presentations already set to the theme stay as they are until you update them.")
             }
             Spacer()
             if report == nil {

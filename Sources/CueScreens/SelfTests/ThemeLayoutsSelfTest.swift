@@ -343,9 +343,12 @@ enum ThemeLayoutsSelfTest {
 
         let store = Store.shared
         t = fixture(); store.editShow { $0.themes.append(t) }
-        let a = song(t, [nil, t.layouts[0].id, t.id]), b = song(t, [nil, nil, UUID()], of: t.layouts[0].id)
+        // Songs that follow their type's theme. One given the theme has its own copy (ThemeCopySelfTest).
+        store.setTypeTheme(.song, t.id)
+        let others = store.usesOfLayout(t.id)
+        let a = song(nil, [nil, t.layouts[0].id, t.id]), b = song(nil, [nil, nil, UUID()], of: t.layouts[0].id)
         store.update(a); store.update(b)
-        func uses(_ id: UUID) -> [Int] { let u = store.usesOfLayout(id); return [u.slides, u.presentations] }
+        func uses(_ id: UUID) -> [Int] { let u = store.usesOfLayout(id), o = id == t.id ? others : (0, 0); return [u.slides - o.0, u.presentations - o.1] }
         check("layouts.uses", uses(t.layouts[0].id) == [4, 2] && uses(t.id) == [2, 1] && uses(t.layouts[1].id) == [0, 0] && uses(UUID()) == [0, 0])
         // Deleting one leaves the picks, which are passed over.
         store.editShow { $0.themes[$0.themes.count - 1].deleteLayout(t.layouts[0].id) }
