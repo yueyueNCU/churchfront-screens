@@ -79,6 +79,12 @@ Never read another app's private data or databases (inside its app bundle or san
 | 匯入 ProPresenter 的 Props | `prop-import`（從 `main` 開始） | 跟著詩歌匯入一起帶進來，變成疊加。疊加不會自動收掉，要由下一個項目的動作清除，因為有些疊加要整場常駐。讀 Configuration 裡的 Props 和 Macros，規則在 `Import/ProPresenterProps.swift`：巨集只取清除和顯示 prop 的部分，而且一律先清除再顯示。疊加沿用檔案裡的編號，所以重複匯入不會多出一份。新增動作 `.showProp`（一律顯示），因為 `.toggleProp` 在同一張投影片按兩次會把歌名關掉。疊加裡的 `{title}` 由 `Live.shownProps`（`Engine/ShownProps.swift`）填入，也由它決定直播畫面不顯示歌名；合併官方更新時，新的繪製路徑要用它，不要直接讀 `show.props`。資料庫格式升為第 6 版，舊版 App 只能唯讀開啟。 |
 | 跟官方版分開存放 | `own-storage`（從 `main` 開始） | 資料庫在「文件/knc_screens」，錄影在「影片/knc_screens」，偏好設定、金鑰、暫存、記錄和 Claude 連接器也各自獨立。App 檔名是 `KNC Screens.app`（`Tools/make_app.sh` 做在 `Release/`），識別碼是 `com.knc.screens`。名稱集中在 `Model/AppPlaces.swift`，`Resources/Info.plist` 和 `Sources/CueScreensMCP/main.swift` 另有一份，要一起改。合併官方更新時，新的存放位置要用 `AppPlaces`，不要寫死官方的名稱，`Info.plist` 的名稱和識別碼也要留我們的。App 裡面的文字仍叫 Churchfront Screens。 |
 
+### 發布可下載的版本
+
+- 推送版本標籤（例如 `v0.2.0-knc.2`）後，`.github/workflows/release.yml` 會建置 Intel 和 Apple 晶片通用的 App，放進草稿版本。下載檢查過再按發布。發布要使用者說了才做。
+- 先等 `main` 的 Build 成功再加標籤。不要用自己電腦做的 App 發布，裡面會有個人路徑。
+- 下載頁的安裝說明在 `.github/release-notes.md`。App 沒有 Apple 的開發者簽章，第一次要在系統設定裡允許。
+
 ### 已知限制
 
 - 切換語言要重新啟動，因為 macOS 在 App 開啟時才決定語言。

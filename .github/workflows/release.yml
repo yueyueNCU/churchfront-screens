@@ -1,0 +1,35 @@
+name: Release
+
+# Builds the app for other Macs when a version tag is pushed, and puts it in a draft release. The draft is checked and
+# published by hand on the repository's Releases page.
+#
+#   git tag v0.2.0-knc.1 && git push origin v0.2.0-knc.1
+on:
+  push:
+    tags: ["v*-knc.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # The same SDK as the Build workflow. With Xcode the app is built for both Apple silicon and Intel.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app
+        run: zsh Tools/make_app.sh release
+      - name: Check it
+        run: |
+          APP="Release/KNC Screens.app"
+          codesign --verify --deep --strict "$APP"
+          lipo "$APP/Contents/MacOS/CueScreens" -verify_arch arm64 x86_64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")" = com.knc.screens
+      - name: Zip it and make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="KNC-Screens-${GITHUB_REF_NAME#v}.zip"
+          ditto -c -k --sequesterRsrc --keepParent "Release/KNC Screens.app" "$ZIP"
+          shasum -a 256 "$ZIP"
+          gh release create "$GITHUB_REF_NAME" "$ZIP" --draft --verify-tag --title "KNC Screens ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
