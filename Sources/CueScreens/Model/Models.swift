@@ -772,6 +772,20 @@ struct StageItem: Codable, Hashable, Identifiable {
     var onlyNamed: Bool = false          // with a `textBox` name: shows nothing on a slide without that text, instead of another language
     var clockFormat: String? = nil       // e.g. "h:mm", "HH:mm:ss"; nil is "h:mm:ss"
     var text: String? = nil              // for `.text`: its words, {title} and the like filled in as they are drawn
+    // The rest of a theme's text settings (StageItemStyle.swift), nil for none.
+    var italic: Bool? = nil
+    var lineSpacing: Double? = nil
+    var tracking: Double? = nil
+    var shrinkToFit: Bool? = nil         // nil shrinks
+    var outline: Double? = nil
+    var outlineColor: RGBA? = nil        // nil is black
+    var capitalization: Capitalization? = nil
+    var list: ListStyle? = nil
+    var shadow: TextShadow? = nil
+    var glow: TextGlow? = nil
+    var gradient: TextGradient? = nil
+    var lineBox: LineBox? = nil
+    var scroll: TextScroll? = nil
 
     init(id: UUID = UUID(), kind: StageItemKind, box: Box, size: Double = 60, color: RGBA = .white,
          timerID: UUID? = nil, showChords: Bool = true) {
@@ -812,6 +826,19 @@ struct StageItem: Codable, Hashable, Identifiable {
         onlyNamed = (try? c.decode(Bool.self, forKey: .onlyNamed)) ?? false
         clockFormat = try? c.decode(String.self, forKey: .clockFormat)
         text = try? c.decode(String.self, forKey: .text)
+        italic = try? c.decode(Bool.self, forKey: .italic)
+        lineSpacing = try? c.decode(Double.self, forKey: .lineSpacing)
+        tracking = try? c.decode(Double.self, forKey: .tracking)
+        shrinkToFit = try? c.decode(Bool.self, forKey: .shrinkToFit)
+        outline = try? c.decode(Double.self, forKey: .outline)
+        outlineColor = try? c.decode(RGBA.self, forKey: .outlineColor)
+        capitalization = try? c.decode(Capitalization.self, forKey: .capitalization)
+        list = try? c.decode(ListStyle.self, forKey: .list)
+        shadow = try? c.decode(TextShadow.self, forKey: .shadow)
+        glow = try? c.decode(TextGlow.self, forKey: .glow)
+        gradient = try? c.decode(TextGradient.self, forKey: .gradient)
+        lineBox = try? c.decode(LineBox.self, forKey: .lineBox)
+        scroll = try? c.decode(TextScroll.self, forKey: .scroll)
     }
 }
 

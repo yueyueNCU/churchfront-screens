@@ -128,6 +128,8 @@ struct StyledText: View {
     var style: TextStyle
     /// Words formatted one by one over `text`.
     var spans: [TextSpan]? = nil
+    /// Every digit as wide as the next, so a running clock stays put.
+    var evenDigits = false
     @Environment(\.buildStart) private var buildStart
     @Environment(\.buildNow) private var buildNow
     @Environment(\.buildClicks) private var buildClicks
@@ -246,7 +248,7 @@ struct StyledText: View {
 
     private func base(_ rs: [TextSpan], colored: Bool) -> some View {
         composed(rs, colored: colored)
-            .font(style.swiftFont)
+            .font(evenDigits ? style.swiftFont.monospacedDigit() : style.swiftFont)
             .tracking(style.tracking)
             .lineSpacing(style.lineSpacing)
             .multilineTextAlignment(style.textAlignment)

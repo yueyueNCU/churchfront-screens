@@ -564,11 +564,15 @@ struct ThemeCanvas: View {
 /// Font, size, color, alignment and effects, laid out for a narrow column.
 struct ThemeTextInspector: View {
     @Binding var style: TextStyle
+    /// The sizes the slider offers.
+    var sizes: ClosedRange<Double> = 20...220
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Caps(tr("Text"))
             Picker("Font", selection: $style.font) {
+                // A font this Mac doesn't have is still named, instead of an empty menu.
+                if !TextStyleEditor.families.contains(style.font) { Text(verbatim: style.font).tag(style.font) }
                 ForEach(TextStyleEditor.families, id: \.self) { Text($0).tag($0) }
             }
             HStack {
@@ -579,7 +583,7 @@ struct ThemeTextInspector: View {
             }
             HStack {
                 Text("Size").foregroundStyle(Signal.inkMuted)
-                Slider(value: $style.size, in: 20...220)
+                Slider(value: $style.size, in: sizes)
                 TextField("", value: $style.size, format: .number.precision(.fractionLength(0))).textFieldStyle(.roundedBorder).frame(width: 52)
             }
             HStack {
@@ -764,39 +768,36 @@ struct StageDesigner: View {
     var live = Live.shared
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    TextField("Name", text: $layout.name).textFieldStyle(.plain).font(Signal.sans(20, .bold))
-                    Spacer()
-                    // Drag this chip onto a slide: the slide puts the layout up when it goes live.
-                    CommandChip(title: tr("Stage \(layout.name)"), icon: "music.mic")
-                        .slideCommand(SlideCommand(title: tr("Stage \(layout.name)"), actions: [.setStageLayout(screen: nil, layout: layout.id)]))
-                        .help("Drag onto a slide in the main window: that slide puts this layout on the stage screens")
-                    PrimaryButton(title: tr("Show on stage"), icon: "play.fill", height: Signal.controlSM) {
-                        live.perform(.setStageLayout(screen: nil, layout: layout.id))
-                    }
-                }
-                StageLayoutEditor(layout: $layout)
-                let stages = store.show.screens.filter { $0.role == .stage }
-                if !stages.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Caps(tr("Each stage screen's own layout"))
-                        ForEach(stages) { s in
-                            Toggle(s.name, isOn: Binding(get: { s.stageLayoutID == layout.id }, set: { on in
-                                store.editShow { sh in
-                                    if let i = sh.screens.firstIndex(where: { $0.id == s.id }) {
-                                        sh.screens[i].stageLayoutID = on ? layout.id : (sh.stageLayouts.first { $0.id != layout.id }?.id)
-                                    }
-                                }
-                            })).toggleStyle(.checkbox)
-                        }
-                        Text("A look can change it, and so can a slide with this layout dropped on it, until the next look.")
-                            .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle)
-                    }
+        StageLayoutEditor(layout: $layout) {
+            HStack(spacing: 10) {
+                TextField("Name", text: $layout.name).textFieldStyle(.plain).font(Signal.sans(20, .bold))
+                Spacer()
+                // Drag this chip onto a slide: the slide puts the layout up when it goes live.
+                CommandChip(title: tr("Stage \(layout.name)"), icon: "music.mic")
+                    .slideCommand(SlideCommand(title: tr("Stage \(layout.name)"), actions: [.setStageLayout(screen: nil, layout: layout.id)]))
+                    .help("Drag onto a slide in the main window: that slide puts this layout on the stage screens")
+                PrimaryButton(title: tr("Show on stage"), icon: "play.fill", height: Signal.controlSM) {
+                    live.perform(.setStageLayout(screen: nil, layout: layout.id))
                 }
             }
-            .padding(18)
+        } below: {
+            let stages = store.show.screens.filter { $0.role == .stage }
+            if !stages.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Caps(tr("Each stage screen's own layout"))
+                    ForEach(stages) { s in
+                        Toggle(s.name, isOn: Binding(get: { s.stageLayoutID == layout.id }, set: { on in
+                            store.editShow { sh in
+                                if let i = sh.screens.firstIndex(where: { $0.id == s.id }) {
+                                    sh.screens[i].stageLayoutID = on ? layout.id : (sh.stageLayouts.first { $0.id != layout.id }?.id)
+                                }
+                            }
+                        })).toggleStyle(.checkbox)
+                    }
+                    Text("A look can change it, and so can a slide with this layout dropped on it, until the next look.")
+                        .font(Signal.bodySm).foregroundStyle(Signal.inkSubtle)
+                }
+            }
         }
     }
 }

@@ -83,6 +83,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 匯入時保留 ProPresenter 資料夾 | `song-import-folders`（從 `main` 開始） | 匯入 ProPresenter 資料庫時，每個資料夾除了照舊選類型，還可以勾「放進同名檔案夾」，放進名稱相同的資料庫檔案夾（沒有就建立，名稱不分大小寫，所以重複匯入用同一個）。預設不勾，跟原本一樣。被略過的同名簡報不移動。規則在 `ProPresenterSongs.add` 的 `keeping` 和 `Store.libraryFolder(named:)`，勾選框在 `UI/SongImportSheet.swift`。 |
 | 自己的 App 圖示 | `app-icon`（從 `main` 開始） | 橘色螢幕裡一個直筆做成十字的 K，換掉了 `Resources/AppIcon.icns` 和 `Design/Icon/app-icon-1024.png`。合併官方更新時這兩個檔案要留我們的，也不要跑官方的 `Tools/make_icons.swift`，它會寫回官方圖示。工具列的小標誌和 Claude 連接器的圖示還是官方的。 |
 | 說明這是 fork | `fork-docs`（從 `main` 開始） | 中文說明在 `KNC.md`：為什麼 fork、跟官方版不一樣的地方、下載和跟上官方更新。`README.md` 開頭、下載、貢獻和授權幾段，`NOTICE` 最後一段，`SECURITY.md` 的回報方式，`CONTRIBUTING.md` 開頭，`Connector/manifest.json` 的作者和首頁，都改成指向這個 fork。合併官方更新時，這些地方要留我們的。新增客製功能時，`KNC.md` 的清單也要補。 |
+| 舞台項目的完整文字設定 | `stage-text-styles`（從 `main` 開始） | 舞台項目用跟主題一樣的文字控制項（`ThemeTextInspector`、`TextEffectsInspector`）。`StageItem.textStyle` 把項目的欄位換成 `TextStyle`，規則在 `Model/StageItemStyle.swift`，只存改過的設定，畫面在 `UI/StageItemStyleInspector.swift`。沒有用到效果的項目仍走原本的畫法，所以舊版面外觀不變。有和弦的歌詞由 `ChordLines` 自己畫效果，不支援漸層、列表和捲動。刻意沒有動畫，因為台上的人要馬上看到字。沒有升資料庫格式，但較舊的第 8 版 App 存檔時會丟掉這些新設定。 |
 
 ### 發布可下載的版本
 

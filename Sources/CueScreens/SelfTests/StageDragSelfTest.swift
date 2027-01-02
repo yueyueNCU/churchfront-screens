@@ -10,6 +10,12 @@ import SwiftUI
 enum StageDragSelfTest {
     /// Counts the changes the editor makes to the layout.
     private final class Writes { var count = 0 }
+    /// The same for the contents of a scroll view, which are in a view of SwiftUI's own.
+    private static func takeFirstMouse(_ view: NSView?) {
+        guard let view, !view.acceptsFirstMouse(for: nil) else { return }
+        let yes: @convention(block) (NSView, NSEvent?) -> Bool = { _, _ in true }
+        class_replaceMethod(type(of: view), #selector(NSView.acceptsFirstMouse(for:)), imp_implementationWithBlock(yes), "B@:@")
+    }
     /// Takes the press even when another app is in front, as it can be while the tests run.
     private final class Host<Content: View>: NSHostingView<Content> {
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -28,8 +34,8 @@ enum StageDragSelfTest {
         let writes = Writes()
         let binding = Binding(get: { store.show.stageLayouts.last ?? layout },
                               set: { l in writes.count += 1; store.editShow { $0.stageLayouts[$0.stageLayouts.count - 1] = l } })
-        // The inspector and the gap take 268, which leaves a canvas 960 wide: half size.
-        let size = CGSize(width: 1228, height: 640), scale = 0.5
+        // The inspector, the line beside it and the margins leave a canvas 960 wide: half size.
+        let margin = 18.0, size = CGSize(width: 960 + 2 * margin + 311, height: 720), scale = 0.5
         let window = NSWindow(contentRect: CGRect(origin: CGPoint(x: 60, y: 60), size: size), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = Host(rootView: StageLayoutEditor(layout: binding).frame(width: size.width, height: size.height, alignment: .topLeading))
@@ -38,7 +44,7 @@ enum StageDragSelfTest {
         try? await Task.sleep(nanoseconds: 500_000_000)
 
         func send(_ type: NSEvent.EventType, _ x: Double, _ y: Double) async {
-            let at = NSPoint(x: x * scale, y: size.height - y * scale)
+            let at = NSPoint(x: margin + x * scale, y: size.height - margin - y * scale)
             if let e = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                                           context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(e, atStart: false) }
             try? await Task.sleep(nanoseconds: 8_000_000)     // the editor draws between two mouse moves
@@ -51,6 +57,7 @@ enum StageDragSelfTest {
             try? await Task.sleep(nanoseconds: 200_000_000)
         }
 
+        takeFirstMouse(window.contentView?.hitTest(NSPoint(x: margin + 400 * scale, y: size.height - margin - 250 * scale)))
         await drag(from: CGPoint(x: 400, y: 250), by: CGSize(width: 430, height: 230))
         check("stageDrag.followsMouse", box() == Box(x: 530, y: 330, w: 600, h: 300))
         check("stageDrag.oneChange", writes.count == 1)

@@ -3,19 +3,23 @@ import SwiftUI
 /// Letter spacing, shadow, glow, gradient and a box behind each line, laid out for a narrow column.
 struct TextEffectsInspector: View {
     @Binding var style: TextStyle
+    /// False for a clock or a countdown: no capitals, list or scrolling.
+    var sentences = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Caps(tr("Effects"))
-            Picker("Capitals", selection: $style.capitalization) {
-                ForEach(Capitalization.allCases, id: \.self) { Text($0.title).tag($0) }
+            if sentences {
+                Picker("Capitals", selection: $style.capitalization) {
+                    ForEach(Capitalization.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .disabled(style.uppercase)
+                .help(style.uppercase ? "All caps is on" : "Title Case, Sentence case or lowercase, whatever was typed")
+                Picker("List", selection: $style.list) {
+                    ForEach(ListStyle.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .help("A bullet or number before each paragraph")
             }
-            .disabled(style.uppercase)
-            .help(style.uppercase ? "All caps is on" : "Title Case, Sentence case or lowercase, whatever was typed")
-            Picker("List", selection: $style.list) {
-                ForEach(ListStyle.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
-            .help("A bullet or number before each paragraph")
             row(tr("Letter spacing")) {
                 Slider(value: $style.tracking, in: -10...40)
                 Text("\(Int(style.tracking))").font(Signal.mono(11)).frame(width: 28, alignment: .trailing)
@@ -66,18 +70,20 @@ struct TextEffectsInspector: View {
             }
 
             // Scrolling
-            Toggle("Scrolling", isOn: Binding(get: { style.scroll != nil }, set: { style.scroll = $0 ? TextScroll() : nil }))
-                .toggleStyle(.checkbox)
-                .help("The words run through the box: a ticker across, or credits up")
-            if let sc = style.scroll {
-                VStack(alignment: .leading, spacing: 6) {
-                    Picker("Direction", selection: Binding(get: { sc.direction }, set: { style.scroll?.direction = $0 })) {
-                        ForEach(TextScroll.Direction.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }.pickerStyle(.segmented)
-                    row(tr("Speed")) { Slider(value: Binding(get: { sc.speed }, set: { style.scroll?.speed = $0 }), in: 20...600) }
-                    row(tr("Gap")) { Slider(value: Binding(get: { sc.gap }, set: { style.scroll?.gap = $0 }), in: 0...1200) }
+            if sentences {
+                Toggle("Scrolling", isOn: Binding(get: { style.scroll != nil }, set: { style.scroll = $0 ? TextScroll() : nil }))
+                    .toggleStyle(.checkbox)
+                    .help("The words run through the box: a ticker across, or credits up")
+                if let sc = style.scroll {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Picker("Direction", selection: Binding(get: { sc.direction }, set: { style.scroll?.direction = $0 })) {
+                            ForEach(TextScroll.Direction.allCases, id: \.self) { Text($0.title).tag($0) }
+                        }.pickerStyle(.segmented)
+                        row(tr("Speed")) { Slider(value: Binding(get: { sc.speed }, set: { style.scroll?.speed = $0 }), in: 20...600) }
+                        row(tr("Gap")) { Slider(value: Binding(get: { sc.gap }, set: { style.scroll?.gap = $0 }), in: 0...1200) }
+                    }
+                    .padding(.leading, 18)
                 }
-                .padding(.leading, 18)
             }
 
             // Box behind each line

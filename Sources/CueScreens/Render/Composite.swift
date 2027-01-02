@@ -179,11 +179,9 @@ struct StageItemView: View {
 
     @Environment(\.stageSample) private var sample
 
-    /// Clocks, timers and messages sit centred; everything else reads from the top left (unless the item says).
-    private var centredKind: Bool { [.clock, .timer, .stageMessage, .videoCountdown, .screen].contains(item.kind) }
     private var alignment: Alignment {
-        let h = item.hAlign ?? (centredKind ? .center : .leading)
-        let v = item.vAlign ?? (centredKind ? .middle : .top)
+        let h = item.hAlign ?? (item.isCentred ? .center : .leading)
+        let v = item.vAlign ?? (item.isCentred ? .middle : .top)
         switch (v, h) {
         case (.top, .leading): return .topLeading
         case (.top, .center): return .top
@@ -197,7 +195,7 @@ struct StageItemView: View {
         }
     }
     private var textAlign: TextAlignment {
-        switch item.hAlign ?? (centredKind ? .center : .leading) { case .leading: .leading; case .center: .center; case .trailing: .trailing }
+        switch item.hAlign ?? (item.isCentred ? .center : .leading) { case .leading: .leading; case .center: .center; case .trailing: .trailing }
     }
     private var pad: CGFloat { CGFloat(item.padding ?? 8) }
     private var family: String { item.font ?? "Figtree" }
@@ -221,7 +219,17 @@ struct StageItemView: View {
         }
     }
 
-    private func cased(_ s: String) -> String { item.uppercase == true ? s.uppercased() : s }
+    /// Words in the item's look, in the capitals they are given in. Without effects they are a plain text, so that an
+    /// older layout draws exactly as it did. `size` is for the smaller lines beside the main one, whose effects shrink
+    /// with them. `color` is for a line whose colour says something, which a gradient would hide.
+    @ViewBuilder private func words(_ s: String, size: Double? = nil, color: Color? = nil, usual: Int = 700, digits: Bool = false) -> some View {
+        if item.hasEffects {
+            StyledText(text: s, style: item.drawnStyle(size: size, color: color.map { RGBA($0) }, usual: usual), evenDigits: digits)
+        } else {
+            let f = font(size ?? item.size, Self.weight(usual))
+            Text(s).font(digits ? f.monospacedDigit() : f).foregroundStyle(color ?? item.color.color)
+        }
+    }
 
     var body: some View {
         content
@@ -249,10 +257,9 @@ struct StageItemView: View {
             let v = live.timerValue(item.timerID)
             VStack(alignment: textAlign == .leading ? .leading : (textAlign == .trailing ? .trailing : .center), spacing: 2) {
                 if let def, item.showLabel ?? true {
-                    Text(def.name.uppercased()).font(font(item.size * 0.3)).foregroundStyle(item.labelColor?.color ?? .gray)
+                    words(def.name.uppercased(), size: item.size * 0.3, color: item.labelColor?.color ?? .gray)
                 }
-                Text(Live.format(seconds: v)).font(font(item.size).monospacedDigit())
-                    .foregroundStyle(v < 0 ? (item.overrunColor?.color ?? .red) : item.color.color)
+                words(Live.format(seconds: v), color: v < 0 ? item.overrunColor?.color ?? .red : nil, digits: true)
             }
             .minimumScaleFactor(0.3)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
@@ -288,22 +295,20 @@ struct StageItemView: View {
             // From the playback app: where the band is, and what comes next.
             let sync = PlaybackSync.shared
             if sync.song != nil {
-                VStack(alignment: .leading, spacing: item.size * 0.12) {
+                VStack(alignment: textAlign == .leading ? .leading : (textAlign == .trailing ? .trailing : .center), spacing: item.size * 0.12) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(item.uppercase == false ? (sync.currentSection ?? "") : (sync.currentSection ?? "").uppercased())
-                            .font(font(item.size, .heavy)).foregroundStyle(item.color.color)
+                        words(item.textStyle.cased(sync.currentSection ?? ""), usual: 800)
                         Spacer(minLength: 0)
-                        Text(SyncTool.time(sync.position) + (sync.length.map { " / " + SyncTool.time($0) } ?? ""))
-                            .font(font(item.size * 0.55).monospacedDigit()).foregroundStyle(item.labelColor?.color ?? .gray)
+                        words(SyncTool.time(sync.position) + (sync.length.map { " / " + SyncTool.time($0) } ?? ""),
+                              size: item.size * 0.55, color: item.labelColor?.color ?? .gray, digits: true)
                     }
                     if let n = sync.nextSection {
-                        Text("\(n.name) in \(SyncTool.time(max(0, n.start - sync.position)))")
-                            .font(font(item.size * 0.55, .semibold))
-                            .foregroundStyle(item.accentColor?.color ?? Color(red: 0.31, green: 0.85, blue: 0.77))
+                        words(tr("\(n.name) in \(SyncTool.time(max(0, n.start - sync.position)))"), size: item.size * 0.55,
+                              color: item.accentColor?.color ?? Color(red: 0.31, green: 0.85, blue: 0.77), usual: 600)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                 .padding(pad)
             }
         }
@@ -324,9 +329,9 @@ struct StageItemView: View {
             let shown = chords.components(separatedBy: "\n").map {
                 Transpose.line($0, from: p?.chartKey, to: p?.playKey ?? p?.chartKey, numbers: item.numbers)
             }.joined(separator: "\n")
-            ChordLines(text: item.uppercase == true ? shown.uppercased() : shown, size: item.size, color: item.color.color,
+            ChordLines(text: shown, size: item.size, color: item.color.color,
                        chordColor: item.chordColor?.color, family: family, weight: item.weight,
-                       chordScale: item.chordScale ?? 0.7, align: textAlign)
+                       chordScale: item.chordScale ?? 0.7, align: textAlign, place: alignment, style: item.textStyle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                 .padding(pad)
         } else {
@@ -338,16 +343,19 @@ struct StageItemView: View {
     /// Words that may have a clock or countdown in them.
     private func ticking(_ s: String) -> some View { text(TextTokens.ticks(s) ? TextTokens.fill(s, now: live.now) : s) }
 
-    private func text(_ s: String, mono: Bool = false) -> some View {
-        var f = font(item.size)
-        if mono { f = f.monospacedDigit() }
-        return Text(cased(s))
-            .font(f)
-            .foregroundStyle(item.color.color)
-            .minimumScaleFactor(0.3)
-            .multilineTextAlignment(textAlign)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-            .padding(pad)
+    @ViewBuilder private func text(_ s: String, mono: Bool = false) -> some View {
+        if item.scrolls, let scroll = item.scroll {
+            // Still in the layout editor, where it would run away from the mouse.
+            ScrollingText(element: SlideElement(text: s), style: item.textStyle, scroll: scroll,
+                          size: CGSize(width: max(1, item.box.w - 2 * pad), height: max(1, item.box.h - 2 * pad)), live: !sample)
+                .padding(pad)
+        } else {
+            words(item.textStyle.cased(s), digits: mono)
+                .minimumScaleFactor(0.3)
+                .multilineTextAlignment(textAlign)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+                .padding(pad)
+        }
     }
 
     @ViewBuilder private func slidePicture(_ ps: PlaySlide?, cue: Live.Cue?) -> some View {
@@ -387,13 +395,39 @@ struct ChordLines: View {
     var weight: Int? = nil
     var chordScale: Double = 0.7
     var align: TextAlignment = .leading
+    /// Where the block sits in its box.
+    var place: Alignment = .topLeading
+    /// The item's other text settings. A gradient, a list and scrolling don't work on words in pieces and are left out.
+    var style: TextStyle? = nil
 
+    private var tracking: CGFloat { style?.tracking ?? 0 }
+    private var rowGap: CGFloat { size * 0.18 + (style?.lineSpacing ?? 0) }
+
+    private func lyricSwiftFont(_ size: CGFloat) -> Font {
+        let f = Font.custom(family, size: size).weight(lyricWeight)
+        return style?.italic == true ? f.italic() : f
+    }
     private var lyricWeight: Font.Weight { weight.map(StageItemView.weight) ?? .bold }
     private var nsWeight: Int { let w = weight ?? 700; return max(1, min(14, Int((Double(w) - 400) / 100 * 1.4 + 5))) }
 
-    private var lines: [[ChordChart.Segment]] { text.components(separatedBy: "\n").map(ChordChart.segments) }
+    private var lines: [[ChordChart.Segment]] { text.components(separatedBy: "\n").map { Self.cased(ChordChart.segments($0), style) } }
+
+    /// A line's words in the style's capitals, its chords as they are. The line is cased as a whole, because a chord in
+    /// the middle of a word would start a new one.
+    static func cased(_ segs: [ChordChart.Segment], _ style: TextStyle?) -> [ChordChart.Segment] {
+        guard let style, style.uppercase || style.capitalization != .asTyped else { return segs }
+        let words = segs.map(\.text).joined(), cased = style.cased(words)
+        // A letter can become two in capitals (ß): then each piece by itself.
+        guard cased.count == words.count else { return segs.map { .init(chord: $0.chord, text: style.cased($0.text)) } }
+        var rest = Substring(cased)
+        return segs.map { s in
+            defer { rest = rest.dropFirst(s.text.count) }
+            return .init(chord: s.chord, text: String(rest.prefix(s.text.count)))
+        }
+    }
+
     private var lyricFont: NSFont {
-        NSFontManager.shared.font(withFamily: family, traits: [], weight: nsWeight, size: size)
+        NSFontManager.shared.font(withFamily: family, traits: style?.italic == true ? .italicFontMask : [], weight: nsWeight, size: size)
             ?? NSFont(name: "Figtree-Bold", size: size) ?? .boldSystemFont(ofSize: size)
     }
     private var chordFont: NSFont {
@@ -407,17 +441,44 @@ struct ChordLines: View {
     private var natural: CGSize {
         let lineHeight = lyricFont.ascender - lyricFont.descender + chordFont.ascender - chordFont.descender
         let widest = lines.map { segs in
-            segs.reduce(CGFloat(0)) { $0 + max(width($1.text.isEmpty ? " " : $1.text, lyricFont), width(($1.chord ?? "") + " ", chordFont)) }
+            segs.reduce(CGFloat(0)) { (sum: CGFloat, seg: ChordChart.Segment) -> CGFloat in
+                let words: CGFloat = width(seg.text.isEmpty ? " " : seg.text, lyricFont) + tracking * CGFloat(seg.text.count)
+                return sum + max(words, width((seg.chord ?? "") + " ", chordFont))
+            }
         }.max() ?? 0
         let rows = CGFloat(max(1, lines.count))
-        return CGSize(width: widest, height: rows * lineHeight + (rows - 1) * size * 0.18)
+        return CGSize(width: widest, height: rows * lineHeight + (rows - 1) * rowGap)
     }
 
     var body: some View {
         GeometryReader { geo in
             let n = natural
-            let scale = min(1, geo.size.width / max(1, n.width), geo.size.height / max(1, n.height))
-            content(scale: scale)
+            let scale = style?.shrinkToFit == false ? 1 : min(1, geo.size.width / max(1, n.width), geo.size.height / max(1, n.height))
+            Group {
+                if let style, style.shadow || style.glow != nil || style.outline > 0 || style.lineBox != nil { effects(style, scale: scale) } else { content(scale: scale) }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: place)
+        }
+    }
+
+    /// The outline, shadow and glow, the way `StyledText` draws them.
+    private func effects(_ style: TextStyle, scale: CGFloat) -> some View {
+        let sh = style.shadowStyle ?? TextShadow(), n = style.outline > 4 ? 16 : 8
+        return ZStack(alignment: .topLeading) {
+            if let b = style.lineBox { content(scale: scale, tint: .clear, box: b) }
+            ZStack(alignment: .topLeading) {
+                if style.outline > 0 {
+                    ForEach(0..<n, id: \.self) { k in
+                        let a = Double(k) * 2 * .pi / Double(n)
+                        content(scale: scale, tint: style.outlineColor.color).offset(x: cos(a) * style.outline * scale, y: sin(a) * style.outline * scale)
+                    }
+                }
+                content(scale: scale)
+            }
+            .compositingGroup()
+            .shadow(color: style.shadow ? sh.color.color : .clear, radius: style.shadow ? sh.blur : 0, x: sh.x, y: sh.y)
+            .shadow(color: style.glow?.color.color ?? .clear, radius: (style.glow?.radius ?? 0) / 2)
+            .shadow(color: style.glow?.color.color ?? .clear, radius: style.glow?.radius ?? 0)
         }
     }
 
@@ -449,19 +510,27 @@ struct ChordLines: View {
         return t + Text(" ").font(font)
     }
 
-    private func content(scale: CGFloat) -> some View {
-        VStack(alignment: align == .center ? .center : (align == .trailing ? .trailing : .leading), spacing: size * 0.18 * scale) {
+    /// `tint` draws everything in one colour, for the outline; `box` goes behind each line.
+    private func content(scale: CGFloat, tint: Color? = nil, box: LineBox? = nil) -> some View {
+        VStack(alignment: align == .center ? .center : (align == .trailing ? .trailing : .leading), spacing: rowGap * scale) {
             ForEach(Array(lines.enumerated()), id: \.offset) { _, segs in
                 HStack(alignment: .lastTextBaseline, spacing: 0) {
                     ForEach(Array(segs.enumerated()), id: \.offset) { _, seg in
                         VStack(alignment: .leading, spacing: 0) {
                             Self.chordText(seg.chord, size: size * chordScale * scale, family: family)
-                                .foregroundStyle(chordColor ?? Color(red: 0.792, green: 0.906, blue: 0.976))
+                                .foregroundStyle(tint ?? chordColor ?? Color(red: 0.792, green: 0.906, blue: 0.976))
                             Text(seg.text.isEmpty ? " " : seg.text)
-                                .font(.custom(family, size: size * scale).weight(lyricWeight))
-                                .foregroundStyle(color)
+                                .font(lyricSwiftFont(size * scale))
+                                .tracking(tracking * scale)
+                                .foregroundStyle(tint ?? color)
                         }
                         .fixedSize()
+                    }
+                }
+                .background {
+                    if let box, segs.contains(where: { $0.chord != nil || !$0.text.isEmpty }) {
+                        RoundedRectangle(cornerRadius: box.radius * scale).fill(box.color.color)
+                            .padding(.horizontal, -box.padding * scale).padding(.vertical, -box.padding / 2 * scale)
                     }
                 }
             }

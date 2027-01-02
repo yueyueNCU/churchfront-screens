@@ -6,6 +6,11 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Stage layout items have the theme editor's text settings: font, weight, italic, alignment, capitals, line and letter
+  spacing, outline, shadow, glow, gradient, a box behind each line, lists and scrolling, and a background behind the
+  item. They work on clocks, timers and words with chords too, where they make sense. The settings scroll beside the
+  canvas, which stays in view. Layouts from before draw as they did. Words with chords follow the
+  alignment set for them, and all caps no longer changes the chords.
 - Words that fill themselves in work in every text: messages, the message to the stage, slide notes, overlays and a new
   stage layout item, Custom text, which can show a song's name or the slide's number. One Insert menu offers all of them,
   also the date, the day and timers in a theme's text box. Renaming a text box reaches them too. A message that already

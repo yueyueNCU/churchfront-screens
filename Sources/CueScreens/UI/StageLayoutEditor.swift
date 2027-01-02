@@ -4,8 +4,11 @@ import SwiftUI
 /// move it, drag its corner to size it. Edges snap to the canvas, its centre
 /// and the other items, with a guide line showing what they lined up with.
 /// The selected item's settings sit beside the canvas.
-struct StageLayoutEditor: View {
+struct StageLayoutEditor<Above: View, Below: View>: View {
     @Binding var layout: StageLayout
+    /// What the page has over and under the canvas.
+    @ViewBuilder var above: Above
+    @ViewBuilder var below: Below
     var store = Store.shared
     @State private var selection: UUID?
     /// The item being moved or sized, and where it is so far. Only the canvas knows until the mouse lets go: the layout
@@ -22,27 +25,42 @@ struct StageLayoutEditor: View {
     private let grid = 10.0
 
     var body: some View {
-        HStack(alignment: .top, spacing: 18) {
-            VStack(alignment: .leading, spacing: 8) {
-                canvas.environment(\.stageSample, true)
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .frame(minWidth: 360, maxWidth: .infinity)
-                HStack(spacing: 8) {
-                    Menu("Add item") {
-                        ForEach(StageItemKind.allCases, id: \.self) { k in
-                            Button(k.title) { add(k) }
-                        }
-                    }
-                    .fixedSize()
-                    ColorPicker("Background", selection: Binding(get: { layout.background.color }, set: { layout.background = RGBA($0) }))
-                    Spacer()
+        // The settings scroll by themselves, so the canvas stays in view while a long list of them is changed.
+        HStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    above
+                    arranging
+                    below
                 }
-                Text("Drag to move, drag the corner to size. Edges snap; hold Option to place freely.")
-                    .font(Signal.sans(11)).foregroundStyle(Signal.inkSubtle)
+                .padding(18)
             }
-            inspector.frame(width: 250)
+            .frame(minWidth: 396, maxWidth: .infinity)
+            Hairline(vertical: true)
+            ScrollView { inspector.padding(16).frame(maxWidth: .infinity, alignment: .leading) }
+                .frame(width: 310)
+                .background(Brand.panel)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var arranging: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            canvas.environment(\.stageSample, true)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .frame(minWidth: 360, maxWidth: .infinity)
+            HStack(spacing: 8) {
+                Menu("Add item") {
+                    ForEach(StageItemKind.allCases, id: \.self) { k in
+                        Button(k.title) { add(k) }
+                    }
+                }
+                .fixedSize()
+                ColorPicker("Background", selection: Binding(get: { layout.background.color }, set: { layout.background = RGBA($0) }))
+                Spacer()
+            }
+            Text("Drag to move, drag the corner to size. Edges snap; hold Option to place freely.")
+                .font(Signal.sans(11)).foregroundStyle(Signal.inkSubtle)
+        }
     }
 
     // MARK: Canvas
@@ -72,7 +90,7 @@ struct StageLayoutEditor: View {
         }
     }
 
-    private static let space = "stageCanvas"
+    private static var space: String { "stageCanvas" }
 
     /// Where an item is on the canvas: where the mouse has it, or where the layout says.
     private func box(_ it: StageItem) -> Box { drag.flatMap { $0.id == it.id ? $0.box : nil } ?? it.box }
@@ -220,9 +238,19 @@ struct StageLayoutEditor: View {
         selection = item.id
     }
 
+    private func number(_ label: String, _ v: Binding<Double>) -> some View {
+        HStack(spacing: 4) {
+            Text(label).foregroundStyle(Signal.inkMuted).frame(width: 46, alignment: .leading)
+            TextField("", value: v, format: .number.precision(.fractionLength(0))).textFieldStyle(.roundedBorder).frame(width: 70)
+        }
+    }
+
     @ViewBuilder private var inspector: some View {
         if let i = layout.items.firstIndex(where: { $0.id == selection }) {
-            let item = $layout.items[i]
+            // Found by its id each time: an item that has just been deleted is still asked for while its settings go away.
+            let shown = layout.items[i]
+            let item = Binding(get: { layout.items.first { $0.id == shown.id } ?? shown },
+                               set: { v in if let n = layout.items.firstIndex(where: { $0.id == shown.id }) { layout.items[n] = v } })
             VStack(alignment: .leading, spacing: 10) {
                 Caps(tr("Item"))
                 Picker("", selection: item.kind) {
@@ -246,14 +274,12 @@ struct StageLayoutEditor: View {
                     Toggle("Chords above the words", isOn: item.showChords).toggleStyle(.checkbox)
                     Toggle("Nashville numbers", isOn: item.numbers).toggleStyle(.checkbox)
                 }
-                HStack {
-                    Text("Text size")
-                    TextField("", value: item.size, format: .number).frame(width: 56)
-                    Stepper("", value: item.size, in: 10...400, step: 4).labelsHidden()
-                    ColorPicker("", selection: Binding(get: { item.wrappedValue.color.color }, set: { item.wrappedValue.color = RGBA($0) })).labelsHidden()
-                }
                 Caps(tr("Position"))
-                BoxEditor(box: Binding(get: { box(item.wrappedValue) }, set: { item.wrappedValue.box = $0 }))
+                let place = Binding(get: { box(item.wrappedValue) }, set: { item.wrappedValue.box = $0 })
+                Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+                    GridRow { number("X", place.x); number("Y", place.y) }
+                    GridRow { number(tr("Width"), place.w); number(tr("Height"), place.h) }
+                }
                 HStack(spacing: 6) {
                     PillButton(title: tr("Centre")) { item.wrappedValue.box.x = (canvasSize.width - item.wrappedValue.box.w) / 2 }
                     PillButton(title: tr("Full width")) { item.wrappedValue.box.x = 40; item.wrappedValue.box.w = canvasSize.width - 80 }
@@ -269,6 +295,7 @@ struct StageLayoutEditor: View {
                     }
                     PillButton(title: tr("Delete"), quiet: true) { layout.items.remove(at: i); selection = nil }
                 }
+                if item.wrappedValue.hasText { StageItemStyleInspector(item: item).padding(.top, 8) }
             }
             .font(Signal.bodySm)
         } else {
@@ -285,4 +312,8 @@ struct StageLayoutEditor: View {
             }
         }
     }
+}
+
+extension StageLayoutEditor where Above == EmptyView, Below == EmptyView {
+    init(layout: Binding<StageLayout>) { self.init(layout: layout, above: { EmptyView() }, below: { EmptyView() }) }
 }
