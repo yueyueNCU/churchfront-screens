@@ -149,7 +149,7 @@ final class Live {
 
     static func format(seconds: Double) -> String {
         let neg = seconds < 0
-        let t = Int(abs(seconds).rounded(.down))
+        let t = abs(TimerDef.wholeSeconds(seconds, .towardZero))
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
         let body = h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
         return neg ? "-" + body : body

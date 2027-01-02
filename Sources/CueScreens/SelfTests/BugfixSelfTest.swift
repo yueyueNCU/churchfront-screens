@@ -42,6 +42,7 @@ enum BugfixSelfTest {
             TextLinksSelfTest.run(check)
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)
+            await StabilitySelfTest.run(check)
             await usageTest1018(check)
             slideMoves(check)
             namedFiles(check)

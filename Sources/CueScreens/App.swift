@@ -7,6 +7,8 @@ import AppKit
 enum Launch {
     static func main() {
         let args = CommandLine.arguments
+        // A program or connection that goes away while the app writes to it is an error to handle, not the end of the app.
+        signal(SIGPIPE, SIG_IGN)
         if args.contains("--screens-guard") { runScreensGuard() }
         if args.contains("--screens-engine") { ScreensEngine.run() }
         AppLanguage.startInEnglish()
