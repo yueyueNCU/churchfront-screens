@@ -84,6 +84,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 自己的 App 圖示 | `app-icon`（從 `main` 開始） | 橘色螢幕裡一個直筆做成十字的 K，換掉了 `Resources/AppIcon.icns` 和 `Design/Icon/app-icon-1024.png`。合併官方更新時這兩個檔案要留我們的，也不要跑官方的 `Tools/make_icons.swift`，它會寫回官方圖示。工具列的小標誌和 Claude 連接器的圖示還是官方的。 |
 | 說明這是 fork | `fork-docs`（從 `main` 開始） | 中文說明在 `KNC.md`：為什麼 fork、跟官方版不一樣的地方、下載和跟上官方更新。`README.md` 開頭、下載、貢獻和授權幾段，`NOTICE` 最後一段，`SECURITY.md` 的回報方式，`CONTRIBUTING.md` 開頭，`Connector/manifest.json` 的作者和首頁，都改成指向這個 fork。合併官方更新時，這些地方要留我們的。新增客製功能時，`KNC.md` 的清單也要補。 |
 | 舞台項目的完整文字設定 | `stage-text-styles`（從 `main` 開始） | 舞台項目用跟主題一樣的文字控制項（`ThemeTextInspector`、`TextEffectsInspector`）。`StageItem.textStyle` 把項目的欄位換成 `TextStyle`，規則在 `Model/StageItemStyle.swift`，只存改過的設定，畫面在 `UI/StageItemStyleInspector.swift`。沒有用到效果的項目仍走原本的畫法，所以舊版面外觀不變。有和弦的歌詞由 `ChordLines` 自己畫效果，不支援漸層、列表和捲動。刻意沒有動畫，因為台上的人要馬上看到字。沒有升資料庫格式，但較舊的第 8 版 App 存檔時會丟掉這些新設定。 |
+| 穩定性修正 | `stability-fixes`（從 `main` 開始） | 直播程式中斷、螢幕同名、計時器極大值都不再讓 App 當掉。參考官方還沒合併的 PR #45、#7、#8 改寫，官方合併後，這幾處可以改用官方的寫法，但要留下官方沒修的部分：`/api/catalog` 的重複編號，以及 `Model/TimerLimits.swift` 的分鐘上限。測試在 `SelfTests/StabilitySelfTest.swift`，用假的 ffmpeg（`CUESCREENS_FFMPEG`，只在 debug 版有效），不會真的送出直播。 |
 
 ### 發布可下載的版本
 

@@ -766,7 +766,7 @@ struct ItemsSettings: View {
                         }
                         if t.kind == .countdown {
                             HStack {
-                                TextField("Minutes", value: Binding(get: { t.duration / 60 }, set: { t.duration = $0 * 60 }), format: .number)
+                                TextField("Minutes", value: Binding(get: { t.duration / 60 }, set: { t.duration = TimerDef.seconds(minutes: $0) ?? t.duration }), format: .number)
                                 Text("minutes")
                             }
                         }

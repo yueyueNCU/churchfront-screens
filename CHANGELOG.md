@@ -116,6 +116,11 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- A stream program that quits while streaming (a wrong key, a lost connection) no longer closes the whole app, and with
+  it the screens and a recording. The stream stops and says why.
+- Two stage screens with the same name no longer crash the app when Claude reads what's live. Macros or overlays with the
+  same id in a show file no longer crash it when a controller asks for its list.
+- A timer with an enormous number no longer crashes the app, or keeps the show from saving. Minutes stop at 60,000.
 - Moving and sizing items in a stage layout lagged behind the mouse and shook. They now follow it exactly. The stage
   screens take the new place when the mouse lets go, and a whole drag is one change to the show.
 - A clock, date or timer in a slide's words ({time}) is filled in on stage text too. It showed the braces.

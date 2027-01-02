@@ -368,7 +368,10 @@ enum AssistantTools {
             case "create_timer":
                 var t = TimerDef(name: input["name"] as? String ?? "Timer")
                 t.kind = TimerKind(rawValue: input["kind"] as? String ?? "") ?? .countdown
-                if let m = input["minutes"] as? Double { t.duration = m * 60 }
+                if let m = input["minutes"] as? Double {
+                    guard let d = TimerDef.seconds(minutes: m) else { throw ToolError(message: TimerDef.tooLong) }
+                    t.duration = d
+                }
                 if let s = input["time"] as? String {
                     let f = DateFormatter(); f.dateFormat = "HH:mm"
                     if let d = f.date(from: s) { t.target = d }
@@ -685,7 +688,8 @@ enum AssistantTools {
                 throw ToolError(message: name.isEmpty ? "Say which timer." : "No timer called \(name).")
             }
             if t.kind == .countdownToTime { throw ToolError(message: "\(t.name) counts to a time of day: change its target with set_object.") }
-            var secs = m * 60 * (words[1] == "add" ? 1 : -1)
+            guard let length = TimerDef.seconds(minutes: m) else { throw ToolError(message: TimerDef.tooLong) }
+            var secs = length * (words[1] == "add" ? 1 : -1)
             if t.kind != .elapsed { secs = -secs }            // a countdown counts elapsed time down from its length
             var r = live.timers[t.id] ?? Live.TimerRun()
             r.banked += secs
@@ -1060,12 +1064,13 @@ enum AssistantTools {
         let store = Store.shared
         let timers: [[String: Any]] = store.show.timers.compactMap { t in
             guard let r = live.timers[t.id], r.running || r.banked != 0 else { return nil }
-            return ["name": t.name, "running": r.running, "seconds": Int(live.timerValue(t.id).rounded())]
+            return ["name": t.name, "running": r.running, "seconds": TimerDef.wholeSeconds(live.timerValue(t.id))]
         }
         if !timers.isEmpty { d["timers"] = timers }
-        let stages: [String: String] = Dictionary(uniqueKeysWithValues: store.show.screens.filter { $0.role == .stage }.compactMap { sc in
+        // Screen names can repeat; the first one with the name is listed.
+        let stages: [String: String] = Dictionary(store.show.screens.filter { $0.role == .stage }.compactMap { sc in
             store.stageLayout(store.stageLayoutID(for: sc)).map { (sc.name, $0.name) }
-        })
+        }, uniquingKeysWith: { a, _ in a })
         if !stages.isEmpty { d["stage_layouts"] = stages }
         return d
     }

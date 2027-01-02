@@ -171,6 +171,10 @@ final class Broadcast {
     }
 
     static var ffmpeg: String? {
+        #if DEBUG
+        // A stand-in, so a self-test sends nothing out.
+        if let test = ProcessInfo.processInfo.environment["CUESCREENS_FFMPEG"] { return test }
+        #endif
         let beside = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("ffmpeg").path
         let inside = Bundle.main.resourceURL?.appendingPathComponent("ffmpeg").path ?? ""
         return [inside, beside, "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"].first { FileManager.default.isExecutableFile(atPath: $0) }
@@ -431,6 +435,7 @@ final class Streamer: FrameSink, @unchecked Sendable {
             if p.terminationStatus != 0 { onFail(msg.isEmpty ? tr("ffmpeg stopped (\(p.terminationStatus))") : String(msg.suffix(300))) }
         }
         try process.run()
+        _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
     }
 
     func deliver(_ buffer: CVPixelBuffer) {
@@ -450,8 +455,13 @@ final class Streamer: FrameSink, @unchecked Sendable {
         CVPixelBufferUnlockBaseAddress(buffer, .readOnly)
         queue.async { [weak self] in
             guard let self else { return }
-            try? self.input.fileHandleForWriting.write(contentsOf: data)
-            self.lock.lock(); self.pending -= 1; self.lock.unlock()
+            // Once ffmpeg is gone nothing more is sent; its last words reach the operator through onFail.
+            var gone = false
+            do { try self.input.fileHandleForWriting.write(contentsOf: data) } catch { gone = true }
+            self.lock.lock()
+            if gone { self.open = false }
+            self.pending -= 1
+            self.lock.unlock()
         }
     }
 
