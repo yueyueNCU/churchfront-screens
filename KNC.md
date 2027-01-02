@@ -29,6 +29,7 @@ KNC Screens 是從 [Churchfront Screens](https://github.com/Churchfront/churchfr
 - 匯入 ProPresenter 主題，每個版面和圖片都會帶進來。
 - 匯入整個 ProPresenter 資料庫，保留每個文字框的位置、字型和顏色，也保留原本的資料夾。
 - Props 一起帶進來，變成疊加。
+- 勾選要的播放清單匯入，不用打開 ProPresenter，還沒匯入的簡報會一起帶進來。
 - 資料庫側邊欄可以自己建檔案夾。
 
 **跟官方版分開**

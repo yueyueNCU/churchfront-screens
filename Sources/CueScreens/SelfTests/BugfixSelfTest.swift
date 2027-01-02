@@ -35,6 +35,7 @@ enum BugfixSelfTest {
             ThemeImportSelfTest.run(check)
             await SongImportSelfTest.run(check)
             await PropImportSelfTest.run(check)
+            await PlaylistImportSelfTest.run(check)
             LibraryFoldersSelfTest.run(check)
             await StageDragSelfTest.run(check)
             StageStyleSelfTest.run(check)
