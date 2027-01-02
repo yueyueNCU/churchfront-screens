@@ -6,6 +6,13 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Import ProPresenter playlists, in the import window: tick the playlists to bring in, from ProPresenter's own files, so it
+  doesn't have to be open. Each keeps its order, headers, folder and the arrangement picked for each song. Presentations
+  that aren't in the library yet come along looking as they do there, once you say what their libraries hold. A playlist
+  already here by name is passed over, or updated. An item that can't come in stays as a placeholder in its place, and is
+  listed at the end.
+- Playlists made from a ProPresenter template come in with their presentations. They were read as empty placeholders,
+  also when Claude imported a workspace, which now keeps each song's arrangement too.
 - Stage layout items have the theme editor's text settings: font, weight, italic, alignment, capitals, line and letter
   spacing, outline, shadow, glow, gradient, a box behind each line, lists and scrolling, and a background behind the
   item. They work on clocks, timers and words with chords too, where they make sense. The settings scroll beside the

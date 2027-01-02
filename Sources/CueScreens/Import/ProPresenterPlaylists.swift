@@ -10,31 +10,43 @@ import Foundation
 /// a playlist's field 13 holds its items (repeated field 1). An item has its
 /// name in field 2 and is a header (field 3, color in 3.1 as four floats), a
 /// presentation (field 4: 4.1.1 the file URL, 4.1.4.2 the path relative to
-/// the workspace), or a placeholder (field 8).
+/// the workspace, 4.2.1 the id of the arrangement picked for it), or a
+/// placeholder (field 8). A placeholder that was filled, as in a playlist
+/// made from a template, holds the item it was filled with in 8.1, and is
+/// read as that item.
 enum ProPresenterPlaylists {
     enum Item {
         case header(String, RGBA?)
-        case presentation(name: String, url: URL?, relative: String?)
+        case presentation(name: String, url: URL?, relative: String?, arrangement: UUID?)
         case placeholder(String)
+        /// Something else in the playlist, such as a video, by name.
+        case other(String)
     }
 
-    struct Entry { var name: String; var items: [Item] }
+    struct Entry {
+        var name: String
+        var items: [Item]
+        /// The folders it is in, the outermost first.
+        var folders: [String] = []
+    }
 
     static func read(workspace: URL) -> [Entry] {
         guard let data = try? Data(contentsOf: workspace.appendingPathComponent("Playlists/Library")) else { return [] }
         let root = PBMessage(data)
         var out: [Entry] = []
-        func walk(_ node: PBMessage) {
+        func walk(_ node: PBMessage, in folders: [String]) {
             if let items = node.message(13) {
-                out.append(Entry(name: node.string(2) ?? "Playlist", items: items.messages(1).compactMap(item)))
+                out.append(Entry(name: node.string(2) ?? "Playlist", items: items.messages(1).compactMap { item($0) }, folders: folders))
             }
-            for child in node.message(12)?.messages(1) ?? [] { walk(child) }
+            for child in node.message(12)?.messages(1) ?? [] {
+                walk(child, in: child.has(12) ? folders + [child.string(2) ?? "Folder"] : folders)
+            }
         }
-        if let library = root.message(3) { walk(library) }
+        if let library = root.message(3) { walk(library, in: []) }
         return out
     }
 
-    private static func item(_ m: PBMessage) -> Item? {
+    private static func item(_ m: PBMessage, filling: Bool = false) -> Item? {
         let name = m.string(2) ?? ""
         if let h = m.message(3) {
             let c = h.message(1)
@@ -44,10 +56,14 @@ enum ProPresenterPlaylists {
         if let p = m.message(4) {
             let ref = p.message(1)
             let url = ref?.string(1).flatMap(URL.init(string:))
-            return .presentation(name: name, url: url, relative: ref?.message(4)?.string(2))
+            return .presentation(name: name, url: url, relative: ref?.message(4)?.string(2),
+                                 arrangement: p.message(2)?.string(1).flatMap(UUID.init(uuidString:)))
         }
-        if m.has(8) { return .placeholder(name) }
-        return nil
+        if let slot = m.message(8) {
+            if !filling, let held = slot.message(1).flatMap({ item($0, filling: true) }) { return held }
+            return .placeholder(name)
+        }
+        return name.isEmpty ? nil : .other(name)
     }
 
     /// The workspace ProPresenter has open (its own setting), else the
@@ -87,13 +103,15 @@ enum ProPresenterPlaylists {
                     var h = PlaylistItem(kind: .header(name))
                     h.color = color
                     pl.items.append(h)
-                case .presentation(let name, let url, let relative):
+                case .presentation(let name, let url, let relative, let arrangement):
                     guard let p = await presentation(name: name, url: url, relative: relative, workspace: workspace) else {
                         missing.append(name); continue
                     }
-                    pl.items.append(PlaylistItem(kind: .presentation(p.id)))
+                    pl.items.append(PlaylistItem(kind: .presentation(p.id), arrangementID: p.arrangements.first { $0.id == arrangement }?.id))
                 case .placeholder(let name):
                     pl.items.append(PlaylistItem(kind: .placeholder(name)))
+                case .other(let name):
+                    missing.append(name)
                 }
             }
             store.editShow { $0.playlists.append(pl) }

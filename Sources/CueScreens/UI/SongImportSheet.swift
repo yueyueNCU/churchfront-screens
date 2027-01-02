@@ -195,7 +195,7 @@ struct SongImportSheet: View {
 }
 
 /// A line about several presentations that opens to their names.
-private struct ImportNames: View {
+struct ImportNames: View {
     var title: String
     var names: [String]
     @State private var open = false

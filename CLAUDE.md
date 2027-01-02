@@ -86,6 +86,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 舞台項目的完整文字設定 | `stage-text-styles`（從 `main` 開始） | 舞台項目用跟主題一樣的文字控制項（`ThemeTextInspector`、`TextEffectsInspector`）。`StageItem.textStyle` 把項目的欄位換成 `TextStyle`，規則在 `Model/StageItemStyle.swift`，只存改過的設定，畫面在 `UI/StageItemStyleInspector.swift`。沒有用到效果的項目仍走原本的畫法，所以舊版面外觀不變。有和弦的歌詞由 `ChordLines` 自己畫效果，不支援漸層、列表和捲動。刻意沒有動畫，因為台上的人要馬上看到字。沒有升資料庫格式，但較舊的第 8 版 App 存檔時會丟掉這些新設定。 |
 | 穩定性修正 | `stability-fixes`（從 `main` 開始） | 直播程式中斷、螢幕同名、計時器極大值都不再讓 App 當掉。參考官方還沒合併的 PR #45、#7、#8 改寫，官方合併後，這幾處可以改用官方的寫法，但要留下官方沒修的部分：`/api/catalog` 的重複編號，以及 `Model/TimerLimits.swift` 的分鐘上限。測試在 `SelfTests/StabilitySelfTest.swift`，用假的 ffmpeg（`CUESCREENS_FFMPEG`，只在 debug 版有效），不會真的送出直播。 |
 | 長播放清單跳轉 | `playlist-jump`（從 `main` 開始） | 播放清單的投影片位置先由 `UI/PlaylistPlan.swift` 算好再畫，跳轉直接到位。移植自官方還沒合併的 PR #44，`SlideGrid.swift` 裡保留了我們的 `filled`、`theme(for:slide:)` 和 `SlideLayoutMenu`。官方合併後可以改用他們的版本，但這幾項要留著。標題列、項目標題和縮圖標籤的高度是固定值，改這些畫面時要一起改 `PlaylistPlan` 和 `SlideFit` 裡的數字。單獨打開簡報仍用原本的格線。測試是 `Tools/dev/run_selftests.sh JUMP`，位置計算的部分也在主測試裡。 |
+| 匯入 ProPresenter 播放清單 | `playlist-import`（從 `main` 開始） | 匯入視窗裡的「匯入 ProPresenter 播放清單」，勾選要哪些，直接讀檔案，不用打開 ProPresenter。規則在 `Import/ProPresenterPlaylistImport.swift`，畫面在 `UI/PlaylistImportSheet.swift`，讀檔仍用官方的 `Import/ProPresenterPlaylists.swift`。用範本做的播放清單，每個項目是「佔位項目裡包一份簡報」，格式是從教會自己的檔案看出來的；官方的讀法會把它們當成空的，合併官方更新時要留下我們的。還沒匯入的簡報用 `ProPresenterSongs.add` 帶進來，類型由使用者選。帶不進來的項目留成佔位項目，順序不變。官方原本的「帶入 ProPresenter 的播放清單、計時器和訊息」沒有改。 |
 
 ### 發布可下載的版本
 

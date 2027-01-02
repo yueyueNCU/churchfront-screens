@@ -133,7 +133,11 @@ struct ImportSheet: View {
                 .help("Reads the ProPresenter open on this Mac through its network API. Nothing in ProPresenter changes.")
             }
             .disabled(working)
-            ThemeImportButton().disabled(working)
+            HStack {
+                PlaylistImportButton()
+                ThemeImportButton()
+            }
+            .disabled(working)
             PraiseChartsSearch()
             RoundedRectangle(cornerRadius: 10)
                 .strokeBorder(targeted ? Brand.refresh : Brand.line, style: StrokeStyle(lineWidth: 2, dash: [6]))
