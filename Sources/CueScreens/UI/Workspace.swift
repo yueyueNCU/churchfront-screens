@@ -263,15 +263,15 @@ struct Monitors: View {
         HStack(spacing: 14) {
             // Program on the left, Next on the right: volunteers read left to right, now then next.
             monitor(title: tr("Program"), detail: programDetail, isProgram: true) {
-                if let main = store.show.screens.first(where: { $0.role == .audience && $0.enabled }) {
+                if let main = mainScreen {
                     ScreenComposite(screenID: main.id)
                 } else {
                     Brand.well
                 }
             }
             monitor(title: tr("Next"), detail: nextDetail, isProgram: false) {
-                if let ps = live.slide == nil ? firstFocused : live.nextSlide, let p = presentationForNext {
-                    CanvasFit(transparent: true) { SlideCanvas(slide: live.slide == nil ? store.filled(ps.slide, of: p) : ps.slide, theme: store.theme(for: p, slide: ps.slide)) }
+                if let up = live.upNext {
+                    NextMonitor(up: up, screenID: mainScreen?.id)
                 } else {
                     Brand.well
                 }
@@ -279,16 +279,11 @@ struct Monitors: View {
         }
     }
 
+    private var mainScreen: ScreenConfig? { store.show.screens.first { $0.role == .audience && $0.enabled } }
     private var onAir: Bool { live.slide != nil || live.media != nil || live.announcement != nil }
 
     private var firstFocused: PlaySlide? {
         store.presentation(live.focusPresentationID)?.ordered().first { $0.slide.enabled }
-    }
-    private var presentationForNext: Presentation? {
-        if live.slide == nil { return store.presentation(live.focusPresentationID) }
-        // Next can be the first slide of the next playlist item.
-        if let next = live.step(from: live.slide, by: 1, crossItems: true) { return store.presentation(next.presentationID) }
-        return live.presentation(for: live.slide)
     }
     private var nextDetail: String {
         guard let ps = live.slide == nil ? firstFocused : live.nextSlide else { return tr("Nothing next") }

@@ -6,6 +6,10 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- The Next monitor shows the main screen as it will look once Next is pressed: the background that carries on from an
+  earlier slide, overlays, the message, the look and its lower third, and what the slide's own actions change. It used to
+  show the slide alone over a checkerboard. A video or camera that isn't playing yet shows as a still, and actions after
+  a wait aren't counted.
 - Import ProPresenter playlists, in the import window: tick the playlists to bring in, from ProPresenter's own files, so it
   doesn't have to be open. Each keeps its order, headers, folder and the arrangement picked for each song. Presentations
   that aren't in the library yet come along looking as they do there, once you say what their libraries hold. A playlist

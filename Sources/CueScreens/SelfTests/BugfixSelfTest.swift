@@ -45,6 +45,7 @@ enum BugfixSelfTest {
             BibleParallelSelfTest.run(check)
             await StabilitySelfTest.run(check)
             JumpSelfTest.places(check)
+            UpNextSelfTest.run(check)
             await usageTest1018(check)
             slideMoves(check)
             namedFiles(check)
