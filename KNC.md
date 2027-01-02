@@ -26,6 +26,9 @@ KNC Screens 是從 [Churchfront Screens](https://github.com/Churchfront/churchfr
 - 「下一個」預覽會顯示切換後的真實畫面，包括延續的背景和疊加。
 - 簡報會保留指定當時的主題樣子，之後改主題不會影響已經做好的簡報。
 
+**直播和輸出**
+- 直播、錄影和 NDI 裡，縮小的畫面框會播放影片，舞台螢幕經 NDI 送出時也會。
+
 **從 ProPresenter 搬過來**
 - 匯入 ProPresenter 主題，每個版面和圖片都會帶進來。
 - 匯入整個 ProPresenter 資料庫，保留每個文字框的位置、字型和顏色，也保留原本的資料夾。

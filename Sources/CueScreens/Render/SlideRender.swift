@@ -550,9 +550,17 @@ struct PlacedMediaView: View {
     var media: MediaRef
     var size: CGSize
     var live: Bool
+    @Environment(\.buildNow) private var outputFrame
 
     var body: some View {
         switch media.kind {
+        case .video where live && outputFrame != nil:
+            // Video outputs: its newest frame, already fitted to the box (the output holds the player).
+            if let cg = BoxVideo.placed(media) {
+                Image(decorative: cg, scale: 1).resizable().frame(width: size.width, height: size.height)
+            } else if let img = AdjustedImages.shared.image(media, size: size, scale: 1.5) {
+                Image(nsImage: img).resizable().frame(width: size.width, height: size.height)
+            }
         case .video where live:
             PlacedVideo(media: media, size: size).frame(width: size.width, height: size.height)
         case .image, .video:

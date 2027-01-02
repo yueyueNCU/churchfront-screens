@@ -2,7 +2,7 @@ import SwiftUI
 
 // Object fills: what an object's box shows beyond a color. On a live screen the source plays;
 // in thumbnails and the editor a screen or slide fill draws as a labelled stand-in, so a grid of
-// thumbnails never runs players. The video outputs draw a screen's words and pictures (not its video).
+// thumbnails never runs players. The video outputs draw each video's newest frame (`BoxVideo`).
 
 private struct ScreenContextKey: EnvironmentKey { static let defaultValue: UUID? = nil }
 private struct FillDepthKey: EnvironmentKey { static let defaultValue = 0 }
@@ -33,7 +33,7 @@ struct FillSourceView: View {
         case .media(let m):
             switch m.kind {
             case .image, .video, .color:
-                PlacedMediaView(media: m, size: size, live: live && outputFrame == nil)
+                PlacedMediaView(media: m, size: size, live: live)
             case .camera, .ndi, .window:
                 if !live {
                     standIn(m.name, icon: m.kind == .window ? "macwindow" : m.kind == .ndi ? "dot.radiowaves.left.and.right" : "video.fill")
@@ -53,7 +53,7 @@ struct FillSourceView: View {
             if !live || depth >= 2 || id == screen {
                 standIn(source.title, icon: "rectangle.on.rectangle")
             } else if outputFrame != nil {
-                // Video outputs: the other screen's words and pictures, as `ImageRenderer` can draw them.
+                // Video outputs: the other screen as `ImageRenderer` can draw it, its video as the newest frame.
                 CanvasFit { CompositeOverlay(screenID: id, includeMedia: true) }
                     .environment(\.fillDepth, depth + 1)
             } else {
@@ -90,7 +90,12 @@ struct LiveSlideFill: View {
         let p = live.presentation(for: live.slide)
         CanvasFit {
             if let ps, let p {
-                SlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), showsSlideMedia: true)
+                let playing = next ? nil : ps.slide.media.flatMap { live.playing($0) }
+                ZStack(alignment: .topLeading) {
+                    if let playing { PlayingSlideMedia(media: playing) }
+                    SlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), drawThemeBackground: playing == nil,
+                                showsSlideMedia: playing == nil)
+                }
             } else {
                 Color.black
             }
