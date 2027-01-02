@@ -247,6 +247,7 @@ struct AudioSettings: View {
                     Text("Stop first to change it").font(Signal.sans(11)).foregroundStyle(Signal.inkSubtle)
                 }
             }
+            if broadcast.soundDevice.flatMap({ broadcast.soundPick(for: $0) }) != nil { row(tr("Channels")) { StreamChannelsRow() } }
             if broadcast.audioDeviceID != nil && (broadcast.recording || broadcast.streaming) {
                 LevelMeter(levels: broadcast.inputLevels).frame(width: 240, height: 12)
             }

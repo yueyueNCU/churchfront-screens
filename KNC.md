@@ -28,6 +28,7 @@ KNC Screens 是從 [Churchfront Screens](https://github.com/Churchfront/churchfr
 
 **直播和輸出**
 - 直播、錄影和 NDI 裡，縮小的畫面框會播放影片，舞台螢幕經 NDI 送出時也會。
+- 直播和錄影的聲音可以從音控台的多個聲道裡，選兩個當左右聲道。
 
 **從 ProPresenter 搬過來**
 - 匯入 ProPresenter 主題，每個版面和圖片都會帶進來。
