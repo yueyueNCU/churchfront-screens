@@ -2438,6 +2438,7 @@
 "They're" = "它們";
 "Thickness" = "粗細";
 "Thin" = "極細";
+"This input has %@ channels. Pick the two that carry the stream mix." = "這個輸入有 %@ 個聲道。請選出直播混音所在的兩個。";
 "This library is open without saving." = "這個資料庫目前以不儲存的方式開啟。";
 "This Mac" = "這台 Mac";
 "This Mac encodes the live stream" = "由這台 Mac 編碼直播";

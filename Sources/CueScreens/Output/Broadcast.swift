@@ -37,6 +37,10 @@ final class Broadcast {
     var audioDeviceID: String? = UserDefaults.standard.string(forKey: "recordAudioDevice") {
         didSet { UserDefaults.standard.set(audioDeviceID, forKey: "recordAudioDevice") }
     }
+    /// The left and right channels picked for each sound input, by its ID. Kept on this Mac.
+    var soundChannels: [String: [Int]] = (UserDefaults.standard.dictionary(forKey: "recordAudioChannels") as? [String: [Int]]) ?? [:] {
+        didSet { UserDefaults.standard.set(soundChannels, forKey: "recordAudioChannels") }
+    }
     var destination: Destination = .youtube
     var customServer = UserDefaults.standard.string(forKey: "broadcastCustomServer") ?? "" {
         didSet { UserDefaults.standard.set(customServer, forKey: "broadcastCustomServer") }
@@ -195,7 +199,7 @@ final class Broadcast {
         c.start()
         compositor = c
         if let id = audioDeviceID, let dev = AVCaptureDevice(uniqueID: id) {
-            let a = AudioCapture(device: dev)
+            let a = AudioCapture(device: dev, pick: soundPick(for: dev))
             try a.start()
             audio = a
             let ls = LevelSink()
@@ -272,7 +276,8 @@ final class Broadcast {
         try ensurePipeline()
         outKbps = 0; encoderDrops = 0; framesDropped = 0
         let opts = Streamer.Options(fps: enabled ? preset.fps : 30, kbps: enabled ? bitrateKbps : 6000, scale: enabled ? preset.scale : nil)
-        let s = try Streamer(ffmpeg: ff, targets: urls, options: opts, audioDevice: audioDeviceID.flatMap { AVCaptureDevice(uniqueID: $0)?.localizedName },
+        let s = try Streamer(ffmpeg: ff, targets: urls, options: opts, audioDevice: soundDevice?.localizedName,
+                             audioPick: soundDevice.flatMap { soundPick(for: $0) },
                              onProgress: { kbps, drops, local in
                                  Task { @MainActor in let b = Broadcast.shared; b.outKbps = kbps; b.encoderDrops = drops; b.framesDropped = local }
                              }) { [weak self] message in
@@ -387,30 +392,11 @@ final class Streamer: FrameSink, @unchecked Sendable {
     private var localDrops = 0
     private let onProgress: (@Sendable (Double, Int, Int) -> Void)?
 
-    init(ffmpeg: String, targets: [String], options: Options = Options(), audioDevice: String?,
+    init(ffmpeg: String, targets: [String], options: Options = Options(), audioDevice: String?, audioPick: StereoPick? = nil,
          onProgress: (@Sendable (Double, Int, Int) -> Void)? = nil, onFail: @escaping @Sendable (String) -> Void) throws {
         self.onProgress = onProgress
         process.executableURL = URL(fileURLWithPath: ffmpeg)
-        var args = ["-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1",
-                    "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "1920x1080", "-r", "\(options.fps)", "-thread_queue_size", "64", "-i", "pipe:0"]
-        if let audioDevice {
-            args += ["-f", "avfoundation", "-thread_queue_size", "1024", "-i", ":" + audioDevice]
-        } else {
-            args += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]   // platforms want an audio track
-        }
-        let k = options.kbps
-        args += ["-map", "0:v", "-map", "1:a"]
-        if let scale = options.scale { args += ["-vf", "scale=" + scale] }
-        args += ["-c:v", "h264_videotoolbox", "-b:v", "\(k)k", "-maxrate", "\(k)k", "-bufsize", "\(k * 2)k", "-g", "\(options.fps * 2)", "-pix_fmt", "yuv420p",
-                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
-        if targets.count == 1, let target = targets.first {
-            args += ["-f", target.hasPrefix("rtmp") ? "flv" : "mpegts", target]
-        } else {
-            // One encode, sent to each destination; one that fails doesn't stop the others.
-            args += ["-flags", "+global_header", "-f", "tee",
-                     targets.map { "[f=\($0.hasPrefix("rtmp") ? "flv" : "mpegts"):onfail=ignore]\($0)" }.joined(separator: "|")]
-        }
-        process.arguments = args
+        process.arguments = Self.arguments(targets: targets, options: options, audioDevice: audioDevice, audioPick: audioPick)
         process.standardInput = input
         let out = Pipe()
         process.standardOutput = out
@@ -436,6 +422,32 @@ final class Streamer: FrameSink, @unchecked Sendable {
         }
         try process.run()
         _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
+    }
+
+    /// What ffmpeg is asked to do: the picture from the pipe, the sound from the input, one encode to every target.
+    /// Inputs are given no thread_queue_size: newer ffmpeg (9.1) takes it for outputs only and quits when an input has it.
+    static func arguments(targets: [String], options: Options, audioDevice: String?, audioPick: StereoPick?) -> [String] {
+        var args = ["-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1",
+                    "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "1920x1080", "-r", "\(options.fps)", "-i", "pipe:0"]
+        if let audioDevice {
+            args += ["-f", "avfoundation", "-i", ":" + audioDevice]
+        } else {
+            args += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]   // platforms want an audio track
+        }
+        let k = options.kbps
+        args += ["-map", "0:v", "-map", "1:a"]
+        if audioDevice != nil, let audioPick { args += ["-af", audioPick.panFilter] }
+        if let scale = options.scale { args += ["-vf", "scale=" + scale] }
+        args += ["-c:v", "h264_videotoolbox", "-b:v", "\(k)k", "-maxrate", "\(k)k", "-bufsize", "\(k * 2)k", "-g", "\(options.fps * 2)", "-pix_fmt", "yuv420p",
+                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
+        if targets.count == 1, let target = targets.first {
+            args += ["-f", target.hasPrefix("rtmp") ? "flv" : "mpegts", target]
+        } else {
+            // One encode, sent to each destination; one that fails doesn't stop the others.
+            args += ["-flags", "+global_header", "-f", "tee",
+                     targets.map { "[f=\($0.hasPrefix("rtmp") ? "flv" : "mpegts"):onfail=ignore]\($0)" }.joined(separator: "|")]
+        }
+        return args
     }
 
     func deliver(_ buffer: CVPixelBuffer) {
@@ -485,8 +497,9 @@ final class AudioCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate
     private let lock = NSLock()
     private var sinks: [AudioSink] = []
     let device: AVCaptureDevice
+    private let pick: StereoPick?
 
-    init(device: AVCaptureDevice) { self.device = device }
+    init(device: AVCaptureDevice, pick: StereoPick? = nil) { self.device = device; self.pick = pick }
 
     func start() throws {
         let input = try AVCaptureDeviceInput(device: device)
@@ -505,7 +518,8 @@ final class AudioCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         lock.lock(); let targets = sinks; lock.unlock()
-        for s in targets { s.deliver(audio: sampleBuffer) }
+        let sound = pick.flatMap { $0.stereo(sampleBuffer) } ?? sampleBuffer
+        for s in targets { s.deliver(audio: sound) }
     }
 }
 

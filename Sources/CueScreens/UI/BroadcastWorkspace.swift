@@ -355,6 +355,7 @@ struct BroadcastSetupPage: View {
                         ForEach(Broadcast.audioDevices, id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
                     }.labelsHidden()
                 }
+                if b.soundDevice.flatMap({ b.soundPick(for: $0) }) != nil { FieldRow(tr("Channels")) { StreamChannelsRow() } }
                 Text("Usually the console's stream mix, over Dante or USB. The same choice is on Setup, Audio.")
                     .font(Signal.sans(11)).foregroundStyle(Signal.inkSubtle).fixedSize(horizontal: false, vertical: true)
             }

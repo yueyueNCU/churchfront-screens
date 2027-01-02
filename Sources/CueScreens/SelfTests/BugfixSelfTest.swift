@@ -44,6 +44,7 @@ enum BugfixSelfTest {
             WordsPickSelfTest.run(check)
             BibleParallelSelfTest.run(check)
             await StabilitySelfTest.run(check)
+            await StreamSoundSelfTest.run(check)
             await BoxVideoSelfTest.run(check)
             JumpSelfTest.places(check)
             UpNextSelfTest.run(check)

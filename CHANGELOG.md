@@ -6,6 +6,10 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- Pick which two channels of a sound input go to the stream and recordings, as left and right. It shows for an input with
+  more than two, such as a console on USB, under Stream, Setup and Settings, Audio, and is remembered for each input. All
+  the channels used to be sent, and ffmpeg's encoder refuses 32 of them, so the stream didn't start. Until you
+  pick, channels 1 and 2 are sent. Inputs of one or two channels are sent as before.
 - The Next monitor shows the main screen as it will look once Next is pressed: the background that carries on from an
   earlier slide, overlays, the message, the look and its lower third, and what the slide's own actions change. It used to
   show the slide alone over a checkerboard. A video or camera that isn't playing yet shows as a still, and actions after
@@ -127,6 +131,8 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- Streaming works with ffmpeg 9.1, which Homebrew installs now. It refused an option the app gave for the picture and the
+  sound coming in, so every stream stopped as soon as it started.
 - Videos play inside a box on the stream, recordings, NDI and DeckLink: another screen shown small, the current slide, or a
   clip filling an object, also on overlays. The box had the words and pictures without the video. A stage screen's Screen
   output and Current slide items play it too, and Current slide plays on a stage display as well, where it was a still. The
