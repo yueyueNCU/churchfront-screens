@@ -91,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             FullScreenSelfTest.runIfAsked()
             ToolSelfTest.meterTestIfAsked()
             BugfixSelfTest.runIfAsked()
+            JumpSelfTest.runIfAsked()
             MacKeysSelfTest.runIfAsked()
             BuildsSelfTest.runIfAsked()
             LibrarySelfTest.runIfAsked()

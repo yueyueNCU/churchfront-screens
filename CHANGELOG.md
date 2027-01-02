@@ -116,6 +116,9 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- With a long playlist open, a jump to a far item could leave the live slide out of view, and could stop the window from
+  answering. The place of every slide is now worked out before it is drawn, so a jump goes straight there. Changing the
+  slide size or the window keeps the same slides in view.
 - A stream program that quits while streaming (a wrong key, a lost connection) no longer closes the whole app, and with
   it the screens and a recording. The stream stops and says why.
 - Two stage screens with the same name no longer crash the app when Claude reads what's live. Macros or overlays with the
