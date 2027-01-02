@@ -92,6 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ToolSelfTest.meterTestIfAsked()
             BugfixSelfTest.runIfAsked()
             JumpSelfTest.runIfAsked()
+            BoxVideoSelfTest.runIfAsked()
             MacKeysSelfTest.runIfAsked()
             BuildsSelfTest.runIfAsked()
             LibrarySelfTest.runIfAsked()

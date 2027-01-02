@@ -87,6 +87,7 @@ Never read another app's private data or databases (inside its app bundle or san
 | 穩定性修正 | `stability-fixes`（從 `main` 開始） | 直播程式中斷、螢幕同名、計時器極大值都不再讓 App 當掉。參考官方還沒合併的 PR #45、#7、#8 改寫，官方合併後，這幾處可以改用官方的寫法，但要留下官方沒修的部分：`/api/catalog` 的重複編號，以及 `Model/TimerLimits.swift` 的分鐘上限。測試在 `SelfTests/StabilitySelfTest.swift`，用假的 ffmpeg（`CUESCREENS_FFMPEG`，只在 debug 版有效），不會真的送出直播。 |
 | 長播放清單跳轉 | `playlist-jump`（從 `main` 開始） | 播放清單的投影片位置先由 `UI/PlaylistPlan.swift` 算好再畫，跳轉直接到位。移植自官方還沒合併的 PR #44，`SlideGrid.swift` 裡保留了我們的 `filled`、`theme(for:slide:)` 和 `SlideLayoutMenu`。官方合併後可以改用他們的版本，但這幾項要留著。標題列、項目標題和縮圖標籤的高度是固定值，改這些畫面時要一起改 `PlaylistPlan` 和 `SlideFit` 裡的數字。單獨打開簡報仍用原本的格線。測試是 `Tools/dev/run_selftests.sh JUMP`，位置計算的部分也在主測試裡。 |
 | 匯入 ProPresenter 播放清單 | `playlist-import`（從 `main` 開始） | 匯入視窗裡的「匯入 ProPresenter 播放清單」，勾選要哪些，直接讀檔案，不用打開 ProPresenter。規則在 `Import/ProPresenterPlaylistImport.swift`，畫面在 `UI/PlaylistImportSheet.swift`，讀檔仍用官方的 `Import/ProPresenterPlaylists.swift`。用範本做的播放清單，每個項目是「佔位項目裡包一份簡報」，格式是從教會自己的檔案看出來的；官方的讀法會把它們當成空的，合併官方更新時要留下我們的。還沒匯入的簡報用 `ProPresenterSongs.add` 帶進來，類型由使用者選。帶不進來的項目留成佔位項目，順序不變。官方原本的「帶入 ProPresenter 的播放清單、計時器和訊息」沒有改。 |
+| 框裡的影片也會播放 | `video-in-boxes`（從 `main` 開始） | 直播、錄影、NDI 和 DeckLink 裡，縮小的螢幕框、「目前投影片」框、用影片填滿的物件，以及舞台的「螢幕輸出」和「目前投影片」項目都會播放影片。做法是把影片最新的一格當成圖片畫進框裡，每秒重畫 30 次，規則在 `Output/BoxVideo.swift`：`BoxVideo` 取畫面，`BoxContents` 決定要讓哪些影片繼續跑、需不需要一直重畫。合併官方更新時，新增的框或舞台項目如果會顯示影片，也要加進 `BoxContents`，否則輸出只會是靜態圖。「下一張投影片」刻意維持靜態圖，主題的影片背景在這些輸出裡仍是靜態圖。測試是 `Tools/dev/run_selftests.sh BOXVIDEO`，也在主測試裡。 |
 
 ### 發布可下載的版本
 

@@ -28,7 +28,7 @@ final class MCPBridge {
         // Every headless test copy, not only the tool test: the bugfix test wrote bridge.json over the running
         // app's and removed it on exit (scripts lost the connector until a relaunch).
         let env = ProcessInfo.processInfo.environment
-        guard ["CUESCREENS_TOOLTEST", "CUESCREENS_BUGFIXTEST", "CUESCREENS_VIEWTEST", "CUESCREENS_SNAPSHOT"]
+        guard ["CUESCREENS_TOOLTEST", "CUESCREENS_BUGFIXTEST", "CUESCREENS_BOXVIDEOTEST", "CUESCREENS_VIEWTEST", "CUESCREENS_SNAPSHOT"]
                 .allSatisfy({ env[$0] == nil }) else { return }
         let params = NWParameters.tcp
         params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)

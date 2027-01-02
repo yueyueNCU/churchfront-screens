@@ -245,7 +245,7 @@ struct StageItemView: View {
 
     @ViewBuilder private var content: some View {
         switch item.kind {
-        case .currentSlide: slidePicture(live.currentSlide, cue: live.slide)
+        case .currentSlide: slidePicture(live.currentSlide, cue: live.slide, playing: live.currentSlide?.slide.media.flatMap { live.playing($0) })
         case .nextSlide: slidePicture(live.nextSlide, cue: live.slide)
         case .currentText: lyrics(live.currentSlide)
         case .nextText: lyrics(live.nextSlide)
@@ -358,17 +358,19 @@ struct StageItemView: View {
         }
     }
 
-    @ViewBuilder private func slidePicture(_ ps: PlaySlide?, cue: Live.Cue?) -> some View {
+    @ViewBuilder private func slidePicture(_ ps: PlaySlide?, cue: Live.Cue?, playing: MediaRef? = nil) -> some View {
         let edge = RoundedRectangle(cornerRadius: item.cornerRadius ?? 4)
         let border = item.borderColor?.color ?? Color.gray.opacity(0.5)
         if let ps, let p = live.presentation(for: cue) {
             ZStack {
                 // The slide's own picture behind its words, so a graphics slide isn't blank on stage.
                 Color.black
-                if let m = ps.slide.media, let img = StagePicture.image(m) {
+                if let playing {
+                    CanvasFit { PlayingSlideMedia(media: playing) }
+                } else if let m = ps.slide.media, let img = StagePicture.image(m) {
                     Image(nsImage: img).resizable().aspectRatio(16 / 9, contentMode: .fit)
                 }
-                CanvasFit(background: .clear) { SlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide)) }   // CanvasFit fills black by default, which hid the picture
+                CanvasFit(background: .clear) { SlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), drawThemeBackground: playing == nil) }   // CanvasFit fills black by default, which hid the picture
             }
             .aspectRatio(16 / 9, contentMode: .fit)
             .overlay(edge.stroke(border, lineWidth: item.borderWidth ?? 1))

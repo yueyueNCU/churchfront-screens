@@ -4,8 +4,8 @@ import AppKit
 
 /// What a screen shows, drawn for `ImageRenderer` so it can go to a video
 /// output. It mirrors `ScreenComposite` with three differences:
-///   - the live video is left out (the compositor lays the player's frames
-///     underneath), so only an image or color on the media layer is drawn;
+///   - a live video is drawn as its newest frame (`BoxMediaLayer`), or left
+///     out where the compositor lays the player's frames underneath;
 ///   - nothing paints where nothing is showing, so the result can be keyed;
 ///   - video theme backgrounds and a video logo are drawn as a still frame,
 ///     because `ImageRenderer` cannot draw an `AVPlayerLayer`.
@@ -29,25 +29,21 @@ struct CompositeOverlay: View {
 
     private var audience: some View {
         let look = store.liveLook(for: screenID)
+        // A theme's background never covers the media layer, as on the screen itself.
+        let background = !includeMedia || live.shownMedia(onScreen: screenID) == nil
         return ZStack(alignment: .topLeading) {
             Color.clear
-            if includeMedia, look.layers.contains(.media) {
-                if let m = live.media {
-                    if m.kind != .video && m.kind != .camera && m.kind != .ndi { OverlayMediaView(media: m) }
-                } else if live.logo, let logo = store.show.logo {
-                    OverlayMediaView(media: logo)
-                }
-            }
+            if includeMedia { BoxMediaLayer(screenID: screenID) }
             if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
                let lt = store.show.lowerThirds.first(where: { $0.id == look.lowerThirdID }) {
                 if let shown = store.shown(ps.slide, of: p, in: lt, start: nil) { LowerThirdView(design: lt, lines: shown.lines) }
             } else if look.layers.contains(.slide), let ps = live.currentSlide, let p = live.presentation(for: live.slide),
                let shown = store.shown(ps.slide, of: p, look: look) {
-                OverlaySlideCanvas(slide: shown.slide, theme: shown.theme, videosBehind: !includeMedia)
+                OverlaySlideCanvas(slide: shown.slide, theme: shown.theme, videosBehind: !includeMedia, themeBackground: background)
             }
             if look.layers.contains(.announcements), let ps = live.playSlide(live.announcement),
                let p = live.presentation(for: live.announcement) {
-                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), videosBehind: !includeMedia)
+                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), videosBehind: !includeMedia, themeBackground: background)
             }
             ForEach(live.shownProps(look)) { prop in
                 ZStack(alignment: .topLeading) {
@@ -118,13 +114,13 @@ struct OverlaySnapshot: Equatable {
             }
         }
         if let l = leaving, let at = leftAt { until = max(until ?? .distantPast, at.addingTimeInterval(l.outLength + 0.05)) }
-        // Live fills (a camera, NDI, a window, another screen) keep moving.
+        // Live fills (a video, a camera, NDI, a window, another screen) keep moving, and so do videos on overlays.
         let all = [slide, announcement].compactMap { $0 }.flatMap(\.slide.elements) + props.flatMap(\.elements)
         if all.contains(where: { e in
             guard let src = e.source else { return false }
-            if case .media(let m) = src { return FillFeeds.isFeed(m) }
+            if case .media(let m) = src { return BoxVideo.moves(m) }
             return true
-        }) { until = .distantFuture }
+        }) || props.contains(where: { $0.elements.contains { $0.kind == .media && $0.media?.kind == .video } }) { until = .distantFuture }
         // Scrolling words never stop.
         let scrolls = [slide, announcement].compactMap { $0 }.contains { s in s.slide.elements.contains { $0.textStyle(s.theme.text).scroll != nil } }
             || props.contains { $0.elements.contains { $0.style?.scroll != nil } }
@@ -314,7 +310,7 @@ struct OverlayStage: View {
     }
 }
 
-/// Slide pictures are drawn here with still backgrounds; everything else is
+/// Slide pictures are drawn here, the current one with its video's newest frame; everything else is
 /// the ordinary `StageItemView`.
 struct OverlayStageItem: View {
     var item: StageItem
@@ -324,24 +320,30 @@ struct OverlayStageItem: View {
 
     var body: some View {
         switch item.kind {
-        case .currentSlide: picture(live.currentSlide)
+        case .currentSlide: picture(live.currentSlide, playing: live.currentSlide?.slide.media.flatMap { live.playing($0) })
         case .nextSlide: picture(live.nextSlide)
         default: StageItemView(item: item, items: items)
         }
     }
 
-    @ViewBuilder private func picture(_ ps: PlaySlide?) -> some View {
+    @ViewBuilder private func picture(_ ps: PlaySlide?, playing: MediaRef? = nil) -> some View {
         if let ps, let p = live.presentation(for: live.slide) {
             // Sized from the item's own box (no GeometryReader, which `ImageRenderer`
             // can lay out at zero), and the picture drawn from a CGImage.
             let s = min(item.box.w / canvasSize.width, item.box.h / canvasSize.height)
-            let pic = ps.slide.media.flatMap { StagePicture.cgImage($0) }
+            let pic = playing == nil ? ps.slide.media.flatMap { StagePicture.cgImage($0) } : nil
             ZStack {
                 Color.black
                 if let pic {
                     Image(decorative: pic, scale: 1).resizable().frame(width: canvasSize.width * s, height: canvasSize.height * s)
                 }
-                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide))
+                if let playing {
+                    PlayingSlideMedia(media: playing)
+                        .scaleEffect(s, anchor: .topLeading)
+                        .frame(width: canvasSize.width * s, height: canvasSize.height * s, alignment: .topLeading)
+                        .clipped()
+                }
+                OverlaySlideCanvas(slide: ps.slide, theme: store.theme(for: p, slide: ps.slide), themeBackground: playing == nil)
                     .scaleEffect(s, anchor: .topLeading)
                     .frame(width: canvasSize.width * s, height: canvasSize.height * s, alignment: .topLeading)
                     .clipped()

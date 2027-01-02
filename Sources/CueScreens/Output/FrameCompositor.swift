@@ -654,7 +654,11 @@ private final class OverlayRenderer {
             if look.layers.contains(.slide), look.themeID == nil, let ps = live.currentSlide { placed += Self.videos(ps.slide) }
             if look.layers.contains(.announcements), let ps = live.playSlide(live.announcement) { placed += Self.videos(ps.slide) }
         }
-        let newHeld = placed.map(\.0)
+        // And the videos and live sources inside its boxes.
+        let layout = isStage ? store.stageLayout(store.stageLayoutID(for: screen)) ?? store.show.stageLayouts.first : nil
+        let boxes = snapshot.map { BoxContents.of($0) } ?? layout.map { BoxContents.of($0) } ?? BoxContents()
+        let newHeld = placed.map(\.0) + boxes.videos.map(\.media)
+        for v in boxes.videos { _ = ElementPlayers.shared.retain(v.media, size: v.size) }
         for (m, b) in placed { _ = ElementPlayers.shared.retain(m, size: CGSize(width: b.w, height: b.h)) }
         for m in held { ElementPlayers.shared.release(m) }
         held = newHeld
@@ -685,13 +689,12 @@ private final class OverlayRenderer {
                            AnyHashable(TestPatterns.shared.active[c.screenID])])
 
         // Hold the live feeds the objects fill with while this output shows them.
-        let fillFeeds = snapshot?.feeds ?? []
+        let fillFeeds = boxes.feeds
         for m in fillFeeds { FillFeeds.shared.retain(m) }
         for m in heldFeeds { FillFeeds.shared.release(m) }
         heldFeeds = fillFeeds
-        // On a stage screen only scrolling words move by themselves between the clock's redraws.
-        let layout = isStage ? store.stageLayout(store.stageLayoutID(for: screen)) ?? store.show.stageLayouts.first : nil
-        keepDrawingWhileMoving(layout?.items.contains(where: \.scrolls) == true ? .distantFuture : snapshot?.movingUntil)
+        // On a stage screen only scrolling words and videos in its boxes move between the clock's redraws.
+        keepDrawingWhileMoving(isStage ? (boxes.moves ? .distantFuture : nil) : snapshot?.movingUntil)
         ticks = snapshot?.ticks ?? false
 
         // A redraw for a clock or a text build cuts only what didn't change: a change it happens to catch first

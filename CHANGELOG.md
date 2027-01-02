@@ -123,6 +123,10 @@ All notable changes to Churchfront Screens are recorded here. The format follows
 - A backup isn't restored when a backup of the library as it is now can't be made first.
 
 ### Fixed
+- Videos play inside a box on the stream, recordings, NDI and DeckLink: another screen shown small, the current slide, or a
+  clip filling an object, also on overlays. The box had the words and pictures without the video. A stage screen's Screen
+  output and Current slide items play it too, and Current slide plays on a stage display as well, where it was a still. The
+  next slide stays a still. Inside a box a new video cuts in, without the fade.
 - With a long playlist open, a jump to a far item could leave the live slide out of view, and could stop the window from
   answering. The place of every slide is now worked out before it is drawn, so a jump goes straight there. Changing the
   slide size or the window keeps the same slides in view.
