@@ -689,7 +689,9 @@ private final class OverlayRenderer {
         for m in fillFeeds { FillFeeds.shared.retain(m) }
         for m in heldFeeds { FillFeeds.shared.release(m) }
         heldFeeds = fillFeeds
-        keepDrawingWhileMoving(snapshot?.movingUntil)
+        // On a stage screen only scrolling words move by themselves between the clock's redraws.
+        let layout = isStage ? store.stageLayout(store.stageLayoutID(for: screen)) ?? store.show.stageLayouts.first : nil
+        keepDrawingWhileMoving(layout?.items.contains(where: \.scrolls) == true ? .distantFuture : snapshot?.movingUntil)
         ticks = snapshot?.ticks ?? false
 
         // A redraw for a clock or a text build cuts only what didn't change: a change it happens to catch first

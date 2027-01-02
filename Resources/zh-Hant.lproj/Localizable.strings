@@ -1245,6 +1245,7 @@
 "Line" = "線條";
 "Line spacing" = "行距";
 "Line spacing (%lld)" = "行距（%lld）";
+"Lines with chords above them don't take the gradient, the list or scrolling." = "上方有和弦的歌詞不會套用漸層、列表和捲動。";
 "Lines" = "各行大小";
 "Lines per slide" = "每張投影片行數";
 "Lines rise" = "逐行上升";
@@ -2302,7 +2303,6 @@
 "Text colour" = "文字顏色";
 "Text line" = "文字行";
 "Text shown" = "顯示的文字";
-"Text size" = "文字大小";
 "Text without a box here" = "沒有對應文字框的文字";
 "Text, with {fields} filled in when shown" = "文字，顯示時會填入 {欄位}";
 "That doesn't look like an OpenAI API key. They start with sk-." = "這看起來不像 OpenAI API 金鑰。金鑰以 sk- 開頭。";

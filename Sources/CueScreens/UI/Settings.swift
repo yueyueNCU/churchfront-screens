@@ -515,7 +515,7 @@ struct StageSettings: View {
         MasterDetail(title: tr("a stage layout"), items: store.showBinding.stageLayouts, name: \.name, make: { Defaults.stageLayout() }) { $layout in
             VStack(alignment: .leading, spacing: 12) {
                 TextField("Name", text: $layout.name).textFieldStyle(.roundedBorder).frame(maxWidth: 300)
-                StageLayoutEditor(layout: $layout)
+                StageLayoutEditor(layout: $layout).frame(minHeight: 620)
             }
         }
     }

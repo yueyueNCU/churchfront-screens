@@ -37,6 +37,7 @@ enum BugfixSelfTest {
             await PropImportSelfTest.run(check)
             LibraryFoldersSelfTest.run(check)
             await StageDragSelfTest.run(check)
+            StageStyleSelfTest.run(check)
             SlideFactsSelfTest.run(check)
             TextLinksSelfTest.run(check)
             WordsPickSelfTest.run(check)
