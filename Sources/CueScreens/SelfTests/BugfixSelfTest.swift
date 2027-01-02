@@ -46,6 +46,7 @@ enum BugfixSelfTest {
             await StabilitySelfTest.run(check)
             await BoxVideoSelfTest.run(check)
             JumpSelfTest.places(check)
+            UpNextSelfTest.run(check)
             await usageTest1018(check)
             slideMoves(check)
             namedFiles(check)

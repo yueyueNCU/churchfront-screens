@@ -23,6 +23,7 @@ KNC Screens 是從 [Churchfront Screens](https://github.com/Churchfront/churchfr
 - 可以設定只顯示名稱相同的文字。
 - 一個主題可以有多個版面，每張投影片可以另選版面。
 - 自動填入的文字，例如 `{title}`、`{slide}`、`{next:框名}`。
+- 「下一個」預覽會顯示切換後的真實畫面，包括延續的背景和疊加。
 - 簡報會保留指定當時的主題樣子，之後改主題不會影響已經做好的簡報。
 
 **直播和輸出**
