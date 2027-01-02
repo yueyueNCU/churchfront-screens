@@ -153,7 +153,9 @@ extension Slide {
 extension Live {
     /// Words that are on no slide, such as a message or the stage's, filled in from the slide on screen. With none on
     /// screen they are left out. `keeping` is names that are something else here (a message's own fields).
-    func filled(_ s: String, keeping: Set<String> = []) -> String {
+    func filled(_ s: String, keeping: Set<String> = []) -> String { filled(s, keeping: keeping, on: slide) }
+
+    private func filled(_ s: String, keeping: Set<String>, on slide: Cue?) -> String {
         guard s.contains("{") else { return s }
         guard let cue = slide, let p = presentation(for: cue) else {
             return SlideFacts(slideless: true).fill(s, keeping: keeping)
@@ -171,8 +173,11 @@ extension Live {
     }
 
     /// The message on screen, as it reads there. {time} and the like are filled as it is drawn.
-    var messageText: String? {
-        message.map { m in filled(m.text, keeping: store.show.messages.first { $0.id == m.id }?.ownFields ?? []) }
+    var messageText: String? { message.map { text(of: $0, on: slide) } }
+
+    /// A message as it reads with a slide on screen.
+    func text(of m: LiveMessage, on slide: Cue?) -> String {
+        filled(m.text, keeping: store.show.messages.first { $0.id == m.id }?.ownFields ?? [], on: slide)
     }
 }
 

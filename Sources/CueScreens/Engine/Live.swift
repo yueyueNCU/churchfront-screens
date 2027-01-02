@@ -474,7 +474,7 @@ final class Live {
     private func clearSlide() { slide = nil; slideAdvance?.invalidate() }
     private func clearAnnouncement() { announcement = nil; announcementMedia = nil; announceAdvance?.invalidate() }
     /// The picture the live announcement put on the media layer, which leaves with it.
-    @ObservationIgnored private var announcementMedia: MediaRef? = nil
+    @ObservationIgnored private(set) var announcementMedia: MediaRef? = nil
 
     // MARK: Media
 
